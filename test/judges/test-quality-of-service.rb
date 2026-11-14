@@ -2516,10 +2516,21 @@ class TestQualityOfService < Jp::Test
 
   def with_github(routes, &)
     routes['GET /rate_limit'] ||= { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } }
+    half_open(routes)
     server = Jp::FakeGithub.new(routes)
     server.run(&)
     assert_empty(server.requests - routes.keys)
     server.requests
+  end
+
+  def half_open(routes)
+    extra =
+      routes.filter_map do |key, body|
+        query = CGI.unescape(key.to_s[/&q=(.+)\z/, 1].to_s)
+        found = query.match(/\A(repo:\S+ type:(?:pr|issue)(?: is:(?:un)?merged)? closed:)(\S+)\.\.(\S+)\z/)
+        [search("#{found[1]}#{found[2]}..#{(Time.parse(found[3]) - 1).utc.iso8601}"), body] if found
+      end
+    extra.each { |key, body| routes[key] ||= body }
   end
 
   def runs(period)
