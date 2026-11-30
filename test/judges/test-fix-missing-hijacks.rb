@@ -91,6 +91,28 @@ class TestFixMissingHijacks < Jp::Test
     end
   end
 
+  def test_retries_later_when_graphql_reports_errors
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_merged_pull(44)
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-merged', repository: 42, issue: 44, where: 'github')
+    graph =
+      Class.new(Fbe::Graph::Fake) do
+        define_method(:query) do |_qry|
+          raise(Fbe::Error, 'GitHub GraphQL query failed: API rate limit exceeded')
+        end
+      end.new
+    Fbe.stub(:github_graph, graph) do
+      load_it('fix-missing-hijacks', fb)
+      refute_includes(
+        fb.pick(issue: 44, what: 'pull-was-merged').all_properties,
+        'hijacks',
+        'a pull is judged as clean, or the backfill aborts, when GraphQL reports errors'
+      )
+    end
+  end
+
   def test_retries_later_when_pull_is_forbidden
     WebMock.disable_net_connect!
     rate_limit_up

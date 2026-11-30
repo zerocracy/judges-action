@@ -54,7 +54,7 @@ def Jp.closing_issues(repo, number)
     return unless cursor && seen.add?(cursor)
   end
   issues
-rescue GraphQL::Client::Error, Octokit::NotFound, Octokit::Deprecated => e
+rescue Fbe::Error, GraphQL::Client::Error, Octokit::NotFound, Octokit::Deprecated => e
   $loog.info("The closing issues of #{repo}##{number} are not available: #{e.message}")
   nil
 rescue Octokit::Forbidden, Octokit::Unauthorized, Octokit::TooManyRequests, Octokit::ServerError,

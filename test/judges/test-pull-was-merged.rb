@@ -810,6 +810,29 @@ class TestPullWasMerged < Jp::Test
     end
   end
 
+  def test_records_merged_pull_when_graphql_reports_errors
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_pull_was_merged_success(44)
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    graph =
+      Class.new(Fbe::Graph::Fake) do
+        define_method(:query) do |qry|
+          next {} unless qry.include?('closingIssuesReferences')
+          raise(Fbe::Error, 'GitHub GraphQL query failed: API rate limit exceeded')
+        end
+      end.new
+    Fbe.stub(:github_graph, graph) do
+      load_it('pull-was-merged', fb)
+      refute_includes(
+        fb.pick(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github').all_properties,
+        'hijacks',
+        'a merged pull is not recorded, or is guessed to be clean, when GraphQL reports errors'
+      )
+    end
+  end
+
   def test_ignores_closing_issues_of_pull_that_was_not_merged
     WebMock.disable_net_connect!
     rate_limit_up

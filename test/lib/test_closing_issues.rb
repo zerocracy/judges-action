@@ -164,6 +164,19 @@ class TestClosingIssues < Jp::Test
     end
   end
 
+  def test_cannot_read_closing_issues_when_graphql_reports_errors
+    $loog = Loog::NULL
+    graph =
+      Class.new(Fbe::Graph::Fake) do
+        define_method(:query) do |_qry|
+          raise(Fbe::Error, 'GitHub GraphQL query failed: Resource not accessible by integration')
+        end
+      end.new
+    Fbe.stub(:github_graph, graph) do
+      assert_nil(Jp.closing_issues('zerocracy/foo', 910), 'a GraphQL error response is not reported as unknown')
+    end
+  end
+
   def test_marks_every_assignee_of_every_closed_issue
     fact = Factbase.new.insert
     Jp.fill_hijacks(fact, { 71 => [800], 72 => [801, 802] }, 4_242)
