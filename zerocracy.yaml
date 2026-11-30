@@ -2,11 +2,15 @@
 - added: 8
   cycles: 1
   deleted: 8
+  error:
+  - deadlock; recursive locking
+  - 'GET https://api.github.com/repos/yegor256/factbase/issues/1392/events?per_page=100:
+    502 - Server ... (Octokit::BadGateway)'
   inserted: 8
-  seconds: 1121.665606055
+  seconds: 1155.416276798
   version: 0.61.1
   what: judges-summary
-  when: 2026-11-30 09:20:20.667867274 Z
+  when: 2026-11-30 10:21:17.170452523 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -18501,29 +18505,6 @@
   when: 2026-03-19 05:50:24.000000000 Z
   where: github
   who: 29139614
-- _id: 2607299
-  _job: 65321
-  _time: 2026-03-19 09:40:10.282806940 Z
-  _version: 0.19.9/0.60.2/0.17.15
-  award: 24
-  comments: 5
-  details: It's time to reward @yegorov0725 for the code contributed in zerocracy/baza#1133,
-    the reward amount is 24.
-  hoc: 53
-  href: https://github.com/zerocracy/baza/issues/1133/#issuecomment-4088631122
-  is_human: 1
-  issue: 1133
-  receipt: receipt-#65914
-  repository: 728758275
-  review_comments: 0
-  seconds: 572423
-  stale: issue
-  tombstone: 2026-11-30 05:56:06.549033831 Z
-  what: code-contribution-was-rewarded
-  when: 2026-03-19 08:41:00.491681715 Z
-  where: github
-  who: 113470971
-  why: Contributed code in zerocracy/baza#1133
 - _id: 2607300
   _job: 23373832506
   _time: 2026-03-21 06:25:39.334473101 Z
@@ -143267,7 +143248,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 53
+  min_issue_was_found: 55
   min_pull_was_found: 27
   repository: 1090089359
   types_were_scanned: 0
@@ -144245,7 +144226,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 20
   merges_were_scanned: 0
-  min_issue_was_found: 60
+  min_issue_was_found: 63
   min_pull_was_found: 153
   repository: 974194993
   types_were_scanned: 0
@@ -150755,7 +150736,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 227
+  min_issue_was_found: 228
   min_pull_was_found: 216
   repository: 849726475
   types_were_scanned: 0
@@ -151007,7 +150988,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 27
+  min_issue_was_found: 28
   min_pull_was_found: 85
   repository: 1084843345
   types_were_scanned: 0
@@ -151017,18 +150998,18 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1708
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 21700796447
+  events_were_scanned: 21711608505
   issues_were_scanned: 1396
-  labels_were_scanned: 1584
+  labels_were_scanned: 0
   latest_issue_was_found: 315
-  merges_were_scanned: 1325
-  min_issue_was_found: 1898
+  merges_were_scanned: 1809
+  min_issue_was_found: 1900
   min_pull_was_found: 853
   repository: 798641472
-  types_were_scanned: 1009
+  types_were_scanned: 1221
   what: iterate
   where: github
 - _id: 2629842
@@ -151046,7 +151027,7 @@
   min_issue_was_found: 368
   min_pull_was_found: 236
   repository: 840215648
-  types_were_scanned: 0
+  types_were_scanned: 637
   what: iterate
   where: github
 - _id: 2629843
@@ -151061,7 +151042,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 3
+  min_issue_was_found: 182
   min_pull_was_found: 147
   repository: 857659265
   types_were_scanned: 0
@@ -151447,18 +151428,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1032
+  assignees_were_scanned: 1251
   closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 28715700070
   issues_were_scanned: 1225
-  labels_were_scanned: 1838
+  labels_were_scanned: 0
   latest_issue_was_found: 317
-  merges_were_scanned: 2101
-  min_issue_was_found: 1849
+  merges_were_scanned: 951
+  min_issue_was_found: 1851
   min_pull_was_found: 842
   repository: 820463873
-  types_were_scanned: 587
+  types_were_scanned: 844
   what: iterate
   where: github
 - _id: 2629882
@@ -152104,18 +152085,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 742
+  assignees_were_scanned: 986
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 28713590562
   issues_were_scanned: 1382
   labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1201
-  min_issue_was_found: 1324
+  merges_were_scanned: 0
+  min_issue_was_found: 1326
   min_pull_was_found: 733
   repository: 802720676
-  types_were_scanned: 1236
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629939
@@ -152250,18 +152231,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1109
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 28713524272
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 975
-  min_issue_was_found: 1324
+  merges_were_scanned: 1186
+  min_issue_was_found: 1326
   min_pull_was_found: 798
   repository: 799113787
-  types_were_scanned: 0
+  types_were_scanned: 678
   what: iterate
   where: github
 - _id: 2630023
@@ -152286,18 +152267,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
-  closures_were_checked: 1744
+  assignees_were_scanned: 1669
+  closures_were_checked: 2328
   earliest_issue_was_found: 1
-  events_were_scanned: 28713769445
+  events_were_scanned: 28719630372
   issues_were_scanned: 2725
-  labels_were_scanned: 1702
+  labels_were_scanned: 0
   latest_issue_was_found: 1073
-  merges_were_scanned: 2896
+  merges_were_scanned: 3141
   min_issue_was_found: 2997
   min_pull_was_found: 1614
   repository: 799177290
-  types_were_scanned: 2367
+  types_were_scanned: 2625
   what: iterate
   where: github
 - _id: 2630036
@@ -152325,7 +152306,7 @@
   assignees_were_scanned: 1255
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 28575513870
+  events_were_scanned: 28717624443
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 888
@@ -614850,12 +614831,10 @@
   award: 18
   details: It's time to reward @gemshrine for the bug reported in yegor256/factbase#1851,
     the reward amount is 18.
-  greeting: |-
-    Thanks for reporting a new bug! As per our [bug-reporting policy](#), you've earned **+18 points**. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+2566](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+2566](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/yegor256/factbase/issues/1851/#issuecomment-7274085978
   is_human: 1
   issue: 1851
+  receipt: receipt-#109711
   repository: 798641472
   what: bug-report-was-rewarded
   when: 2026-11-30 07:55:57.126282124 Z
@@ -614921,3 +614900,29 @@
   when: 2026-11-29 15:09:37.000000000 Z
   where: github
   who: 699111
+- _id: 2658064
+  _job: 46395901048
+  _time: 2026-11-30 10:03:28.101669573 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  assigner: 526301
+  details: zerocracy/fbe#1188 was assigned to @yegor256 by @yegor256.
+  is_human: 1
+  issue: 1188
+  repository: 820463873
+  what: issue-was-assigned
+  when: 2026-11-30 07:05:44.000000000 Z
+  where: github
+  who: 526301
+- _id: 2658065
+  _job: 46395901048
+  _time: 2026-11-30 10:03:31.472920106 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  assigner: 526301
+  details: zerocracy/fbe#1189 was assigned to @yegor256 by @yegor256.
+  is_human: 1
+  issue: 1189
+  repository: 820463873
+  what: issue-was-assigned
+  when: 2026-11-30 06:45:05.000000000 Z
+  where: github
+  who: 526301
