@@ -1,12 +1,15 @@
 ---
 - added: 8
-  cycles: 1
+  cycles: 2
   deleted: 8
+  error:
+  - deadlock; recursive locking
+  - deadlock; recursive locking
   inserted: 8
-  seconds: 1117.746333462
+  seconds: 1137.035388276
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-01 16:20:42.555200418 Z
+  when: 2026-12-01 16:54:35.533824455 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -60140,7 +60143,7 @@
   _version: 0.19.9/0.60.2/0.17.17
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 28641307483
+  events_were_scanned: 21887542309
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
@@ -150598,7 +150601,7 @@
   _time: 2026-07-08 12:32:05.116979411 Z
   _version: 0.19.9/0.60.2/0.17.17
   assignees_were_scanned: 0
-  closures_were_checked: 271
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 21856964956
   issues_were_scanned: 0
@@ -150832,7 +150835,7 @@
   _time: 2026-07-08 15:19:34.185731363 Z
   _version: 0.19.9/0.60.2/0.17.17
   assignees_were_scanned: 0
-  closures_were_checked: 145
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 28677545763
   issues_were_scanned: 0
@@ -150857,7 +150860,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 42
+  min_issue_was_found: 43
   min_pull_was_found: 85
   repository: 1084843345
   types_were_scanned: 0
@@ -150867,36 +150870,36 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1748
-  closures_were_checked: 843
+  assignees_were_scanned: 1943
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 28821592620
   issues_were_scanned: 1396
-  labels_were_scanned: 0
+  labels_were_scanned: 1584
   latest_issue_was_found: 315
-  merges_were_scanned: 1663
-  min_issue_was_found: 1943
+  merges_were_scanned: 1809
+  min_issue_was_found: 1944
   min_pull_was_found: 853
   repository: 798641472
-  types_were_scanned: 1307
+  types_were_scanned: 1390
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 651
-  closures_were_checked: 321
+  assignees_were_scanned: 0
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 21861928631
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 625
+  merges_were_scanned: 0
   min_issue_was_found: 420
   min_pull_was_found: 236
   repository: 840215648
-  types_were_scanned: 0
+  types_were_scanned: 438
   what: iterate
   where: github
 - _id: 2629843
@@ -151297,18 +151300,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1899
-  closures_were_checked: 2028
+  assignees_were_scanned: 0
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 21874258961
   issues_were_scanned: 1225
-  labels_were_scanned: 2080
+  labels_were_scanned: 0
   latest_issue_was_found: 317
-  merges_were_scanned: 1648
+  merges_were_scanned: 1917
   min_issue_was_found: 1859
   min_pull_was_found: 842
   repository: 820463873
-  types_were_scanned: 587
+  types_were_scanned: 729
   what: iterate
   where: github
 - _id: 2629882
@@ -151954,18 +151957,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 908
-  closures_were_checked: 747
+  assignees_were_scanned: 1005
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 28841058961
   issues_were_scanned: 1382
   labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1425
-  min_issue_was_found: 1354
+  merges_were_scanned: 0
+  min_issue_was_found: 1355
   min_pull_was_found: 733
   repository: 802720676
-  types_were_scanned: 977
+  types_were_scanned: 1086
   what: iterate
   where: github
 - _id: 2629939
@@ -152100,18 +152103,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
-  closures_were_checked: 551
+  assignees_were_scanned: 621
+  closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 21881483449
+  events_were_scanned: 28843522101
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 1129
+  merges_were_scanned: 1186
   min_issue_was_found: 1350
   min_pull_was_found: 798
   repository: 799113787
-  types_were_scanned: 607
+  types_were_scanned: 678
   what: iterate
   where: github
 - _id: 2630023
@@ -152136,18 +152139,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
-  closures_were_checked: 1761
+  assignees_were_scanned: 1476
+  closures_were_checked: 2216
   earliest_issue_was_found: 1
   events_were_scanned: 28840587923
   issues_were_scanned: 2725
-  labels_were_scanned: 1702
+  labels_were_scanned: 2975
   latest_issue_was_found: 1073
-  merges_were_scanned: 2565
+  merges_were_scanned: 2669
   min_issue_was_found: 3008
   min_pull_was_found: 1614
   repository: 799177290
-  types_were_scanned: 2316
+  types_were_scanned: 2440
   what: iterate
   where: github
 - _id: 2630036
@@ -152172,8 +152175,8 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1257
-  closures_were_checked: 1265
+  assignees_were_scanned: 0
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 28841690167
   issues_were_scanned: 0
@@ -152183,7 +152186,7 @@
   min_issue_was_found: 1186
   min_pull_was_found: 1195
   repository: 728758275
-  types_were_scanned: 1218
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630038
@@ -618190,10 +618193,6 @@
   comments: 2
   details: It's time to reward @sherenkov for the code contributed in yegor256/judges#1268,
     the reward amount is 20.
-  greeting: |-
-    Hi there, thanks for your contribution! Based on our team's policy, you've earned **+20** points: **+24** as the base reward, minus **4** points for contributing only **26** hits-of-code (below the 30 hoc threshold). We encourage you to [keep contributing](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) with slightly larger, more substantial changes going forward. Your running score is now [+656](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — feel free to also check your [Zerocracy account](https://www.zerocracy.com/) for details.
-
-    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (26) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+656](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 26
   href: https://github.com/yegor256/judges/issues/1268/#issuecomment-7316773070
   is_human: 1
@@ -618215,10 +618214,6 @@
   comments: 2
   details: It's time to reward @sherenkov for the code contributed in yegor256/judges#1272,
     the reward amount is 20.
-  greeting: |-
-    Hey, nice work on this one! You landed **+20 points** — started with the standard **+24** base, but since you contributed only **14** hits-of-code (under the 30 threshold), there's a **-4** deduction for that. No worries though, just [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) the contributions coming and you'll rack up more next time. Your running score is now sitting at [+676](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — solid progress! Don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (14) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+676](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 14
   href: https://github.com/yegor256/judges/issues/1272/#issuecomment-7316773817
   is_human: 1
@@ -618240,10 +618235,6 @@
   comments: 2
   details: It's time to reward @sherenkov for the code contributed in yegor256/judges#1274,
     the reward amount is 20.
-  greeting: |-
-    Thanks for the contribution! You've earned **+20 points**: +24 as a basis, -4 for a lower hits-of-code count (17). Please [keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html). Your running score is now [+696](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (17) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+696](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 17
   href: https://github.com/yegor256/judges/issues/1274/#issuecomment-7316774580
   is_human: 1
@@ -618333,6 +618324,7 @@
   details: The pull request zerocracy/judges-action#3228 with 50 HoC created by @eazyhood
     was merged by @yegor256 after 4d14h of being in review and 1 comments.
   hoc: 50
+  is_human: 1
   issue: 3228
   merger: 526301
   repository: 799177290
@@ -618350,6 +618342,7 @@
   details: The pull request zerocracy/judges-action#3229 with 47 HoC created by @eazyhood
     was merged by @yegor256 after 4d14h of being in review and 1 comments.
   hoc: 47
+  is_human: 1
   issue: 3229
   merger: 526301
   repository: 799177290
@@ -618367,6 +618360,7 @@
   details: The pull request zerocracy/judges-action#3230 with 91 HoC created by @eazyhood
     was merged by @yegor256 after 4d15h of being in review and 1 comments.
   hoc: 91
+  is_human: 1
   issue: 3230
   merger: 526301
   repository: 799177290
@@ -618384,6 +618378,7 @@
   details: The pull request zerocracy/judges-action#3231 with 24 HoC created by @eazyhood
     was merged by @yegor256 after 4d18h of being in review and 1 comments.
   hoc: 24
+  is_human: 1
   issue: 3231
   merger: 526301
   repository: 799177290
@@ -618401,6 +618396,7 @@
   details: The pull request zerocracy/judges-action#3232 with 20 HoC created by @eazyhood
     was merged by @yegor256 after 4d16h of being in review and 1 comments.
   hoc: 20
+  is_human: 1
   issue: 3232
   merger: 526301
   repository: 799177290
@@ -618418,6 +618414,7 @@
   details: The pull request zerocracy/judges-action#3233 with 41 HoC created by @eazyhood
     was merged by @yegor256 after 4d18h of being in review and 1 comments.
   hoc: 41
+  is_human: 1
   issue: 3233
   merger: 526301
   repository: 799177290
@@ -618435,6 +618432,7 @@
   details: The pull request zerocracy/judges-action#3236 with 222 HoC created by @eazyhood
     was merged by @yegor256 after 4d18h of being in review and 1 comments.
   hoc: 222
+  is_human: 1
   issue: 3236
   merger: 526301
   repository: 799177290
@@ -618459,11 +618457,24 @@
   failed_builds: 0
   files: 1
   hoc: 2
+  is_human: 0
   issue: 1460
   repository: 728758275
+  review_comments: 0
   succeeded_builds: 14
   suggestions: 0
   what: pull-was-merged
   when: 2026-12-01 15:16:16.000000000 Z
   where: github
   who: 29139614
+- _id: 2658283
+  _job: 46692872137
+  _time: 2026-12-01 16:52:51.785294513 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/brand-book#95 has been earlier opened by @eazyhood.
+  issue: 95
+  repository: 1084843345
+  what: issue-was-opened
+  when: 2026-12-01 04:27:27.000000000 Z
+  where: github
+  who: 209367218
