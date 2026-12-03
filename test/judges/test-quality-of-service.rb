@@ -2913,6 +2913,65 @@ class TestQualityOfService < Jp::Test
     end
   end
 
+  def test_counts_premerge_conversation_participants_once_across_review_sources
+    load(File.join(__dir__, '../../judges/quality-of-service/some_review_time.rb'))
+    $global = {}
+    $loog = Loog::NULL
+    $options = Judges::Options.new({ 'bots' => 'rultor' })
+    rate_limit_up
+    merged = Time.utc(2026, 11, 2, 8, 23, 3)
+    repo = 'foo/foo'
+    api = "https://api.github.com/repos/#{repo}"
+    author = { id: 1, login: 'author', type: 'User' }
+    human = { id: 2, login: 'reviewer', type: 'User' }
+    other = { id: 3, login: 'maintainer', type: 'User' }
+    pulls =
+      { 2615 => 1, 20 => 105, 21 => 0, 22 => 1 }.map do |number, comments|
+        { number:, comments:, user: author, pull_request: { merged_at: merged } }
+      end
+    pulls.each do |pull|
+      number = pull[:number]
+      reviews = number == 20 ? [{ user: human, submitted_at: (merged - 60).iso8601 }] : []
+      stub_github("#{api}/pulls/#{number}/reviews?per_page=100", body: reviews)
+      stub_github("#{api}/pulls/#{number}/comments?per_page=100", body: [])
+    end
+    comment = { user: other, created_at: (merged - 1).iso8601 }
+    stub_github("#{api}/issues/2615/comments?per_page=100", body: [comment])
+    second = "#{api}/issues/20/comments?page=2&per_page=100"
+    stub_github(
+      "#{api}/issues/20/comments?per_page=100",
+      body: Array.new(98, comment.merge(user: human)) + [comment.merge(user: author), comment.merge(user: nil)],
+      headers: {
+        'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '999', 'Link' => "<#{second}>; rel=\"next\""
+      }
+    )
+    stub_github(
+      second,
+      body: [
+        comment.merge(created_at: merged.iso8601), comment.merge(created_at: merged.iso8601),
+        comment.merge(user: { id: 4, login: 'builder[bot]', type: 'Bot' }),
+        comment.merge(user: { id: 5, login: 'Rultor', type: 'User' }),
+        comment.merge(user: { id: 6, login: 'late', type: 'User' }, created_at: (merged + 1).iso8601)
+      ]
+    )
+    stub_github("#{api}/issues/22/comments?per_page=100", body: { message: 'Forbidden' }, status: 403)
+    window = Struct.new(:since, :when).new(merged - 60, merged)
+    Fbe.stub(:unmask_repos, ->(&block) { block.call(repo) }) do
+      Jp.stub(:qosearch, { items: pulls }) do
+        metrics = some_review_time(window)
+        assert_equal([1, 2, 0], metrics[:some_reviewers_per_pull])
+        assert_equal([0, 1, 0, 0], metrics[:some_reviews_per_pull])
+        assert_equal([0, 0, 0, 0], metrics[:some_review_size])
+        assert_equal([60], metrics[:some_review_time])
+        [window.since - 1, window.when + 1, nil].each do |stamp|
+          assert_empty(Jp.commenters(repo, pulls.first.merge(number: 23, pull_request: { merged_at: stamp }), window))
+        end
+      end
+    end
+    assert_requested(:get, second, times: 1)
+    [21, 23].each { |number| assert_not_requested(:get, "#{api}/issues/#{number}/comments?per_page=100") }
+  end
+
   def test_some_pull_hoc_size_handles_nil_additions_or_deletions
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_pull_hoc_size.rb'))
