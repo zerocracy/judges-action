@@ -6,7 +6,22 @@
 require 'fbe/octo'
 require 'fbe/unmask_repos'
 require 'octokit'
+require_relative '../../lib/humans'
 require_relative '../../lib/qos_search'
+
+def Jp.commenters(repo, pr, fact)
+  return [] unless pr[:comments]&.positive?
+  merged = pr.dig(:pull_request, :merged_at)
+  return [] unless merged&.between?(fact.since, fact.when)
+  excluded = [pr.dig(:user, :id), 10_137]
+  Jp.human_comments(Fbe.octo.issue_comments(repo, pr[:number])).filter_map do |comment|
+    id = comment.dig(:user, :id)
+    id if !excluded.include?(id) && comment[:created_at] && comment[:created_at] <= merged
+  end
+rescue Octokit::Error, Fbe::OffQuota, Faraday::ConnectionFailed, Faraday::TimeoutError => e
+  $loog.warn("Skipping the reviewer count for #{repo}##{pr[:number]}: #{e.message}")
+  nil
+end
 
 def some_review_time(fact)
   times = []
@@ -43,8 +58,8 @@ def some_review_time(fact)
       end
       sizes << csize
       users = all.map { |r| r.dig(:user, :id) }
-      users.uniq!
-      reviewers << users.size
+      discussion = Jp.commenters(repo, pr, fact)
+      reviewers << (users | discussion).size if discussion
       reviews << all.size
     end
   end
