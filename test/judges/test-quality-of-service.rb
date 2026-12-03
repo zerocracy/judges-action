@@ -2925,6 +2925,7 @@ class TestQualityOfService < Jp::Test
     author = { id: 1, login: 'author', type: 'User' }
     human = { id: 2, login: 'reviewer', type: 'User' }
     other = { id: 3, login: 'maintainer', type: 'User' }
+    ghost = { id: 10_137, login: 'ghost', type: 'User' }
     pulls =
       { 2615 => 1, 20 => 105, 21 => 0, 22 => 1 }.map do |number, comments|
         { number:, comments:, user: author, pull_request: { merged_at: merged } }
@@ -2940,7 +2941,7 @@ class TestQualityOfService < Jp::Test
     second = "#{api}/issues/20/comments?page=2&per_page=100"
     stub_github(
       "#{api}/issues/20/comments?per_page=100",
-      body: Array.new(98, comment.merge(user: human)) + [comment.merge(user: author), comment.merge(user: nil)],
+      body: Array.new(97, comment.merge(user: human)) + [author, nil, ghost].map { |user| comment.merge(user:) },
       headers: {
         'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '999', 'Link' => "<#{second}>; rel=\"next\""
       }

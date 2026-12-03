@@ -13,9 +13,10 @@ def Jp.commenters(repo, pr, fact)
   return [] unless pr[:comments]&.positive?
   merged = pr.dig(:pull_request, :merged_at)
   return [] unless merged&.between?(fact.since, fact.when)
+  excluded = [pr.dig(:user, :id), 10_137]
   Jp.human_comments(Fbe.octo.issue_comments(repo, pr[:number])).filter_map do |comment|
     id = comment.dig(:user, :id)
-    id if id != pr.dig(:user, :id) && comment[:created_at] && comment[:created_at] <= merged
+    id if !excluded.include?(id) && comment[:created_at] && comment[:created_at] <= merged
   end
 rescue Octokit::Error, Fbe::OffQuota, Faraday::ConnectionFailed, Faraday::TimeoutError => e
   $loog.warn("Skipping the reviewer count for #{repo}##{pr[:number]}: #{e.message}")
