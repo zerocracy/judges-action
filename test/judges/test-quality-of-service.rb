@@ -66,9 +66,10 @@ class TestQualityOfService < Jp::Test
       }
     )
     (Date.parse('2024-07-15')..Date.parse('2024-08-12')).each do |date|
+      cutoff = date.to_s == '2024-08-12' ? '2024-08-12T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -358,9 +359,10 @@ class TestQualityOfService < Jp::Test
       body: { total_count: 0, incomplete_results: false, items: [] }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -1224,9 +1226,10 @@ class TestQualityOfService < Jp::Test
       }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -1390,9 +1393,10 @@ class TestQualityOfService < Jp::Test
       }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -1723,9 +1727,10 @@ class TestQualityOfService < Jp::Test
       }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -1842,9 +1847,10 @@ class TestQualityOfService < Jp::Test
       body: { total_count: 0, incomplete_results: false, items: [] }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -1984,9 +1990,10 @@ class TestQualityOfService < Jp::Test
       body: { total_count: 0, incomplete_results: false, items: [] }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -2070,9 +2077,10 @@ class TestQualityOfService < Jp::Test
       body: { total_count: 0, incomplete_results: false, items: [] }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -2151,9 +2159,10 @@ class TestQualityOfService < Jp::Test
       body: { total_count: 0, incomplete_results: false, items: [] }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -2244,9 +2253,10 @@ class TestQualityOfService < Jp::Test
       body: { total_count: 0, incomplete_results: false, items: [] }
     )
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
+      cutoff = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -2654,9 +2664,10 @@ class TestQualityOfService < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
     (Date.parse('2024-08-10')..Date.parse('2024-09-01')).each do |date|
+      cutoff = date.to_s == '2024-08-30' ? '2024-08-30T21:00:00Z' : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{cutoff}%20(closed:%3E=#{date}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -2753,7 +2764,7 @@ class TestQualityOfService < Jp::Test
     )
     stub_github(
       'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-28%20(closed:%3E=2025-08-28%20OR%20state:open)',
+      'q=repo:foo/foo%20type:issue%20created:*..2025-08-28T21:00:00Z%20(closed:%3E=2025-08-28%20OR%20state:open)',
       body: {
         total_count: 1,
         items: [
@@ -2883,9 +2894,11 @@ class TestQualityOfService < Jp::Test
       2025-09-19 2025-09-20 2025-09-21 2025-09-22 2025-09-23 2025-09-24 2025-09-25
       2025-09-06 2025-09-07 2025-09-08 2025-09-09 2025-09-10 2025-09-11 2025-09-12 2025-09-13 2025-09-14 2025-09-15
     ].each do |date|
+      latest = %w[2025-09-05 2025-09-15 2025-09-25].include?(date) ? "#{date}T15:00:00Z" : date
+      earliest = date == '2025-09-01' ? "#{date}T15:00:00Z" : date
       stub_github(
         'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
+        "q=repo:foo/foo%20type:issue%20created:*..#{latest}%20(closed:%3E=#{earliest}%20OR%20state:open)",
         body: { total_count: 0, items: [] }
       )
     end
@@ -3195,7 +3208,7 @@ class TestQualityOfService < Jp::Test
     )
     stub_github(
       'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-09%20(closed:%3E=2024-08-09%20OR%20state:open)',
+      'q=repo:foo/foo%20type:issue%20created:*..2024-08-09T21:00:00Z%20(closed:%3E=2024-08-09%20OR%20state:open)',
       body: {
         total_count: 3,
         items: [
