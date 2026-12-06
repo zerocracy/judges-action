@@ -31,6 +31,21 @@ class TestFixWrongClosures < Jp::Test
     )
   end
 
+  def test_credits_the_merger_reported_by_github_when_converting_an_earlier_closure
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/55',
+      body: { number: 55, state: 'closed', merged_at: '2025-10-01T09:00:00Z', merged_by: { id: 77 } }
+    )
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-closed', where: 'github', repository: 42, issue: 55, who: 44)
+    load_it('fix-wrong-closures', fb)
+    assert_equal([77], fb.pick(what: 'pull-was-merged', issue: 55)['who'])
+  end
+
   def test_takes_the_time_of_the_merge_from_the_pull
     WebMock.disable_net_connect!
     rate_limit_up
