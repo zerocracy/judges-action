@@ -431,7 +431,7 @@ class TestQualityOfService < Jp::Test
     end
   end
 
-  def test_some_release_hoc_size_survives_nil_compare_files
+  def test_some_release_hoc_size_returns_empty_when_compare_files_nil_and_zero_when_empty
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
     octo = Object.new
@@ -442,10 +442,14 @@ class TestQualityOfService < Jp::Test
         { tag_name: 'v1', published_at: Time.parse('2024-08-03 12:00:00 UTC') }
       ]
     end
+    fact = Struct.new(:since, :when).new(Time.parse('2024-08-02 21:00:00 UTC'), Time.parse('2024-08-09 21:00:00 UTC'))
     octo.define_singleton_method(:compare) { |_repo, _base, _head| { files: nil, total_commits: 2 } }
-    fact = Factbase::Fact.new({})
-    fact.since = Time.parse('2024-08-02 21:00:00 UTC')
-    fact.when = Time.parse('2024-08-09 21:00:00 UTC')
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        assert_empty(some_release_hoc_size(fact))
+      end
+    end
+    octo.define_singleton_method(:compare) { |_repo, _base, _head| { files: [], total_commits: 2 } }
     Fbe.stub(:octo, octo) do
       Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
         metrics = some_release_hoc_size(fact)
