@@ -55,11 +55,10 @@ Fbe.iterate do
     ).each.max_by(&:when)
   end
 
-  def self.contributors(fact, repo)
-    since = tag(previous(fact), repo)
+  def self.contributors(fact, repo, since, compared)
     list = Set.new
     if since
-      (comparison(repo, since, fact.tag) || {}).fetch(:commits, []).each do |commit|
+      (compared || {}).fetch(:commits, []).each do |commit|
         author = commit.dig(:author, :id)
         list << author if author
       end
@@ -72,17 +71,11 @@ Fbe.iterate do
     list.to_a
   end
 
-  def self.info(fact, repo)
-    since = tag(previous(fact), repo)
-    since ||= earliest(repo)&.[](:sha)
-    info = {}
-    comparison(repo, since, fact.tag).then do |json|
-      return info if json.nil?
-      info[:commits] = json[:total_commits]
-      info[:hoc] = json[:files].sum { |f| f[:changes] }
-      last = json[:commits].last
-      info[:last_commit] = last[:sha] unless last.nil?
-    end
+  def self.info(fact, json)
+    return {} if json.nil?
+    info = { commits: json[:total_commits], hoc: json[:files].sum { |f| f[:changes] } }
+    last = json[:commits].last
+    info[:last_commit] = last[:sha] unless last.nil?
     $loog.debug("The repository ##{fact.repository} has this: #{info.inspect}")
     info
   end
@@ -365,8 +358,11 @@ Fbe.iterate do
       case json[:payload][:action]
       when 'published'
         fact.what = 'release-published'
-        contributors(fact, rname).each { |c| fact.contributors = c }
-        Jp.fill_fact_by_hash(fact, info(fact, rname))
+        since = tag(previous(fact), rname)
+        base = since || earliest(rname)&.[](:sha)
+        compared = comparison(rname, base, fact.tag)
+        contributors(fact, rname, since, compared).each { |c| fact.contributors = c }
+        Jp.fill_fact_by_hash(fact, info(fact, compared))
         fact.details =
           "A new release #{json[:payload][:release][:name].inspect} has been published " \
           "in #{rname} by #{Fbe.who(fact)}."

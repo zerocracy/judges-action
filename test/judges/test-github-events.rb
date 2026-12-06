@@ -1012,6 +1012,7 @@ class TestGithubEvents < Jp::Test
     assert_equal(4, f.last.commits)
     assert_equal(90, f.last.hoc)
     assert_equal('a50489ead5e8aa6', f.last.last_commit)
+    assert_requested(:get, 'https://api.github.com/repos/zerocracy/fbe/compare/0.0.1...0.0.5?per_page=100', times: 1)
   end
 
   def test_release_contributors_no_tag_with_id
