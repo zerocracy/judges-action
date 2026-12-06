@@ -236,6 +236,17 @@ if [ "${cache_min_age}" == "false" ]; then
     options+=("--option=sqlite_cache_min_age=3600");
 fi
 
+cycles=${INPUT_CYCLES}
+if [ -n "${cycles}" ]; then
+    if ! [[ "${cycles}" =~ ^[1-9][0-9]*$ ]]; then
+        echo "INPUT_CYCLES must be a positive integer, got: ${cycles}" >&2
+        exit 1
+    fi
+else
+    cycles=2
+fi
+echo "The total number of cycles to run is ${cycles}"
+
 owner="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
     echo "We are in 'dry' mode; skipping 'pull'"
@@ -288,17 +299,6 @@ if ! [[ "${lifetime}" =~ ^[1-9][0-9]*$ ]]; then
 fi
 lifetime=$((lifetime * 60))
 echo "The update will run for up to ${lifetime} seconds"
-
-cycles=${INPUT_CYCLES}
-if [ -n "${cycles}" ]; then
-    if ! [[ "${cycles}" =~ ^[1-9][0-9]*$ ]]; then
-        echo "INPUT_CYCLES must be a positive integer, got: ${cycles}" >&2
-        exit 1
-    fi
-else
-    cycles=2
-fi
-echo "The total number of cycles to run is ${cycles}"
 
 pairs=$(mktemp)
 trash+=("${pairs}")
