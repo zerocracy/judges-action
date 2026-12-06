@@ -3220,6 +3220,18 @@ class TestGithubEvents < Jp::Test
   end
 
   def test_release_event_with_nil_compare_files
+    [
+      { total_commits: 2, files: nil, commits: [{ sha: 'lastsha' }] },
+      { total_commits: 2, commits: [{ sha: 'lastsha' }] }
+    ].each do |compare_body|
+      WebMock.reset!
+      assert_release_with_compare_body(compare_body)
+    end
+  end
+
+  private
+
+  def assert_release_with_compare_body(compare_body)
     WebMock.disable_net_connect!
     rate_limit_up
     stub_github(
@@ -3252,10 +3264,7 @@ class TestGithubEvents < Jp::Test
       body: [{ login: 'yegor256', id: 526_301 }]
     )
     stub_github('https://api.github.com/repos/foo/foo/commits?per_page=1', body: [{ sha: 'firstsha' }])
-    stub_github(
-      'https://api.github.com/repos/foo/foo/compare/firstsha...0.0.9?per_page=100',
-      body: { total_commits: 2, files: nil, commits: [{ sha: 'lastsha' }] }
-    )
+    stub_github('https://api.github.com/repos/foo/foo/compare/firstsha...0.0.9?per_page=100', body: compare_body)
     stub_github('https://api.github.com/users/rultor', body: { id: 8_086_956, login: 'rultor' })
     stub_github('https://api.github.com/user/8086956', body: { id: 8_086_956, login: 'rultor' })
     fb = Factbase.new
@@ -3266,8 +3275,6 @@ class TestGithubEvents < Jp::Test
     assert_equal(2, facts.first.commits)
     assert_equal('lastsha', facts.first.last_commit)
   end
-
-  private
 
   def stub_event(*json)
     stub_request(:get, 'https://api.github.com/repos/foo/foo').to_return(
