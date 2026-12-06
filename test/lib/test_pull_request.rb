@@ -395,7 +395,7 @@ class TestPullRequest < Jp::Test
     end
   end
 
-  def test_only_attributes_comments_when_both_user_ids_are_known
+  def test_only_attributes_comments_when_the_pull_author_is_known
     WebMock.disable_net_connect!
     rate_limit_up
     $options = Judges::Options.new({})
@@ -412,7 +412,7 @@ class TestPullRequest < Jp::Test
       counts = missing.values_at(:comments, :comments_to_code, :comments_by_author, :comments_by_reviewers)
       assert_equal([2, 1, 0, 0], counts)
       known = Jp.comments_info({ number: 8, user: { id: 5 } }, repo: 'foo/foo')
-      assert_equal([1, 0], known.values_at(:comments_by_author, :comments_by_reviewers))
+      assert_equal([1, 1], known.values_at(:comments_by_author, :comments_by_reviewers))
     end
   end
 
