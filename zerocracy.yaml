@@ -2,15 +2,12 @@
 - added: 8
   cycles: 1
   deleted: 8
-  error:
-  - deadlock; recursive locking
-  - 'Failure in repository #799113787 at #722: GET https://api.github.com/repos/yegor256/judges/issues/722/timeline?per_page=100:
-    502 - Server Error'
+  error: 'Judge find-all-issues stopped by timeout after 10m: execution expired'
   inserted: 8
-  seconds: 1122.3691476
+  seconds: 1234.135865871
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-06 14:20:16.355830474 Z
+  when: 2026-12-06 14:51:33.367476936 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -58925,7 +58922,7 @@
   min_issue_was_found: 37
   min_pull_was_found: 15
   repository: 1246623470
-  types_were_scanned: 13
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2616566
@@ -141895,10 +141892,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 59
+  min_issue_was_found: 61
   min_pull_was_found: 32
   repository: 1090089359
-  types_were_scanned: 38
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2628882
@@ -142873,10 +142870,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 20
   merges_were_scanned: 0
-  min_issue_was_found: 120
+  min_issue_was_found: 123
   min_pull_was_found: 157
   repository: 974194993
-  types_were_scanned: 27
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629220
@@ -149373,10 +149370,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 232
+  min_issue_was_found: 233
   min_pull_was_found: 220
   repository: 849726475
-  types_were_scanned: 212
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629820
@@ -149610,7 +149607,7 @@
   min_issue_was_found: 80
   min_pull_was_found: 181
   repository: 805238060
-  types_were_scanned: 26
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629837
@@ -149625,46 +149622,46 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 38
+  min_issue_was_found: 39
   min_pull_was_found: 89
   repository: 1084843345
-  types_were_scanned: 18
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629840
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1191
-  closures_were_checked: 0
+  assignees_were_scanned: 1328
+  closures_were_checked: 1439
   earliest_issue_was_found: 1
   events_were_scanned: 22423281355
   issues_were_scanned: 1396
-  labels_were_scanned: 0
+  labels_were_scanned: 1584
   latest_issue_was_found: 315
-  merges_were_scanned: 1325
+  merges_were_scanned: 1663
   min_issue_was_found: 1865
   min_pull_was_found: 857
   repository: 798641472
-  types_were_scanned: 1154
+  types_were_scanned: 1235
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 449
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22426342976
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 0
-  min_issue_was_found: 515
+  merges_were_scanned: 625
+  min_issue_was_found: 516
   min_pull_was_found: 240
   repository: 840215648
-  types_were_scanned: 122
+  types_were_scanned: 450
   what: iterate
   where: github
 - _id: 2629843
@@ -149679,10 +149676,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 0
+  min_issue_was_found: 3
   min_pull_was_found: 151
   repository: 857659265
-  types_were_scanned: 182
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629845
@@ -150065,18 +150062,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1573
-  closures_were_checked: 0
+  assignees_were_scanned: 1688
+  closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 22439666011
   issues_were_scanned: 1225
-  labels_were_scanned: 1773
+  labels_were_scanned: 1838
   latest_issue_was_found: 317
-  merges_were_scanned: 1920
+  merges_were_scanned: 2015
   min_issue_was_found: 1970
   min_pull_was_found: 864
   repository: 820463873
-  types_were_scanned: 1441
+  types_were_scanned: 1594
   what: iterate
   where: github
 - _id: 2629882
@@ -150722,18 +150719,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 742
+  assignees_were_scanned: 867
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22445583123
   issues_were_scanned: 1382
   labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1202
-  min_issue_was_found: 1535
+  merges_were_scanned: 1432
+  min_issue_was_found: 1536
   min_pull_was_found: 747
   repository: 802720676
-  types_were_scanned: 997
+  types_were_scanned: 1146
   what: iterate
   where: github
 - _id: 2629939
@@ -150868,18 +150865,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 685
+  assignees_were_scanned: 854
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22443309816
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 1188
-  min_issue_was_found: 1207
+  merges_were_scanned: 1392
+  min_issue_was_found: 1208
   min_pull_was_found: 802
   repository: 799113787
-  types_were_scanned: 721
+  types_were_scanned: 861
   what: iterate
   where: github
 - _id: 2630023
@@ -150904,18 +150901,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1476
-  closures_were_checked: 1744
+  assignees_were_scanned: 1669
+  closures_were_checked: 1964
   earliest_issue_was_found: 1
   events_were_scanned: 29322563776
   issues_were_scanned: 2725
-  labels_were_scanned: 0
+  labels_were_scanned: 1702
   latest_issue_was_found: 1073
-  merges_were_scanned: 2565
+  merges_were_scanned: 2669
   min_issue_was_found: 3273
   min_pull_was_found: 1618
   repository: 799177290
-  types_were_scanned: 2999
+  types_were_scanned: 3268
   what: iterate
   where: github
 - _id: 2630036
@@ -150930,17 +150927,17 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 40
+  min_issue_was_found: 42
   min_pull_was_found: 32
   repository: 1081929119
-  types_were_scanned: 22
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630037
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1284
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29208491318
@@ -150948,10 +150945,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 888
   merges_were_scanned: 0
-  min_issue_was_found: 1465
+  min_issue_was_found: 1466
   min_pull_was_found: 1202
   repository: 728758275
-  types_were_scanned: 1273
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630038
