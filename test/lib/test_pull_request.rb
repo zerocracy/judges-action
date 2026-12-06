@@ -488,6 +488,14 @@ class TestPullRequest < Jp::Test
     end
   end
 
+  def test_suggests_requires_a_complete_fence_language
+    refute(Jp.suggests?("```suggestion-example\nreplacement\n```"))
+    refute(Jp.suggests?("```suggestion.js\nreplacement\n```"))
+    refute(Jp.suggests?("```suggestion:example\nreplacement\n```"))
+    assert(Jp.suggests?("```suggestion:-1+2\nreplacement\n```"))
+    assert(Jp.suggests?("```suggestion\nreplacement\n```"))
+  end
+
   def test_suggests_reads_a_real_suggestion_after_a_code_example
     body = "````markdown\n```suggestion\nexample\n```\n````\n```suggestion\nreplacement\n```"
     assert(Jp.suggests?(body))
