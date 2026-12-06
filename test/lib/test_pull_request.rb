@@ -395,6 +395,27 @@ class TestPullRequest < Jp::Test
     end
   end
 
+  def test_only_attributes_comments_when_both_user_ids_are_known
+    WebMock.disable_net_connect!
+    rate_limit_up
+    $options = Judges::Options.new({})
+    $global = {}
+    $loog = Loog::NULL
+    stub_github('https://api.github.com/repos/foo/foo/pulls/8/comments?per_page=100', body: [{ id: 30, user: nil }])
+    stub_github(
+      'https://api.github.com/repos/foo/foo/issues/8/comments?per_page=100', body: [{ id: 31, user: { id: 5 } }]
+    )
+    stub_github('https://api.github.com/repos/foo/foo/pulls/comments/30/reactions', body: [])
+    stub_github('https://api.github.com/repos/foo/foo/issues/comments/31/reactions', body: [])
+    Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
+      missing = Jp.comments_info({ number: 8, user: nil }, repo: 'foo/foo')
+      counts = missing.values_at(:comments, :comments_to_code, :comments_by_author, :comments_by_reviewers)
+      assert_equal([2, 1, 0, 0], counts)
+      known = Jp.comments_info({ number: 8, user: { id: 5 } }, repo: 'foo/foo')
+      assert_equal([1, 0], known.values_at(:comments_by_author, :comments_by_reviewers))
+    end
+  end
+
   def test_counts_every_comment_when_no_bot_wrote_one
     WebMock.disable_net_connect!
     rate_limit_up

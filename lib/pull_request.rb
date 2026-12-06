@@ -43,13 +43,12 @@ def Jp.comments_info(pr, repo: nil)
   icomments = Jp.human_comments(icomments)
   org, rname = repo.split('/')
   uid = pr.dig(:user, :id)
+  identified = (ccomments + icomments).filter_map { |comment| comment.dig(:user, :id) }
   {
     comments: ccomments.count + icomments.count,
     comments_to_code: ccomments.count,
-    comments_by_author: ccomments.count { |c| c.dig(:user, :id) == uid } +
-      icomments.count { |c| c.dig(:user, :id) == uid },
-    comments_by_reviewers: ccomments.count { |c| c.dig(:user, :id) != uid } +
-      icomments.count { |c| c.dig(:user, :id) != uid },
+    comments_by_author: identified.count(uid),
+    comments_by_reviewers: uid.nil? ? 0 : identified.count { |id| id != uid },
     comments_appreciated: Jp.count_appreciated_comments(pr, icomments, ccomments, repo:),
     comments_resolved:
       begin
