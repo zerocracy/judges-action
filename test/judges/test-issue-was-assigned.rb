@@ -173,4 +173,58 @@ class TestIssueWasAssigned < Jp::Test
       'the second assignment of the same person must get its own fact'
     )
   end
+
+  def test_skips_assigned_event_with_nil_assignee
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
+      body: [
+        {
+          id: 561,
+          event: 'assigned',
+          assignee: nil,
+          assigner: { id: 422, login: 'user2' },
+          created_at: '2025-10-03 09:00:00 UTC'
+        }
+      ]
+    )
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+    load_it('issue-was-assigned', fb)
+    assert_empty(
+      fb.query('(eq what "issue-was-assigned")').each.to_a,
+      'assigned event with nil assignee must be skipped'
+    )
+  end
+
+  def test_records_assignment_when_assigner_is_nil
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
+      body: [
+        {
+          id: 562,
+          event: 'assigned',
+          assignee: { id: 421, login: 'user1' },
+          assigner: nil,
+          created_at: '2025-10-03 09:00:00 UTC'
+        }
+      ]
+    )
+    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'user1' })
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+    load_it('issue-was-assigned', fb)
+    fact = fb.query('(eq what "issue-was-assigned")').each.first
+    refute_nil(fact)
+    assert_equal(421, fact.who)
+    assert_nil(fact['assigner'])
+    assert_equal('foo/foo#44 was assigned to @user1 by a user who has deleted the account.', fact.details)
+  end
 end
