@@ -2,11 +2,15 @@
 - added: 8
   cycles: 1
   deleted: 8
+  error:
+  - 'Failure in repository #799177290 at #29281481296: GET https://api.github.com/repositories/799177290/events?page=3&per_page=100:
+    502 - Server Error'
+  - deadlock; recursive locking
   inserted: 8
-  seconds: 971.672823572
+  seconds: 1110.714881966
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-06 05:47:40.985528200 Z
+  when: 2026-12-06 08:19:43.786600000 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -58918,7 +58922,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 27
+  min_issue_was_found: 30
   min_pull_was_found: 15
   repository: 1246623470
   types_were_scanned: 0
@@ -141891,7 +141895,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 41
+  min_issue_was_found: 52
   min_pull_was_found: 32
   repository: 1090089359
   types_were_scanned: 0
@@ -142869,7 +142873,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 20
   merges_were_scanned: 0
-  min_issue_was_found: 83
+  min_issue_was_found: 84
   min_pull_was_found: 157
   repository: 974194993
   types_were_scanned: 0
@@ -149369,7 +149373,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 229
+  min_issue_was_found: 230
   min_pull_was_found: 220
   repository: 849726475
   types_were_scanned: 0
@@ -149603,7 +149607,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 141
   merges_were_scanned: 0
-  min_issue_was_found: 68
+  min_issue_was_found: 80
   min_pull_was_found: 181
   repository: 805238060
   types_were_scanned: 0
@@ -149621,7 +149625,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 28
+  min_issue_was_found: 29
   min_pull_was_found: 89
   repository: 1084843345
   types_were_scanned: 0
@@ -149631,36 +149635,36 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1074
-  closures_were_checked: 0
+  assignees_were_scanned: 1202
+  closures_were_checked: 1439
   earliest_issue_was_found: 1
   events_were_scanned: 22420839752
   issues_were_scanned: 1396
-  labels_were_scanned: 1899
+  labels_were_scanned: 0
   latest_issue_was_found: 315
-  merges_were_scanned: 1810
-  min_issue_was_found: 1860
+  merges_were_scanned: 2008
+  min_issue_was_found: 1862
   min_pull_was_found: 857
   repository: 798641472
-  types_were_scanned: 1815
+  types_were_scanned: 1883
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 675
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22419413219
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 0
-  min_issue_was_found: 511
+  merges_were_scanned: 625
+  min_issue_was_found: 515
   min_pull_was_found: 240
   repository: 840215648
-  types_were_scanned: 0
+  types_were_scanned: 438
   what: iterate
   where: github
 - _id: 2629843
@@ -149675,7 +149679,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 182
+  min_issue_was_found: 0
   min_pull_was_found: 151
   repository: 857659265
   types_were_scanned: 0
@@ -150061,18 +150065,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1605
-  closures_were_checked: 0
+  assignees_were_scanned: 1911
+  closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 29280549139
   issues_were_scanned: 1225
-  labels_were_scanned: 2053
+  labels_were_scanned: 0
   latest_issue_was_found: 317
-  merges_were_scanned: 1920
-  min_issue_was_found: 1940
+  merges_were_scanned: 2015
+  min_issue_was_found: 1966
   min_pull_was_found: 864
   repository: 820463873
-  types_were_scanned: 682
+  types_were_scanned: 806
   what: iterate
   where: github
 - _id: 2629882
@@ -150718,18 +150722,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1353
+  assignees_were_scanned: 1555
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22417600129
   issues_were_scanned: 1382
   labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 0
-  min_issue_was_found: 1526
+  merges_were_scanned: 1202
+  min_issue_was_found: 1528
   min_pull_was_found: 747
   repository: 802720676
-  types_were_scanned: 1225
+  types_were_scanned: 1365
   what: iterate
   where: github
 - _id: 2629939
@@ -150864,18 +150868,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1239
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29285008314
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 0
-  min_issue_was_found: 1198
+  merges_were_scanned: 770
+  min_issue_was_found: 1204
   min_pull_was_found: 802
   repository: 799113787
-  types_were_scanned: 811
+  types_were_scanned: 883
   what: iterate
   where: github
 - _id: 2630023
@@ -150900,18 +150904,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2028
-  closures_were_checked: 2328
+  assignees_were_scanned: 2133
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29281481296
   issues_were_scanned: 2725
-  labels_were_scanned: 2975
+  labels_were_scanned: 0
   latest_issue_was_found: 1073
-  merges_were_scanned: 2466
-  min_issue_was_found: 3263
+  merges_were_scanned: 2565
+  min_issue_was_found: 3265
   min_pull_was_found: 1618
   repository: 799177290
-  types_were_scanned: 2171
+  types_were_scanned: 2357
   what: iterate
   where: github
 - _id: 2630036
@@ -150926,7 +150930,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 23
+  min_issue_was_found: 24
   min_pull_was_found: 32
   repository: 1081929119
   types_were_scanned: 0
@@ -150936,7 +150940,7 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1284
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29208491318
@@ -150944,10 +150948,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 888
   merges_were_scanned: 0
-  min_issue_was_found: 1433
+  min_issue_was_found: 1459
   min_pull_was_found: 1202
   repository: 728758275
-  types_were_scanned: 1433
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630038
@@ -627552,8 +627556,10 @@
     Hi! Thanks for suggesting an enhancement that the team accepted — per policy, you've earned **+18 points**. If you spot anything else that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) right, feel free to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it; [bugs are welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) too. Your running score is now [+1152](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — check your [Zerocracy account](https://www.zerocracy.com/) for details. Keep up the great work!
 
     <!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+1152](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/yegor256/factbase/issues/1948/#issuecomment-7452547760
   is_human: 1
   issue: 1948
+  receipt: receipt-#110575
   repository: 798641472
   what: enhancement-suggestion-was-rewarded
   when: 2026-12-06 05:21:25.574567724 Z
@@ -627580,8 +627586,10 @@
     bugs too. Your running score is [+1170](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
     don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
     \ -->"
+  href: https://github.com/yegor256/factbase/issues/1949/#issuecomment-7452548089
   is_human: 1
   issue: 1949
+  receipt: receipt-#110576
   repository: 798641472
   what: enhancement-suggestion-was-rewarded
   when: 2026-12-06 05:21:30.077276956 Z
@@ -627599,8 +627607,10 @@
     Thanks for reporting a new bug! As per our [work policy](#), accepted bug reports earn a flat **+18 points** bonus, and you've just received yours. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+1188](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
 
     <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+1188](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/yegor256/factbase/issues/1946/#issuecomment-7452548364
   is_human: 1
   issue: 1946
+  receipt: receipt-#110577
   repository: 798641472
   what: bug-report-was-rewarded
   when: 2026-12-06 05:21:34.937844101 Z
@@ -627629,8 +627639,10 @@
     it. Your running score is [+1206](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
     don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
     \ -->"
+  href: https://github.com/yegor256/factbase/issues/1942/#issuecomment-7452548698
   is_human: 1
   issue: 1942
+  receipt: receipt-#110578
   repository: 798641472
   what: bug-report-was-rewarded
   when: 2026-12-06 05:21:39.084004676 Z
@@ -627648,8 +627660,10 @@
     Thanks for reporting a new bug! As per team policy, you've earned **+18** points for this contribution. Reporting bugs helps our project maintain high quality, so if you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as expected, feel free to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it—[bugs are always welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html). Your running score is now [+1224](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) as well. Keep up the great work!
 
     <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+1224](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/yegor256/factbase/issues/1945/#issuecomment-7452549066
   is_human: 1
   issue: 1945
+  receipt: receipt-#110579
   repository: 798641472
   what: bug-report-was-rewarded
   when: 2026-12-06 05:21:44.301058744 Z
@@ -627709,6 +627723,7 @@
   _time: 2026-12-06 05:42:21.115754635 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/judges-action#3308 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 3308
   repository: 799177290
   what: issue-was-opened
@@ -627720,6 +627735,7 @@
   _time: 2026-12-06 05:42:21.601035771 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/judges-action#3307 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 3307
   repository: 799177290
   what: issue-was-opened
@@ -627731,6 +627747,7 @@
   _time: 2026-12-06 05:43:48.562402528 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#684 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 684
   repository: 840215648
   what: issue-was-opened
@@ -627742,6 +627759,7 @@
   _time: 2026-12-06 05:43:49.343583810 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#683 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 683
   repository: 840215648
   what: issue-was-opened
@@ -627753,6 +627771,7 @@
   _time: 2026-12-06 05:43:49.710191692 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#682 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 682
   repository: 840215648
   what: issue-was-opened
@@ -627764,6 +627783,7 @@
   _time: 2026-12-06 05:43:50.189312254 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#681 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 681
   repository: 840215648
   what: issue-was-opened
@@ -627775,6 +627795,7 @@
   _time: 2026-12-06 05:43:50.613029202 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#680 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 680
   repository: 840215648
   what: issue-was-opened
@@ -627786,6 +627807,7 @@
   _time: 2026-12-06 05:44:46.748265551 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pages-action#1622 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 1622
   repository: 802720676
   what: issue-was-opened
@@ -627797,9 +627819,706 @@
   _time: 2026-12-06 05:46:36.074733455 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/fbe#2144 has been earlier opened by @opusstudiohq-max.
+  is_human: 1
   issue: 2144
   repository: 820463873
   what: issue-was-opened
   when: 2026-12-06 05:23:34.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659015
+  _job: 47625616890
+  _time: 2026-12-06 08:05:48.105284338 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix-581
+  comments: 5
+  comments_appreciated: 0
+  comments_by_author: 3
+  comments_by_reviewers: 2
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, yegor256/judges#584 has been "pull-was-closed".
+  failed_builds: 0
+  files: 2
+  hoc: 47
+  is_human: 1
+  issue: 584
+  repository: 799113787
+  review: 2026-11-09 01:03:22.000000000 Z
+  succeeded_builds: 8
+  suggestions: 1
+  what: pull-was-closed
+  when: 2026-12-06 06:01:37.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659016
+  _job: 47625616890
+  _time: 2026-12-06 08:09:27.457929230 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1601'
+  details: The missing pull zerocracy/pages-action#1614 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1614
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:38:32.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659017
+  _job: 47625616890
+  _time: 2026-12-06 08:09:28.664554969 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1603'
+  details: The missing pull zerocracy/pages-action#1615 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1615
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:38:41.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659018
+  _job: 47625616890
+  _time: 2026-12-06 08:09:29.678694283 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1607'
+  details: The missing pull zerocracy/pages-action#1616 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1616
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:38:48.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659019
+  _job: 47625616890
+  _time: 2026-12-06 08:09:30.628692204 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1608'
+  details: The missing pull zerocracy/pages-action#1617 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1617
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:38:57.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659020
+  _job: 47625616890
+  _time: 2026-12-06 08:09:31.576534837 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1610'
+  details: The missing pull zerocracy/pages-action#1618 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1618
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:39:05.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659021
+  _job: 47625616890
+  _time: 2026-12-06 08:09:32.554691025 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1611'
+  details: The missing pull zerocracy/pages-action#1619 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1619
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:39:13.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659022
+  _job: 47625616890
+  _time: 2026-12-06 08:09:33.530907591 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1612'
+  details: The missing pull zerocracy/pages-action#1620 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1620
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:39:24.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659023
+  _job: 47625616890
+  _time: 2026-12-06 08:09:34.462962360 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1613'
+  details: The missing pull zerocracy/pages-action#1621 has been opened by @eazyhood.
+  is_human: 1
+  issue: 1621
+  repository: 802720676
+  what: pull-was-opened
+  when: 2026-12-06 00:39:33.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659024
+  _job: 47625616890
+  _time: 2026-12-06 08:09:36.166575655 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3283'
+  details: The missing pull zerocracy/judges-action#3295 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3295
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:36:52.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659025
+  _job: 47625616890
+  _time: 2026-12-06 08:09:37.137990892 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3284'
+  details: The missing pull zerocracy/judges-action#3296 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3296
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:01.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659026
+  _job: 47625616890
+  _time: 2026-12-06 08:09:38.087821167 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3285'
+  details: The missing pull zerocracy/judges-action#3297 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3297
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:11.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659027
+  _job: 47625616890
+  _time: 2026-12-06 08:09:39.040414759 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3286'
+  details: The missing pull zerocracy/judges-action#3298 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3298
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:19.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659028
+  _job: 47625616890
+  _time: 2026-12-06 08:09:40.021103811 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3287'
+  details: The missing pull zerocracy/judges-action#3299 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3299
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:27.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659029
+  _job: 47625616890
+  _time: 2026-12-06 08:09:41.053621512 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3288'
+  details: The missing pull zerocracy/judges-action#3300 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3300
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:35.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659030
+  _job: 47625616890
+  _time: 2026-12-06 08:09:42.086958889 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3289'
+  details: The missing pull zerocracy/judges-action#3301 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3301
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:43.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659031
+  _job: 47625616890
+  _time: 2026-12-06 08:09:43.072169046 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3290'
+  details: The missing pull zerocracy/judges-action#3302 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3302
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:37:52.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659032
+  _job: 47625616890
+  _time: 2026-12-06 08:09:44.062322759 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3291'
+  details: The missing pull zerocracy/judges-action#3303 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3303
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:38:00.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659033
+  _job: 47625616890
+  _time: 2026-12-06 08:09:45.005659245 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3292'
+  details: The missing pull zerocracy/judges-action#3304 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3304
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:38:08.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659034
+  _job: 47625616890
+  _time: 2026-12-06 08:09:46.255782335 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3293'
+  details: The missing pull zerocracy/judges-action#3305 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3305
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:38:16.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659035
+  _job: 47625616890
+  _time: 2026-12-06 08:09:47.384998265 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '3294'
+  details: The missing pull zerocracy/judges-action#3306 has been opened by @eazyhood.
+  is_human: 1
+  issue: 3306
+  repository: 799177290
+  what: pull-was-opened
+  when: 2026-12-06 00:38:24.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659036
+  _job: 47625616890
+  _time: 2026-12-06 08:09:49.749439514 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2132'
+  details: The missing pull zerocracy/fbe#2140 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2140
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-06 00:40:13.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659037
+  _job: 47625616890
+  _time: 2026-12-06 08:09:50.736650871 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2135'
+  details: The missing pull zerocracy/fbe#2141 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2141
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-06 00:40:28.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659038
+  _job: 47625616890
+  _time: 2026-12-06 08:09:51.670277974 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2138'
+  details: The missing pull zerocracy/fbe#2142 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2142
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-06 00:40:39.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659039
+  _job: 47625616890
+  _time: 2026-12-06 08:09:52.615590587 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2139'
+  details: The missing pull zerocracy/fbe#2143 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2143
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-06 00:40:47.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659040
+  _job: 47625616890
+  _time: 2026-12-06 08:09:54.333485130 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '672'
+  details: The missing pull zerocracy/baza.rb#677 has been opened by @eazyhood.
+  is_human: 1
+  issue: 677
+  repository: 840215648
+  what: pull-was-opened
+  when: 2026-12-06 00:39:43.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659041
+  _job: 47625616890
+  _time: 2026-12-06 08:09:55.289149337 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '675'
+  details: The missing pull zerocracy/baza.rb#678 has been opened by @eazyhood.
+  is_human: 1
+  issue: 678
+  repository: 840215648
+  what: pull-was-opened
+  when: 2026-12-06 00:39:51.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659042
+  _job: 47625616890
+  _time: 2026-12-06 08:09:56.378669329 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '676'
+  details: The missing pull zerocracy/baza.rb#679 has been opened by @eazyhood.
+  is_human: 1
+  issue: 679
+  repository: 840215648
+  what: pull-was-opened
+  when: 2026-12-06 00:40:01.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2659043
+  _job: 47625616890
+  _time: 2026-12-06 08:11:07.970420998 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "enhancement" label was attached by @yegor256 to the issue yegor256/judges#1379.
+  is_human: 1
+  issue: 1379
+  label: enhancement
+  repository: 799113787
+  what: label-was-attached
+  when: 2026-12-06 05:38:34.000000000 Z
+  where: github
+  who: 526301
+- _id: 2659044
+  _job: 47625616890
+  _time: 2026-12-06 08:11:10.395106285 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3261.
+  is_human: 1
+  issue: 3261
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: 2026-12-06 05:46:55.000000000 Z
+  where: github
+  who: 526301
+- _id: 2659045
+  _job: 47625616890
+  _time: 2026-12-06 08:11:12.425948396 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue yegor256/judges#1381.
+  is_human: 1
+  issue: 1381
+  label: bug
+  repository: 799113787
+  what: label-was-attached
+  when: 2026-12-06 05:49:28.000000000 Z
+  where: github
+  who: 526301
+- _id: 2659046
+  _job: 47625616890
+  _time: 2026-12-06 08:11:14.381464167 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3263.
+  is_human: 1
+  issue: 3263
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: 2026-12-06 06:54:50.000000000 Z
+  where: github
+  who: 526301
+- _id: 2659047
+  _job: 47625616890
+  _time: 2026-12-06 08:11:16.226823530 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue yegor256/judges#1385.
+  is_human: 1
+  issue: 1385
+  label: bug
+  repository: 799113787
+  what: label-was-attached
+  when: 2026-12-06 07:05:41.000000000 Z
+  where: github
+  who: 526301
+- _id: 2659048
+  _job: 47625616890
+  _time: 2026-12-06 08:11:19.669546433 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue yegor256/judges#1387.
+  is_human: 1
+  issue: 1387
+  label: bug
+  repository: 799113787
+  what: label-was-attached
+  when: 2026-12-06 07:08:17.000000000 Z
+  where: github
+  who: 526301
+- _id: 2659049
+  _job: 47625616890
+  _time: 2026-12-06 08:15:37.901734768 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2155 has been earlier opened by @opusstudiohq-max.
+  issue: 2155
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 07:32:08.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659050
+  _job: 47625616890
+  _time: 2026-12-06 08:15:38.551518159 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2154 has been earlier opened by @opusstudiohq-max.
+  issue: 2154
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 07:32:06.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659051
+  _job: 47625616890
+  _time: 2026-12-06 08:15:39.008618800 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2153 has been earlier opened by @opusstudiohq-max.
+  issue: 2153
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 07:32:03.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659052
+  _job: 47625616890
+  _time: 2026-12-06 08:15:39.433480357 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2152 has been earlier opened by @opusstudiohq-max.
+  issue: 2152
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 07:32:00.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659053
+  _job: 47625616890
+  _time: 2026-12-06 08:15:39.884403674 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2150 has been earlier opened by @opusstudiohq-max.
+  issue: 2150
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 07:14:16.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659054
+  _job: 47625616890
+  _time: 2026-12-06 08:15:40.287061430 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2148 has been earlier opened by @opusstudiohq-max.
+  issue: 2148
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 06:31:28.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659055
+  _job: 47625616890
+  _time: 2026-12-06 08:15:40.724838393 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/fbe#2146 has been earlier opened by @opusstudiohq-max.
+  issue: 2146
+  repository: 820463873
+  what: issue-was-opened
+  when: 2026-12-06 06:08:19.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659056
+  _job: 47625616890
+  _time: 2026-12-06 08:17:14.407121145 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/baza.rb#693 has been earlier opened by @opusstudiohq-max.
+  issue: 693
+  repository: 840215648
+  what: issue-was-opened
+  when: 2026-12-06 06:43:27.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659057
+  _job: 47625616890
+  _time: 2026-12-06 08:17:14.945902480 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/baza.rb#692 has been earlier opened by @opusstudiohq-max.
+  issue: 692
+  repository: 840215648
+  what: issue-was-opened
+  when: 2026-12-06 06:43:25.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659058
+  _job: 47625616890
+  _time: 2026-12-06 08:17:15.345374253 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/baza.rb#691 has been earlier opened by @opusstudiohq-max.
+  issue: 691
+  repository: 840215648
+  what: issue-was-opened
+  when: 2026-12-06 06:43:20.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659059
+  _job: 47625616890
+  _time: 2026-12-06 08:17:15.879301875 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/baza.rb#690 has been earlier opened by @opusstudiohq-max.
+  issue: 690
+  repository: 840215648
+  what: issue-was-opened
+  when: 2026-12-06 06:43:18.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659060
+  _job: 47625616890
+  _time: 2026-12-06 08:17:30.736570816 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/judges-action#3316 has been earlier opened by @opusstudiohq-max.
+  issue: 3316
+  repository: 799177290
+  what: issue-was-opened
+  when: 2026-12-06 07:26:00.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659061
+  _job: 47625616890
+  _time: 2026-12-06 08:17:31.493424638 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/judges-action#3314 has been earlier opened by @opusstudiohq-max.
+  issue: 3314
+  repository: 799177290
+  what: issue-was-opened
+  when: 2026-12-06 06:56:47.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659062
+  _job: 47625616890
+  _time: 2026-12-06 08:17:32.219580455 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/judges-action#3313 has been earlier opened by @opusstudiohq-max.
+  issue: 3313
+  repository: 799177290
+  what: issue-was-opened
+  when: 2026-12-06 06:31:29.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659063
+  _job: 47625616890
+  _time: 2026-12-06 08:17:32.698852316 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/judges-action#3311 has been earlier opened by @opusstudiohq-max.
+  issue: 3311
+  repository: 799177290
+  what: issue-was-opened
+  when: 2026-12-06 06:08:17.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659064
+  _job: 47625616890
+  _time: 2026-12-06 08:17:55.685990427 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue zerocracy/pages-action#1624 has been earlier opened by @opusstudiohq-max.
+  issue: 1624
+  repository: 802720676
+  what: issue-was-opened
+  when: 2026-12-06 06:31:30.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659065
+  _job: 47625616890
+  _time: 2026-12-06 08:18:12.166864440 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1407 has been earlier opened by @opusstudiohq-max.
+  issue: 1407
+  repository: 799113787
+  what: issue-was-opened
+  when: 2026-12-06 07:24:27.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659066
+  _job: 47625616890
+  _time: 2026-12-06 08:18:12.554059559 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1406 has been earlier opened by @opusstudiohq-max.
+  issue: 1406
+  repository: 799113787
+  what: issue-was-opened
+  when: 2026-12-06 07:24:25.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659067
+  _job: 47625616890
+  _time: 2026-12-06 08:18:13.802566190 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1405 has been earlier opened by @opusstudiohq-max.
+  issue: 1405
+  repository: 799113787
+  what: issue-was-opened
+  when: 2026-12-06 07:24:24.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659068
+  _job: 47625616890
+  _time: 2026-12-06 08:18:14.247877573 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1401 has been earlier opened by @opusstudiohq-max.
+  issue: 1401
+  repository: 799113787
+  what: issue-was-opened
+  when: 2026-12-06 06:45:54.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659069
+  _job: 47625616890
+  _time: 2026-12-06 08:18:14.650328592 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1400 has been earlier opened by @opusstudiohq-max.
+  issue: 1400
+  repository: 799113787
+  what: issue-was-opened
+  when: 2026-12-06 06:45:52.000000000 Z
+  where: github
+  who: 276356426
+- _id: 2659070
+  _job: 47625616890
+  _time: 2026-12-06 08:18:15.101487836 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1399 has been earlier opened by @opusstudiohq-max.
+  issue: 1399
+  repository: 799113787
+  what: issue-was-opened
+  when: 2026-12-06 06:45:51.000000000 Z
   where: github
   who: 276356426
