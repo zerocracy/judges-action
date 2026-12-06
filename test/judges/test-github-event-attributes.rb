@@ -58,6 +58,16 @@ class TestGithubEventAttributes < Jp::Test
     assert_equal(451, fb.pick(what: 'release-published').release, 'the release ID must come from the event')
   end
 
+  def test_records_the_identified_contributors_of_a_first_release
+    fb = scan(
+      'ReleaseEvent', { action: 'published', release: { id: 451, name: 'First', tag_name: 'v1' } },
+      'GET /repos/foo/foo/contributors?per_page=100' => [{ type: 'Anonymous' }, { id: 87 }],
+      'GET /repos/foo/foo/commits?per_page=1' => [{ sha: 'abc' }],
+      'GET /repos/foo/foo/compare/abc...v1?per_page=100' => { total_commits: 0, commits: [], files: [] }
+    )
+    assert_equal([87], fb.pick(what: 'release-published')['contributors'])
+  end
+
   private
 
   def pull

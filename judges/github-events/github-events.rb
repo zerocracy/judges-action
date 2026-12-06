@@ -65,7 +65,7 @@ Fbe.iterate do
       end
     else
       allcontributors(repo).each do |contributor|
-        list << contributor[:id]
+        list << contributor[:id] unless contributor[:id].nil?
       end
     end
     $loog.debug("The repository ##{fact.repository} has #{list.count} contributors")
