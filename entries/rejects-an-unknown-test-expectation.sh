@@ -14,7 +14,7 @@ touch invoked
 exit "${ENTRY_STATUS:-0}"
 MOCK
 chmod +x entry.sh
-if (run_entry_script "${PWD}" succes ENTRY_STATUS=42); then
+if (run_entry_script "${PWD}" unknown ENTRY_STATUS=42); then
     die 'An unknown expectation accepted a failing entry script'
 fi
 test ! -e invoked || die 'The entry script ran with an unknown expectation'
