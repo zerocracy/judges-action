@@ -23,6 +23,20 @@ class TestGithubEventAttributes < Jp::Test
     assert_equal('feature-branch', fb.pick(what: 'pull-was-closed').branch)
   end
 
+  def test_compares_only_with_previous_releases_from_github
+    fb =
+      scan(
+        'ReleaseEvent', { action: 'published', release: { id: 451, name: 'Release', tag_name: 'v2' } },
+        'GET /repos/foo/foo/compare/v1...v2?per_page=100' => { total_commits: 2, commits: [], files: [] },
+        'GET /repos/foo/foo/compare/foreign...v2?per_page=100' => { total_commits: 99, commits: [], files: [] }
+      ) do |facts|
+        [['github', 'v1', 1], ['gitlab', 'foreign', 2]].each do |where, tag, day|
+          facts.with(what: 'release-published', where:, tag:, repository: 42, when: Time.utc(2025, 9, day))
+        end
+      end
+    assert_equal(2, fb.pick(what: 'release-published', where: 'github', tag: 'v2').commits)
+  end
+
   def test_records_the_commit_count_of_a_reviewed_pull
     assert_equal(5, review.commits, 'the review fact must keep the pull commit count')
   end
@@ -79,6 +93,7 @@ class TestGithubEventAttributes < Jp::Test
 
   def scan(type, payload, routes = {})
     fb = Factbase.new
+    yield(fb) if block_given?
     event = { id: 123, created_at: '2025-09-30T12:00:00Z', actor: { id: 42 }, repo: { id: 42 }, type:, payload: }
     Jp::FakeGithub.new(
       'GET /rate_limit' => {
