@@ -97,17 +97,16 @@ Fbe.consider(
       next
     end
   author = pr.dig(:user, :id)
-  reviewers =
-    Jp.human_comments(reviews).filter_map do |review|
+  submitted =
+    Jp.human_comments(reviews).select do |review|
       who = review.dig(:user, :id)
-      who unless who.nil? || who == author
+      next false if who.nil? || who == author
+      moment = review[:submitted_at]
+      !moment.nil? && !(moment.is_a?(String) && moment.strip.empty?)
     end
-  f.reviews = reviewers.uniq.count
+  f.reviews = submitted.uniq { |review| review.dig(:user, :id) }.count
   count = nil
-  Jp.human_comments(reviews).each do |review|
-    reviewer = review.dig(:user, :id)
-    next if reviewer.nil?
-    next if reviewer == author
+  submitted.each do |review|
     Fbe.fb.txn do |fbt|
       n =
         Fbe.if_absent(fb: fbt) do |nn|
