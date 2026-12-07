@@ -34,7 +34,10 @@ class TestSomeReleaseInterval < Jp::Test
         'GET /rate_limit' => { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } },
         'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
         'GET /repos/foo/bar' => { id: 43, full_name: 'foo/bar' },
-        'GET /repos/foo/foo/releases?per_page=100' => [200, foo],
+        'GET /repos/foo/foo/releases?per_page=100' => [
+          200, [foo.first], { 'Link' => '</repos/foo/foo/releases?page=2>; rel="next"' }
+        ],
+        'GET /repos/foo/foo/releases?page=2' => [foo.last],
         'GET /repos/foo/bar/releases?per_page=100' => [200, bar]
       ).run { some_release_interval(fact)[:some_release_interval] }
     assert_equal(
