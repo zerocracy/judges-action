@@ -22,7 +22,9 @@ entry: target/docker-image.txt
 	./test-action.sh "$$(cat $<)" || rc=$$?
 	echo "$${rc:-0}" > target/entry.exit
 
-rmi: target/docker-image.txt test entry
+# Wait for the consumers included in this invocation before removing their image.
+checks = $(if $(filter all verify,$(or $(MAKECMDGOALS),all)),test entry,$(filter test entry,$(MAKECMDGOALS)))
+rmi: target/docker-image.txt $(checks)
 	img=$$(cat $<)
 	docker rmi "$${img}"
 	rm "$<"

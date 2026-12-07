@@ -50,6 +50,17 @@ class TestMakefile < Jp::Test
     end
   end
 
+  def test_standalone_cleanup_does_not_start_the_image_consumers
+    with_image do |dir|
+      script(dir, 'docker', 'test "$1" = rmi')
+      output, status = Open3.capture2e({ 'PATH' => "#{dir}:#{ENV.fetch('PATH')}" }, 'make', '-j6', 'rmi', chdir: dir)
+      assert_predicate(status, :success?, output)
+      refute_path_exists(File.join(dir, 'target/test.exit'))
+      refute_path_exists(File.join(dir, 'target/entry.exit'))
+      refute_path_exists(File.join(dir, 'target/docker-image.txt'))
+    end
+  end
+
   def test_parallel_build_waits_for_both_consumers
     build(0, 0)
   end
