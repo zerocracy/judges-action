@@ -10,7 +10,7 @@ require_relative '../../lib/qos_search'
 
 def some_backlog_size(fact)
   return {} if Fbe.octo.off_quota?(resource: :search)
-  issues = []
+  issues = Hash.new(0)
   sample = Fbe.pmp.quality.qos_backlog_days.value || 7
   Fbe.unmask_repos do |repo|
     (fact.since.utc.to_date..fact.when.utc.to_date).last(sample).each do |date|
@@ -20,8 +20,8 @@ def some_backlog_size(fact)
         advanced_search: true
       )
       return {} if found.nil?
-      issues << found[:total_count]
+      issues[date] += found[:total_count]
     end
   end
-  { some_backlog_size: issues }
+  { some_backlog_size: issues.values }
 end
