@@ -369,7 +369,11 @@ else
 fi
 
 churn_val=$(cat churn.txt 2>/dev/null || echo '0i/0d/0a')
-fb_size=$(ruby -e "require 'factbase'; f=Factbase.new; f.import(File.binread(ARGV[0])); puts f.size" "$fb" 2>/dev/null || echo '0')
+if ! fb_size=$(bundle exec ruby -rfactbase -e \
+    'f = Factbase.new; f.import(File.binread(ARGV.fetch(0))); puts f.size' "${fb}" 2>/dev/null); then
+    echo 'Could not determine the fact count for the run report.' >&2
+    fb_size='?'
+fi
 
 if [ -n "${GITHUB_RUN_ID}" ] && [ -n "$(printenv "INPUT_GITHUB-TOKEN")" ]; then
     title="judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
