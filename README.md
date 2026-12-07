@@ -155,7 +155,7 @@ You need to have
 Then, just run:
 
 ```bash
-bundle update
+bundle install
 make
 ```
 
@@ -165,6 +165,15 @@ This should build a new Docker image named `judges-action`
 Obviously, you need to have [Docker] installed.
 The Docker image is deleted by the end of the build
   (either success or failure).
+
+To check one judge while editing its Ruby code or YAML test packs,
+  install the locked gems with `bundle install` and run the packs
+  from the repository root. For example, this runs the local fixtures
+  for `label-was-attached` and skips its live GitHub fixture:
+
+```bash
+bundle exec judges test --judge=label-was-attached --disable=live --lib=lib judges
+```
 
 In order to run "live" tests of some judges, do this:
 
