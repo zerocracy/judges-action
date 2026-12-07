@@ -1922,6 +1922,10 @@ class TestQualityOfService < Jp::Test
     insert_label_was_attached_fact(
       fb, where: 'gitlab', repository: 42, issue: 40, when: Time.parse('2024-08-04 11:10:00 UTC'), label: 'bug'
     )
+    fb.with(
+      what: 'label-was-attached', where: 'github', repository: 42, issue: 40, label: 'bug',
+      when: Time.parse('2024-08-04 11:10:00 UTC'), tombstone: 'yes'
+    )
     insert_label_was_attached_fact(
       fb, where: 'github', repository: 40, issue: 40, when: Time.parse('2024-08-04 11:10:00 UTC'), label: 'bug'
     )
