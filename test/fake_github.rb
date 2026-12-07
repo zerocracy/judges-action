@@ -20,8 +20,11 @@ require_relative '../lib/jp'
 #  from the `Gemfile`, and `require 'webmock/minitest'` goes with it.
 # rubocop:enable Elegant/NoComments
 class Jp::FakeGithub
+  attr_reader :requests
+
   def initialize(routes = {})
     @routes = routes
+    @requests = []
   end
 
   def run
@@ -60,7 +63,9 @@ class Jp::FakeGithub
   end
 
   def answer(socket, method, path)
-    status, body = reply(@routes.fetch("#{method} #{path}", 404))
+    key = "#{method} #{path}"
+    @requests << key
+    status, body = reply(@routes.fetch(key, 404))
     text = body.to_json
     socket.print(
       [
