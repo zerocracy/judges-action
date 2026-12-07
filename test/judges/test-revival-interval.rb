@@ -34,6 +34,12 @@ class TestRevivalInterval < Jp::Test
       run_at(kind, fb, 0)
       assert_not_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77")
     end
+    define_method("test_#{kind[:judge]}_ignores_checks_after_the_observation_time") do
+      fb = seed(kind)
+      fb.pick(_id: 2).public_send("#{kind[:checked]}=", Time.utc(2026, 1, 4))
+      run_at(kind, fb, 0)
+      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77", times: 1)
+    end
     define_method("test_#{kind[:judge]}_ignores_checks_from_other_sources") do
       fb = seed(kind)
       fb.with(_id: 3, **{ kind[:property] => 77, kind[:checked] => Time.utc(2026, 1, 1) }, where: 'gitlab')

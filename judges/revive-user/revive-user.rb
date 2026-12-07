@@ -14,7 +14,8 @@ recent =
   Set.new(
     Fbe.fb.query(
       "(and (eq stale 'who') (eq where 'github') (exists who) (exists user_revival_checked)
-        (gt user_revival_checked (minus (to_time '#{now.utc.iso8601}') '5 days')))"
+        (gt user_revival_checked (minus (to_time '#{now.utc.iso8601(9)}') '5 days'))
+        (lte user_revival_checked (to_time '#{now.utc.iso8601(9)}')))"
     ).each.map(&:who)
   )
 Fbe.consider("(and (eq stale 'who') (eq where 'github') (unique who))") do |f|
