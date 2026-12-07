@@ -362,7 +362,7 @@ class TestGithubEvents < Jp::Test
             },
             pull_request: {
               id: 1_990_323_142,
-              number: 93
+              number: 94
             }
           }
         }
@@ -418,6 +418,12 @@ class TestGithubEvents < Jp::Test
     f = fb.query('(eq what "pull-was-reviewed")').each.to_a
     assert_equal(1, f.count)
     assert_equal(42, f.first.who)
+    assert_not_requested(:get, 'https://api.github.com/repos/foo/foo/pulls/94')
+    known = Factbase.new
+    known.with(what: 'pull-was-reviewed', where: 'github', repository: 42, issue: 93, who: 42)
+    load_it('github-events', known)
+    assert_requested(:get, 'https://api.github.com/repos/foo/foo/pulls/93', times: 1)
+    assert(known.one?(what: 'pull-was-reviewed', repository: 42, issue: 93, who: 42))
   end
 
   def test_skip_issue_was_opened_event
