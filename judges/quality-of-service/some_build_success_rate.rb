@@ -59,7 +59,7 @@ def some_build_success_rate(fact)
       if json[:conclusion] == 'failure' && failed[wid].nil?
         failed[wid] = completed
       elsif json[:conclusion] == 'success' && failed[wid]
-        ttrs << Integer(completed - failed[wid])
+        ttrs << (completed - failed[wid])
         failed.delete(wid)
       end
       success << (json[:conclusion] == 'success' ? 1 : 0)
@@ -68,7 +68,7 @@ def some_build_success_rate(fact)
     failed.each do |wid, broke|
       recovery = Jp.recovered(repo, wid, fact.when)
       next if recovery.nil?
-      ttrs << Integer(recovery - broke)
+      ttrs << (recovery - broke)
     end
     failed.clear
   end
