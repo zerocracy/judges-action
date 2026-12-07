@@ -25,12 +25,13 @@ class TestWorkflowFirstPass < Jp::Test
       'GET /repos/foo/foo' => { id: 1, full_name: 'foo/foo', archived: false },
       'GET /repos/foo/foo/actions/runs?created=2025-01-01T00%3A00%3A00Z..2025-01-08T00%3A00%3A00Z&per_page=100' =>
         {
-          total_count: 4,
+          total_count: 5,
           workflow_runs: [
-            { id: 1, run_attempt: 1, status: 'completed', conclusion: 'success' },
-            { id: 2, run_attempt: 2, status: 'completed', conclusion: 'success' },
-            { id: 3, run_attempt: 1, status: 'completed', conclusion: 'cancelled' },
-            { id: 4, run_attempt: 2, status: 'in_progress' }
+            { id: 1, run_attempt: 1, status: 'completed', conclusion: 'success', created_at: f.since.iso8601 },
+            { id: 2, run_attempt: 2, status: 'completed', conclusion: 'success', created_at: f.since.iso8601 },
+            { id: 3, run_attempt: 1, status: 'completed', conclusion: 'cancelled', created_at: f.since.iso8601 },
+            { id: 4, run_attempt: 2, status: 'in_progress', created_at: f.since.iso8601 },
+            { id: 5, run_attempt: 1, status: 'completed', conclusion: 'success', created_at: f.when.iso8601 }
           ]
         },
       'GET /repos/foo/foo/actions/runs/2/attempts/1' => { status: 'completed', conclusion: 'failure' },

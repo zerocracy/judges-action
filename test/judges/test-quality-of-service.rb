@@ -2316,7 +2316,12 @@ class TestQualityOfService < Jp::Test
       window = "2024-07-02T#{hour}:00:00Z..2024-07-09T#{hour}:00:00Z"
       stub_github(
         "https://api.github.com/repos/foo/foo/actions/runs?created=#{window}&per_page=100",
-        body: { total_count: 1, workflow_runs: [{ run_attempt: 1, status: 'completed', conclusion: 'success' }] }
+        body: {
+          total_count: 1,
+          workflow_runs: [
+            { run_attempt: 1, status: 'completed', conclusion: 'success', created_at: "2024-07-03T#{hour}:00:00Z" }
+          ]
+        }
       )
     end
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(

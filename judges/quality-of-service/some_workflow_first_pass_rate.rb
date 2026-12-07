@@ -17,6 +17,8 @@ def some_workflow_first_pass_rate(fact)
     runs = page[:workflow_runs]
     return {} if runs.nil? || (page[:total_count] && page[:total_count] > runs.size)
     runs.each do |run|
+      created = run[:created_at]
+      next unless created && created >= fact.since && created < fact.when
       next unless run[:run_attempt]
       first =
         if run[:run_attempt] == 1

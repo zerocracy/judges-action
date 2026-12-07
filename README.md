@@ -75,7 +75,8 @@ Thus, the summary page is updated hourly and you see
   in our team.
 
 Quality-of-service facts record the first attempt of each GitHub Actions
-  workflow run created in the observation window.
+  workflow run created from the start of the observation window up to its end,
+  with runs at the closing instant belonging to the next window.
 The `some_workflow_first_pass_rate` samples are 1 for success and 0 for failure.
 Taking their mean gives the share that passed on the first attempt.
 Pending and cancelled first attempts contribute no sample. The judge retries
