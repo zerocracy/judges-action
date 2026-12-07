@@ -6,6 +6,7 @@
 require 'fbe/octo'
 require 'fbe/unmask_repos'
 require_relative '../../lib/recovered'
+require_relative '../../lib/workflow_duration'
 require 'octokit'
 
 def some_build_success_rate(fact)
@@ -37,9 +38,7 @@ def some_build_success_rate(fact)
         break if Fbe.octo.off_quota?
         secs =
           begin
-            ms = Fbe.octo.workflow_run_usage(repo, json[:id])[:run_duration_ms]
-            next if ms.nil?
-            ms / 1000.0
+            Jp.duration(repo, json)
           rescue Octokit::NotFound, Octokit::Deprecated => e
             $loog.info("Workflow run usage not found for #{repo}##{json[:id]}: #{e.message}")
             next
@@ -50,6 +49,7 @@ def some_build_success_rate(fact)
             )
             next
           end
+        next if secs.nil?
         { json: json, secs: secs, completed: json[:run_started_at] + secs }
       end
     runs.sort_by! { _1[:completed] }
