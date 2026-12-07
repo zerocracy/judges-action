@@ -74,6 +74,26 @@ Thus, the summary page is updated hourly and you see
   [what we see](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
   in our team.
 
+## Inspect the measurements behind a report
+
+To see the build durations used by a report, run this command in a checkout
+  with the project's bundle installed. Replace `foo.fb` with the factbase
+  from the workflow you want to inspect.
+
+```bash
+bundle exec judges print --format=json \
+  --query='(and (eq what "quality-of-service") (exists some_build_duration))' \
+  foo.fb foo-builds.json
+```
+
+Each selected fact identifies its measurement window with `since` and `when`.
+Its `some_build_duration` values are seconds for sampled, completed runs with
+  a success or failure conclusion and available timing data.
+The `quantity-of-deliverables` facts also identify a window,
+  with counts such as `total_builds_ran`.
+The `dimensions-of-terrain` facts describe the project at a point in time,
+  with values such as `total_repositories` and `total_files`.
+
 ## Configuration
 
 The following action inputs are set via `with:` in your workflow YAML
