@@ -187,6 +187,8 @@ def Jp.fetch_workflows(pr, repo: nil)
           )
           nil
         end
+    linked = Array(workflow&.[](:pull_requests)).filter_map { |pull| pull[:number] }
+    next if pr[:number] && !linked.empty? && !linked.include?(pr[:number])
     next unless workflow
     next unless workflow[:event] == 'pull_request'
     case workflow[:conclusion]
