@@ -2827,7 +2827,7 @@ class TestGithubEvents < Jp::Test
           }
         },
         public: true,
-        created_at: Time.parse('2024-11-30T09:00:00Z')
+        created_at: Time.parse('2024-11-30T09:45:00Z')
       }
     )
     stub_github(
@@ -2835,17 +2835,22 @@ class TestGithubEvents < Jp::Test
       body: [{ login: 'yegor256', id: 526_301 }]
     )
     stub_github('https://api.github.com/repos/foo/foo/commits?per_page=1', body: [{ sha: 'abc123def456' }])
-    %w[2.0.0 1.0.0].each do |tag|
+    ['1.5.0...2.0.0', 'abc123def456...1.0.0'].each do |comparison|
       stub_github(
-        "https://api.github.com/repos/foo/foo/compare/abc123def456...#{tag}?per_page=100",
-        body: { status: 'ahead', total_commits: 1, commits: [{ sha: "sha-#{tag}" }], files: [] }
+        "https://api.github.com/repos/foo/foo/compare/#{comparison}?per_page=100",
+        body: { status: 'ahead', total_commits: 1, commits: [{ sha: 'abc' }], files: [] }
       )
     end
     stub_github('https://api.github.com/user/8086956', body: { login: 'rultor', id: 8_086_956 })
     fb = Factbase.new
+    fb.with(
+      what: 'release-published', repository: 42, where: 'github', tag: '1.5.0',
+      when: Time.utc(2024, 11, 30, 9, 30)
+    )
     load_it('github-events', fb)
     f = fb.query('(and (eq repository 42) (eq what "release-published"))').each.to_a
-    assert_equal(2, f.count)
+    assert_equal(3, f.count)
+    assert_equal([Time.utc(2024, 11, 30, 9)], f.find { |release| release.tag == '1.0.0' }['when'])
     assert_not_requested(:get, %r{/compare/2\.0\.0\.\.\.1\.0\.0})
   end
 
