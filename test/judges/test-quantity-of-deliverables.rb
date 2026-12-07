@@ -357,6 +357,34 @@ class TestQuantityOfDeliverables < Jp::Test
     )
   end
 
+  def test_discards_a_repository_when_its_pull_page_returns_no_next_cursor
+    graph = Fbe::Graph::Fake.new
+    original = graph.method(:pull_requests_with_reviews)
+    calls = 0
+    graph.define_singleton_method(:pull_requests_with_reviews) do |owner, name, since, cursor:|
+      page = original.call(owner, name, since, cursor:)
+      next page unless name == 'bad'
+      calls += 1
+      raise(RuntimeError, 'the pull page was read twice') if calls > 1
+      page.merge('has_next_page' => true, 'next_cursor' => nil)
+    end
+    assert_equal({ total_reviews_submitted: 4 }, directreviews(%w[foo/bad foo/good], graph))
+  end
+
+  def test_discards_a_repository_when_its_review_cursor_repeats
+    graph = Fbe::Graph::Fake.new
+    original = graph.method(:pull_request_reviews)
+    calls = 0
+    graph.define_singleton_method(:pull_request_reviews) do |owner, name, pulls:|
+      page = original.call(owner, name, pulls:)
+      next page unless name == 'bad'
+      calls += 1
+      raise(RuntimeError, 'the stalled review page was read again') if calls > 2
+      page.map { |p| p.merge('reviews_has_next_page' => true, 'reviews_next_cursor' => 'same') }
+    end
+    assert_equal({ total_reviews_submitted: 4 }, directreviews(%w[foo/bad foo/good], graph))
+  end
+
   def test_total_reviews_submitted_keeps_code_errors
     graph = reviewgraph('foo/bad', :pulls, NoMethodError.new('bad fake'))
     assert_raises(NoMethodError) { directreviews(%w[foo/bad], graph) }
