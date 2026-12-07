@@ -3048,6 +3048,62 @@ class TestGithubEvents < Jp::Test
     end
   end
 
+  def test_reviewed_diff_uses_the_approved_commit_after_the_pull_changes
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_event(
+      {
+        id: '11127', type: 'PullRequestReviewEvent', created_at: '2025-07-31T12:45:09Z',
+        actor: { id: 42, login: 'reviewer' }, repo: { id: 42, name: 'foo/foo' },
+        payload: {
+          action: 'created', review: { state: 'approved', commit_id: 'reviewed' },
+          pull_request: { number: 93, base: { sha: 'base' }, head: { sha: 'reviewed' } }
+        }
+      }
+    )
+    stub_github('https://api.github.com/user/42', body: { id: 42, login: 'reviewer' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/93',
+      body: {
+        head: { sha: 'later' }, base: { sha: 'base' }, user: { id: 51 },
+        additions: 77, deletions: 23, commits: 8, changed_files: 5
+      }
+    )
+    url = 'https://api.github.com/repos/foo/foo/compare/base...reviewed?per_page=100'
+    stub_github(url, body: { total_commits: 2, files: [{ changes: 7 }, { changes: 9 }] })
+    fb = Factbase.new
+    load_it('github-events', fb)
+    assert(fb.one?(what: 'pull-was-reviewed', commit: 'reviewed', hoc: 16, files: 2, commits: 2))
+    stub_github(url, body: { total_commits: 2, files: Array.new(300) { { changes: 1 } } })
+    capped = Factbase.new
+    load_it('github-events', capped)
+    review = capped.query('(eq what "pull-was-reviewed")').each.first
+    assert_equal(2, review.commits)
+    assert_nil(review['hoc'])
+    assert_nil(review['files'])
+    stub_github(url, status: 404, body: { message: 'Not Found' })
+    missing = Factbase.new
+    load_it('github-events', missing)
+    review = missing.query('(eq what "pull-was-reviewed")').each.first
+    assert_equal('reviewed', review.commit)
+    assert_nil(review['hoc'])
+    assert_nil(review['commits'])
+    pending = Factbase.new
+    pending.with(
+      _id: 1, _time: Time.now.utc, what: 'iterate', where: 'github', repository: 42, events_were_scanned: 11_126
+    )
+    [403, 409].each do |status|
+      stub_github(url, status:, body: { message: 'Not available' })
+      load_it('github-events', pending)
+      assert(pending.none?(event_id: 11_127))
+      assert(pending.one?(what: 'iterate', events_were_scanned: 11_126))
+    end
+    stub_github(url, body: { total_commits: 2, files: [{ changes: 16 }] })
+    load_it('github-events', pending)
+    assert(pending.one?(event_id: 11_127, what: 'pull-was-reviewed', commit: 'reviewed', hoc: 16))
+    assert(pending.one?(what: 'iterate', events_were_scanned: 11_127))
+  end
+
   def test_dont_crash_when_reviewed_pull_has_no_hoc
     WebMock.disable_net_connect!
     rate_limit_up
