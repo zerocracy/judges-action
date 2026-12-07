@@ -36,5 +36,7 @@ run_entry_script "${SELF}" success \
 grep -qF '## zerocracy run' step.md || die "The run report is not published to the step summary at $(pwd)/step.md"
 grep -qF "${note}" step.md || die "The step summary at $(pwd)/step.md lost what an earlier step wrote into it"
 test ! -e curl-requested || die "Publishing the job summary sent an HTTP request"
-grep -qF '| Facts | 1 |' step.md || die "The job summary did not report the factbase size"
+facts=$(sed -n 's/^| Facts | \(.*\) |$/\1/p' step.md)
+test -n "${facts}" || die "The job summary omitted the fact count"
+log_contains " to ${facts} facts" "The result in the log did not match the job summary"
 test ! -e summary.md || die "The run report is left as a stray file at $(pwd)/summary.md"
