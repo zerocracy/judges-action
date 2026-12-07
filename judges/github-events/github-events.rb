@@ -227,7 +227,14 @@ Fbe.iterate do
       case json[:payload][:action]
       when 'opened'
         fact.what = 'pull-was-opened'
-        fact.branch = json.dig(:payload, :pull_request, :head, :ref)
+        pull = json[:payload][:pull_request]
+        fact.branch = pull.dig(:head, :ref)
+        Jp.fill_fact_by_hash(
+          fact,
+          {
+            head_sha: pull.dig(:head, :sha), base_branch: pull.dig(:base, :ref), base_sha: pull.dig(:base, :sha)
+          }.compact
+        )
         fact.details = "The pull request #{Fbe.issue(fact)} has been opened by #{Fbe.who(fact)}."
         $loog.debug("New PR #{Fbe.issue(fact)} opened by #{Fbe.who(fact)}")
       when 'closed'
