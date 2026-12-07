@@ -13,7 +13,8 @@ First, get a free authentication token from [Zerocracy.com] and add it as
 Then, create a new [personal access token][PAT]
   and add it as a `ZEROCRACY_PAT` secret to your repository.
 Don't forget to give it full "repository access".
-You may ignore this, if all your repositories are public.
+If your project only needs access to the public repository running this workflow,
+  you can omit the PAT. The example uses the built-in GitHub token in that case.
 
 Then, add this `zerocracy.yml` file to your GitHub repository
   at the `.github/workflows/` directory
@@ -38,12 +39,12 @@ jobs:
       - uses: zerocracy/judges-action@0.17.21
         with:
           token: ${{ secrets.ZEROCRACY_TOKEN }}
-          github-token: ${{ secrets.ZEROCRACY_PAT }}
+          github-token: ${{ secrets.ZEROCRACY_PAT || github.token }}
           repositories: yegor256/foo
           factbase: foo.fb
       - uses: zerocracy/pages-action@0.7.0
         with:
-          github-token: ${{ secrets.ZEROCRACY_PAT }}
+          github-token: ${{ secrets.ZEROCRACY_PAT || github.token }}
           factbase: foo.fb
       - uses: JamesIves/github-pages-deploy-action@ec9c88baef04b842ca6f0a132fd61c762aa6c1b0 # v4.6.0
         with:
