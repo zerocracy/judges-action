@@ -359,7 +359,7 @@ else
         --no-zip \
         --timeout=0 \
         "--owner=${owner}" \
-        "--meta=workflow_url:${owner}" \
+        "--meta=workflow_url:${owner}${GITHUB_RUN_ATTEMPT:+/attempts/${GITHUB_RUN_ATTEMPT}}" \
         "--meta=churn:$(cat churn.txt)" \
         "--meta=vitals_url:${VITALS_URL}" \
         "--meta=duration:$(($(uptime_seconds) - start))" \
