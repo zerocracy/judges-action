@@ -53,7 +53,9 @@ class Jp::FakeGithub
         while (header = socket.gets)
           break if header.strip.empty?
         end
-        answer(socket, line.split[0], line.split[1])
+        method, path = line.split(' ', 3)
+        @requests << "#{method} #{path}"
+        answer(socket, method, path)
       ensure
         socket.close
       end
@@ -63,9 +65,7 @@ class Jp::FakeGithub
   end
 
   def answer(socket, method, path)
-    key = "#{method} #{path}"
-    @requests << key
-    status, body = reply(@routes.fetch(key, 404))
+    status, body = reply(@routes.fetch("#{method} #{path}", 404))
     text = body.to_json
     socket.print(
       [
