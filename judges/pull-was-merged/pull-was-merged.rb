@@ -145,9 +145,10 @@ Fbe.iterate do
       end
     stats =
       begin
-        Jp.comments_info(json).merge(
+        comments = nil
+        Jp.comments_info(json) { |items| comments = items }.merge(
           Jp.fetch_workflows(json),
-          suggestions: Jp.count_suggestions(repo, issue, json.dig(:user, :id), reviews)
+          suggestions: Jp.count_suggestions(repo, issue, json.dig(:user, :id), reviews, comments:)
         )
       rescue Octokit::Forbidden
         next issue

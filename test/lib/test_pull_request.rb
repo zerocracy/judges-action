@@ -521,6 +521,7 @@ class TestPullRequest < Jp::Test
     )
     count = Jp.count_suggestions('foo/foo', 1, 300, reviews)
     assert_equal(2, count)
+    assert_equal(count, Jp.count_suggestions('foo/foo', 1, 300, reviews, comments: [{ id: 1 }]))
   end
 
   def test_count_suggestions_skips_author_reviews
