@@ -23,6 +23,7 @@ Then, add this `zerocracy.yml` file to your GitHub repository
 ```yaml
 name: zerocracy
 'on':
+  workflow_dispatch:
   schedule:
     - cron: '42 * * * *'
 concurrency:
@@ -57,7 +58,12 @@ In the file, there is only one place that you should configure:
 If you have more than one repository in your product, list them here.
 The CI job must only be added to one of them.
 
-Once the file is added, GitHub starts running this job hourly,
+Once the file is on the default branch, a team member with write access
+  can start the first scan from **Actions → zerocracy → Run workflow**.
+Open that run to check whether the scan, report generation and
+  GitHub Pages deployment steps completed.
+
+GitHub also runs this job hourly,
   collecting information about most important activities of
   your programmers.
 The plugin gives them awards for good things
