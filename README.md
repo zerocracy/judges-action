@@ -60,6 +60,9 @@ The CI job must only be added to one of them.
 Once the file is added, GitHub starts running this job hourly,
   collecting information about most important activities of
   your programmers.
+Open the run's job summary to see its fact count, churn, and duration.
+The workflow's optional `run-name` sets the title displayed in the Actions list
+  when GitHub creates the run.
 The plugin gives them awards for good things
   they do (like fixing bugs) and also punishes them (by deducting points)
   for bad things (like stale pull requests).
