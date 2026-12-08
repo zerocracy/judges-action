@@ -2,12 +2,11 @@
 - added: 8
   cycles: 1
   deleted: 8
-  error: 'Judge find-all-issues stopped by timeout after 10m30s: execution expired'
   inserted: 8
-  seconds: 1221.912804656
+  seconds: 1106.601638158
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-08 21:21:58.572436666 Z
+  when: 2026-12-08 21:49:42.731863464 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -18281,23 +18280,6 @@
   when: 2026-03-26 05:12:39.000000000 Z
   where: github
   who: 29139614
-- _id: 2607791
-  _job: 23668062007
-  _time: 2026-03-27 21:23:05.821024728 Z
-  _version: 0.19.9/0.60.1/0.17.15
-  branch: renovate/bigdecimal-4.x-lockfile
-  details: The pull request zerocracy/baza#1163 has been opened by @renovate[bot].
-  event_id: 7849797662
-  event_type: PullRequestEvent
-  is_human: 0
-  issue: 1163
-  repository: 728758275
-  stale: issue
-  tombstone: 2026-12-08 20:53:05.928826236 Z
-  what: pull-was-opened
-  when: 2026-03-27 20:35:04.000000000 Z
-  where: github
-  who: 29139614
 - _id: 2607905
   _job: 23704202494
   _time: 2026-03-29 07:34:22.071264102 Z
@@ -21627,35 +21609,6 @@
   suggestions: 0
   what: pull-was-closed
   when: 2026-04-01 15:22:45.000000000 Z
-  where: github
-  who: 29139614
-- _id: 2608584
-  _job: 23896144481
-  _time: 2026-04-02 10:32:54.824337605 Z
-  _version: 0.19.9/0.60.1/0.17.15
-  branch: renovate/bigdecimal-4.x-lockfile
-  comments: 3
-  comments_appreciated: 0
-  comments_by_author: 1
-  comments_by_reviewers: 2
-  comments_resolved: 0
-  comments_to_code: 0
-  details: The pull request zerocracy/baza#1163 has been closed by @renovate[bot],
-    with 4 HoC and 3 comments.
-  done: 2026-12-08 20:53:05.887192886 Z
-  event_id: 8028210262
-  event_type: PullRequestEvent
-  failed_builds: 1
-  files: 2
-  hoc: 4
-  is_human: 0
-  issue: 1163
-  repository: 728758275
-  stale: issue
-  succeeded_builds: 15
-  suggestions: 0
-  what: pull-was-closed
-  when: 2026-03-27 20:50:41.000000000 Z
   where: github
   who: 29139614
 - _id: 2608585
@@ -142296,7 +142249,7 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 222
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22689397586
@@ -142307,7 +142260,7 @@
   min_issue_was_found: 209
   min_pull_was_found: 160
   repository: 974194993
-  types_were_scanned: 0
+  types_were_scanned: 123
   what: iterate
   where: github
 - _id: 2629220
@@ -146551,6 +146504,7 @@
   - '1156'
   - '1158'
   - 1160-1161
+  - '1163'
   repository: 728758275
   what: tombstone
   where: github
@@ -148809,7 +148763,7 @@
   min_issue_was_found: 228
   min_pull_was_found: 231
   repository: 849726475
-  types_were_scanned: 0
+  types_were_scanned: 345
   what: iterate
   where: github
 - _id: 2629820
@@ -149061,43 +149015,43 @@
   min_issue_was_found: 41
   min_pull_was_found: 92
   repository: 1084843345
-  types_were_scanned: 0
+  types_were_scanned: 104
   what: iterate
   where: github
 - _id: 2629840
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1708
-  closures_were_checked: 0
+  assignees_were_scanned: 1884
+  closures_were_checked: 1439
   earliest_issue_was_found: 1
-  events_were_scanned: 29536069688
+  events_were_scanned: 29545963033
   issues_were_scanned: 1396
-  labels_were_scanned: 1584
+  labels_were_scanned: 1899
   latest_issue_was_found: 315
-  merges_were_scanned: 1325
+  merges_were_scanned: 1691
   min_issue_was_found: 1942
   min_pull_was_found: 859
   repository: 798641472
-  types_were_scanned: 0
+  types_were_scanned: 656
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 449
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22611525617
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 0
+  merges_were_scanned: 625
   min_issue_was_found: 712
   min_pull_was_found: 244
   repository: 840215648
-  types_were_scanned: 705
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629843
@@ -149107,7 +149061,7 @@
   assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 22670767356
+  events_were_scanned: 22731241215
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 115
@@ -149498,18 +149452,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1032
-  closures_were_checked: 0
+  assignees_were_scanned: 1178
+  closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 29541972875
   issues_were_scanned: 1225
-  labels_were_scanned: 0
+  labels_were_scanned: 1780
   latest_issue_was_found: 317
-  merges_were_scanned: 1920
+  merges_were_scanned: 2015
   min_issue_was_found: 2129
   min_pull_was_found: 867
   repository: 820463873
-  types_were_scanned: 896
+  types_were_scanned: 982
   what: iterate
   where: github
 - _id: 2629882
@@ -150155,18 +150109,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 867
+  assignees_were_scanned: 986
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29490333694
   issues_were_scanned: 1382
-  labels_were_scanned: 1649
+  labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1638
+  merges_were_scanned: 0
   min_issue_was_found: 1631
   min_pull_was_found: 750
   repository: 802720676
-  types_were_scanned: 1240
+  types_were_scanned: 1320
   what: iterate
   where: github
 - _id: 2629939
@@ -150301,18 +150255,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 685
+  assignees_were_scanned: 854
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 22722570851
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 1188
+  merges_were_scanned: 1398
   min_issue_was_found: 1333
   min_pull_was_found: 806
   repository: 799113787
-  types_were_scanned: 0
+  types_were_scanned: 523
   what: iterate
   where: github
 - _id: 2630023
@@ -150337,18 +150291,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2394
-  closures_were_checked: 1744
+  assignees_were_scanned: 2551
+  closures_were_checked: 1964
   earliest_issue_was_found: 1
-  events_were_scanned: 29541675950
+  events_were_scanned: 29545539350
   issues_were_scanned: 2725
-  labels_were_scanned: 0
+  labels_were_scanned: 1702
   latest_issue_was_found: 1073
-  merges_were_scanned: 2466
+  merges_were_scanned: 2565
   min_issue_was_found: 3363
   min_pull_was_found: 1621
   repository: 799177290
-  types_were_scanned: 2360
+  types_were_scanned: 2428
   what: iterate
   where: github
 - _id: 2630036
@@ -150373,7 +150327,7 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1407
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29208491318
@@ -150384,7 +150338,7 @@
   min_issue_was_found: 1218
   min_pull_was_found: 1207
   repository: 728758275
-  types_were_scanned: 1252
+  types_were_scanned: 1462
   what: iterate
   where: github
 - _id: 2630038
@@ -644216,6 +644170,24 @@
   succeeded_builds: 6
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-08 16:06:18.000000000 Z
+  when: &8131 2026-12-08 16:06:18.000000000 Z
   where: github
   who: 526301
+- _id: 2660076
+  _job: 115991
+  _time: 2026-12-08 21:23:58.352689066 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request zerocracy/fbe#1525 with 20 HoC created by @morphqdd was
+    merged by @yegor256 after 1mo3w of being in review and 1 comments.
+  hoc: 20
+  is_human: 1
+  issue: 1525
+  merger: 526301
+  repository: 820463873
+  review_comments: 0
+  seconds: 4919778
+  what: code-was-contributed
+  when: *8131
+  where: github
+  who: 125282851
