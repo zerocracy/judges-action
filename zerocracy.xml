@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<fb version="0.19.6" size="13841582">
+<fb version="0.19.6" size="13834959">
   <f>
     <added t="I">8</added>
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
+    <error>
+      <v t="S">deadlock; recursive locking</v>
+      <v t="S">Judge find-all-issues stopped by timeout after 10m18s: execution expired</v>
+    </error>
     <inserted t="I">8</inserted>
-    <seconds t="F">1113.873875757</seconds>
+    <seconds t="F">1264.298979596</seconds>
     <version t="S">0.61.1</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-12-10T19:50:18Z</when>
+    <when t="T">2026-12-10T20:22:38Z</when>
   </f>
   <f>
     <_id t="I">163490</_id>
@@ -19436,72 +19440,6 @@
     <when t="T">2026-03-29T11:11:54Z</when>
     <where t="S">github</where>
     <who t="I">29139614</who>
-  </f>
-  <f>
-    <_id t="I">2608028</_id>
-    <_job t="I">66250</_job>
-    <_time t="T">2026-03-29T20:24:56Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">1</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/baza.rb#243, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/baza.rb/issues/243/#issuecomment-4150942248</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">243</issue>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">20787</seconds>
-    <tombstone t="T">2026-12-10T17:55:48Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-03-29T19:36:17Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/baza.rb#243</why>
-  </f>
-  <f>
-    <_id t="I">2608029</_id>
-    <_job t="I">66250</_job>
-    <_time t="T">2026-03-29T20:24:56Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">1</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/baza.rb#245, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/baza.rb/issues/245/#issuecomment-4150942307</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">245</issue>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">13488</seconds>
-    <tombstone t="T">2026-12-10T17:55:48Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-03-29T19:36:22Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/baza.rb#245</why>
-  </f>
-  <f>
-    <_id t="I">2608030</_id>
-    <_job t="I">66250</_job>
-    <_time t="T">2026-03-29T20:24:56Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">1</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/baza.rb#246, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/baza.rb/issues/246/#issuecomment-4150942341</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">246</issue>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">7416</seconds>
-    <tombstone t="T">2026-12-10T17:55:48Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-03-29T19:36:26Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/baza.rb#246</why>
   </f>
   <f>
     <_id t="I">2608035</_id>
@@ -61441,7 +61379,7 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">1</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">0</min_issue_was_found>
+    <min_issue_was_found t="I">6</min_issue_was_found>
     <min_pull_was_found t="I">20</min_pull_was_found>
     <repository t="I">1246623470</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -152535,18 +152473,18 @@
     <_job t="I">28847027752</_job>
     <_time t="T">2026-07-07T06:49:02Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">0</assignees_were_scanned>
+    <assignees_were_scanned t="I">222</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">29735559081</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
-    <labels_were_scanned t="I">217</labels_were_scanned>
+    <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">20</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">60</min_issue_was_found>
+    <min_issue_was_found t="I">62</min_issue_was_found>
     <min_pull_was_found t="I">160</min_pull_was_found>
     <repository t="I">974194993</repository>
-    <types_were_scanned t="I">217</types_were_scanned>
+    <types_were_scanned t="I">0</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -159360,7 +159298,7 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">170</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">351</min_issue_was_found>
+    <min_issue_was_found t="I">353</min_issue_was_found>
     <min_pull_was_found t="I">231</min_pull_was_found>
     <repository t="I">849726475</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -159625,7 +159563,7 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">141</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">67</min_issue_was_found>
+    <min_issue_was_found t="I">68</min_issue_was_found>
     <min_pull_was_found t="I">184</min_pull_was_found>
     <repository t="I">805238060</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -159642,10 +159580,10 @@
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">29457652525</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
-    <labels_were_scanned t="I">104</labels_were_scanned>
+    <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">1</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">30</min_issue_was_found>
+    <min_issue_was_found t="I">31</min_issue_was_found>
     <min_pull_was_found t="I">92</min_pull_was_found>
     <repository t="I">1084843345</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -159657,18 +159595,18 @@
     <_job t="I">28953721970</_job>
     <_time t="T">2026-07-08T15:19:34Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">1502</assignees_were_scanned>
-    <closures_were_checked t="I">0</closures_were_checked>
+    <assignees_were_scanned t="I">1708</assignees_were_scanned>
+    <closures_were_checked t="I">1439</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">23005946877</events_were_scanned>
     <issues_were_scanned t="I">1396</issues_were_scanned>
-    <labels_were_scanned t="I">637</labels_were_scanned>
+    <labels_were_scanned t="I">1831</labels_were_scanned>
     <latest_issue_was_found t="I">315</latest_issue_was_found>
-    <merges_were_scanned t="I">1325</merges_were_scanned>
-    <min_issue_was_found t="I">2099</min_issue_was_found>
+    <merges_were_scanned t="I">1691</merges_were_scanned>
+    <min_issue_was_found t="I">2104</min_issue_was_found>
     <min_pull_was_found t="I">859</min_pull_was_found>
     <repository t="I">798641472</repository>
-    <types_were_scanned t="I">1377</types_were_scanned>
+    <types_were_scanned t="I">1500</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -159677,18 +159615,18 @@
     <_job t="I">28953721970</_job>
     <_time t="T">2026-07-08T15:19:35Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">0</assignees_were_scanned>
+    <assignees_were_scanned t="I">449</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">22901189791</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
-    <labels_were_scanned t="I">632</labels_were_scanned>
+    <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">156</latest_issue_was_found>
-    <merges_were_scanned t="I">0</merges_were_scanned>
+    <merges_were_scanned t="I">625</merges_were_scanned>
     <min_issue_was_found t="I">464</min_issue_was_found>
     <min_pull_was_found t="I">244</min_pull_was_found>
     <repository t="I">840215648</repository>
-    <types_were_scanned t="I">637</types_were_scanned>
+    <types_were_scanned t="I">0</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -159705,7 +159643,7 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">115</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">3</min_issue_was_found>
+    <min_issue_was_found t="I">161</min_issue_was_found>
     <min_pull_was_found t="I">154</min_pull_was_found>
     <repository t="I">857659265</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -160113,18 +160051,18 @@
     <_job t="I">28962790843</_job>
     <_time t="T">2026-07-08T17:35:40Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">2138</assignees_were_scanned>
-    <closures_were_checked t="I">955</closures_were_checked>
+    <assignees_were_scanned t="I">0</assignees_were_scanned>
+    <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">23006791108</events_were_scanned>
     <issues_were_scanned t="I">1225</issues_were_scanned>
-    <labels_were_scanned t="I">2202</labels_were_scanned>
+    <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">317</latest_issue_was_found>
-    <merges_were_scanned t="I">951</merges_were_scanned>
-    <min_issue_was_found t="I">2202</min_issue_was_found>
+    <merges_were_scanned t="I">1271</merges_were_scanned>
+    <min_issue_was_found t="I">2204</min_issue_was_found>
     <min_pull_was_found t="I">867</min_pull_was_found>
     <repository t="I">820463873</repository>
-    <types_were_scanned t="I">587</types_were_scanned>
+    <types_were_scanned t="I">729</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -160809,18 +160747,18 @@
     <_job t="I">28967875038</_job>
     <_time t="T">2026-07-08T18:58:43Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">867</assignees_were_scanned>
+    <assignees_were_scanned t="I">986</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">29733411726</events_were_scanned>
     <issues_were_scanned t="I">1382</issues_were_scanned>
-    <labels_were_scanned t="I">861</labels_were_scanned>
+    <labels_were_scanned t="I">1717</labels_were_scanned>
     <latest_issue_was_found t="I">386</latest_issue_was_found>
-    <merges_were_scanned t="I">1202</merges_were_scanned>
+    <merges_were_scanned t="I">1432</merges_were_scanned>
     <min_issue_was_found t="I">1697</min_issue_was_found>
     <min_pull_was_found t="I">750</min_pull_was_found>
     <repository t="I">802720676</repository>
-    <types_were_scanned t="I">0</types_were_scanned>
+    <types_were_scanned t="I">740</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -160967,18 +160905,18 @@
     <_job t="I">28989295262</_job>
     <_time t="T">2026-07-09T02:17:35Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">919</assignees_were_scanned>
+    <assignees_were_scanned t="I">1109</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">22993120269</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">299</latest_issue_was_found>
-    <merges_were_scanned t="I">976</merges_were_scanned>
-    <min_issue_was_found t="I">1401</min_issue_was_found>
+    <merges_were_scanned t="I">1131</merges_were_scanned>
+    <min_issue_was_found t="I">1405</min_issue_was_found>
     <min_pull_was_found t="I">806</min_pull_was_found>
     <repository t="I">799113787</repository>
-    <types_were_scanned t="I">899</types_were_scanned>
+    <types_were_scanned t="I">1088</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -161007,18 +160945,18 @@
     <_job t="I">29025041680</_job>
     <_time t="T">2026-07-09T14:23:40Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">1476</assignees_were_scanned>
-    <closures_were_checked t="I">2458</closures_were_checked>
+    <assignees_were_scanned t="I">1669</assignees_were_scanned>
+    <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">29735297991</events_were_scanned>
     <issues_were_scanned t="I">2725</issues_were_scanned>
-    <labels_were_scanned t="I">1653</labels_were_scanned>
+    <labels_were_scanned t="I">1726</labels_were_scanned>
     <latest_issue_was_found t="I">1073</latest_issue_was_found>
-    <merges_were_scanned t="I">2565</merges_were_scanned>
-    <min_issue_was_found t="I">3021</min_issue_was_found>
+    <merges_were_scanned t="I">2669</merges_were_scanned>
+    <min_issue_was_found t="I">3031</min_issue_was_found>
     <min_pull_was_found t="I">1621</min_pull_was_found>
     <repository t="I">799177290</repository>
-    <types_were_scanned t="I">1729</types_were_scanned>
+    <types_were_scanned t="I">1984</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -161035,7 +160973,7 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">2</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">24</min_issue_was_found>
+    <min_issue_was_found t="I">25</min_issue_was_found>
     <min_pull_was_found t="I">36</min_pull_was_found>
     <repository t="I">1081929119</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -161047,7 +160985,7 @@
     <_job t="I">29025041680</_job>
     <_time t="T">2026-07-09T14:25:56Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">1459</assignees_were_scanned>
+    <assignees_were_scanned t="I">0</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">29588116989</events_were_scanned>
@@ -161055,10 +160993,10 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">888</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">1287</min_issue_was_found>
+    <min_issue_was_found t="I">1289</min_issue_was_found>
     <min_pull_was_found t="I">1207</min_pull_was_found>
     <repository t="I">728758275</repository>
-    <types_were_scanned t="I">1258</types_were_scanned>
+    <types_were_scanned t="I">0</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -701133,9 +701071,6 @@ The average monthly zents/points ratio (0.76) is decreasing (R=0.42).</text>
     <_version t="S">0.19.16/0.61.1/0.17.23</_version>
     <award t="I">18</award>
     <details t="S">It's time to reward @morphqdd for the enhancement suggested in zerocracy/fbe#1785, the reward amount is 18.</details>
-    <greeting t="S">Thanks for suggesting an enhancement! As per our [work policy](#), accepted enhancements earn a flat bonus of **18 points**, which you've just received. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2552](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-&lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2552](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
     <href t="S">https://github.com/zerocracy/fbe/issues/1785/#issuecomment-7597699899</href>
     <is_human t="I">1</is_human>
     <issue t="I">1785</issue>
@@ -701154,9 +701089,6 @@ The average monthly zents/points ratio (0.76) is decreasing (R=0.42).</text>
     <_version t="S">0.19.16/0.61.1/0.17.23</_version>
     <award t="I">18</award>
     <details t="S">It's time to reward @morphqdd for the enhancement suggested in zerocracy/fbe#1791, the reward amount is 18.</details>
-    <greeting t="S">Nice one on the enhancement suggestion — that's an easy **+18** points added to your tally, just for a solid idea the team liked! Keep an eye out for anything in the repo that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) quite right, and [don't be shy](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) about [reporting it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) — it all adds up. You're now sitting at [+2570](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) overall, so check your [Zerocracy account](https://www.zerocracy.com/) to see where you stand.
-
-&lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2570](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
     <href t="S">https://github.com/zerocracy/fbe/issues/1791/#issuecomment-7597700739</href>
     <is_human t="I">1</is_human>
     <issue t="I">1791</issue>
@@ -701176,14 +701108,6 @@ The average monthly zents/points ratio (0.76) is decreasing (R=0.42).</text>
     <award t="I">6</award>
     <comments t="I">3</comments>
     <details t="S">It's time to reward @yegor256 for the code review in zerocracy/pages-action#1723, the reward amount is 6.</details>
-    <greeting t="S">Thanks for the review! You've earned +6 points for this: +18 as a basis; -8 for absolutely no comments posted; -4 for too few (8) hits-of-code.  Calculation inputs: 8 hits-of-code; 0 review comments; self-review: no. Your running score is [+4824](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  
-
-&lt;details&gt;
-&lt;summary&gt;Reward policy&lt;/summary&gt;
-
-An author of every code review receives a bonus. Here is how it's calculated: First, assume that _hoc_ is the total number of hits-of-code in the contribution. Then, assume that _comments_ is the total number of comments made by all reviewers. Then, assume that _self_ is 1 if the review was made for their own code contribution, otherwise zero, and award **18** points. Then, deduct **12** points if they reviewed their own contribution. Then, add **0.015** points for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html), but not more than **16** points. Then, deduct **5** points if there were less than **9** comments made during review. Then, deduct **8** points if there were absolutely no comments made during review. Then, add **0.375** points for each comment during the review, but not more than **8** points. Then, deduct **4** points if there were less than **24** hits-of-code. Then, make sure the reward is not larger than **24** points and not smaller than **4** points.
-
-&lt;/details&gt;</greeting>
     <hoc t="I">8</hoc>
     <href t="S">https://github.com/zerocracy/pages-action/issues/1723/#issuecomment-7597701975</href>
     <is_human t="I">1</is_human>
@@ -701205,14 +701129,6 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <award t="I">10</award>
     <comments t="I">0</comments>
     <details t="S">It's time to reward @yegor256 for the code review in zerocracy/pages-action#1606, the reward amount is 10.</details>
-    <greeting t="S">Thanks for the review! You've earned +10 points for this: +18 as a basis; -8 for absolutely no comments posted.  Calculation inputs: 44 hits-of-code; 0 review comments; self-review: no. Your running score is [+4834](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  
-
-&lt;details&gt;
-&lt;summary&gt;Reward policy&lt;/summary&gt;
-
-An author of every code review receives a bonus. Here is how it's calculated: First, assume that _hoc_ is the total number of hits-of-code in the contribution. Then, assume that _comments_ is the total number of comments made by all reviewers. Then, assume that _self_ is 1 if the review was made for their own code contribution, otherwise zero, and award **18** points. Then, deduct **12** points if they reviewed their own contribution. Then, add **0.015** points for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html), but not more than **16** points. Then, deduct **5** points if there were less than **9** comments made during review. Then, deduct **8** points if there were absolutely no comments made during review. Then, add **0.375** points for each comment during the review, but not more than **8** points. Then, deduct **4** points if there were less than **24** hits-of-code. Then, make sure the reward is not larger than **24** points and not smaller than **4** points.
-
-&lt;/details&gt;</greeting>
     <hoc t="I">44</hoc>
     <href t="S">https://github.com/zerocracy/pages-action/issues/1606/#issuecomment-7597702835</href>
     <is_human t="I">1</is_human>
@@ -701234,14 +701150,6 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <award t="I">6</award>
     <comments t="I">0</comments>
     <details t="S">It's time to reward @yegor256 for the code review in yegor256/factbase#2070, the reward amount is 6.</details>
-    <greeting t="S">Thanks for the review! You've earned +6 points for this: +18 as a basis; -8 for absolutely no comments posted; -4 for too few (7) hits-of-code.  Calculation inputs: 7 hits-of-code; 0 review comments; self-review: no. Your running score is [+4840](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  
-
-&lt;details&gt;
-&lt;summary&gt;Reward policy&lt;/summary&gt;
-
-An author of every code review receives a bonus. Here is how it's calculated: First, assume that _hoc_ is the total number of hits-of-code in the contribution. Then, assume that _comments_ is the total number of comments made by all reviewers. Then, assume that _self_ is 1 if the review was made for their own code contribution, otherwise zero, and award **18** points. Then, deduct **12** points if they reviewed their own contribution. Then, add **0.015** points for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html), but not more than **16** points. Then, deduct **5** points if there were less than **9** comments made during review. Then, deduct **8** points if there were absolutely no comments made during review. Then, add **0.375** points for each comment during the review, but not more than **8** points. Then, deduct **4** points if there were less than **24** hits-of-code. Then, make sure the reward is not larger than **24** points and not smaller than **4** points.
-
-&lt;/details&gt;</greeting>
     <hoc t="I">7</hoc>
     <href t="S">https://github.com/yegor256/factbase/issues/2070/#issuecomment-7597703884</href>
     <is_human t="I">1</is_human>
@@ -701263,14 +701171,6 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <award t="I">6</award>
     <comments t="I">0</comments>
     <details t="S">It's time to reward @yegor256 for the code review in yegor256/factbase#2072, the reward amount is 6.</details>
-    <greeting t="S">Thanks for the review! You've earned +6 points for this: +18 as a basis; -8 for absolutely no comments posted; -4 for too few (9) hits-of-code.  Calculation inputs: 9 hits-of-code; 0 review comments; self-review: no. Your running score is [+4846](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  
-
-&lt;details&gt;
-&lt;summary&gt;Reward policy&lt;/summary&gt;
-
-An author of every code review receives a bonus. Here is how it's calculated: First, assume that _hoc_ is the total number of hits-of-code in the contribution. Then, assume that _comments_ is the total number of comments made by all reviewers. Then, assume that _self_ is 1 if the review was made for their own code contribution, otherwise zero, and award **18** points. Then, deduct **12** points if they reviewed their own contribution. Then, add **0.015** points for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html), but not more than **16** points. Then, deduct **5** points if there were less than **9** comments made during review. Then, deduct **8** points if there were absolutely no comments made during review. Then, add **0.375** points for each comment during the review, but not more than **8** points. Then, deduct **4** points if there were less than **24** hits-of-code. Then, make sure the reward is not larger than **24** points and not smaller than **4** points.
-
-&lt;/details&gt;</greeting>
     <hoc t="I">9</hoc>
     <href t="S">https://github.com/yegor256/factbase/issues/2072/#issuecomment-7597704733</href>
     <is_human t="I">1</is_human>
@@ -701480,6 +701380,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <comments t="I">1</comments>
     <details t="S">The pull request yegor256/factbase#2038 with 2 HoC created by @eazyhood was merged by @yegor256 after 4w of being in review and 1 comments.</details>
     <hoc t="I">2</hoc>
+    <is_human t="I">1</is_human>
     <issue t="I">2038</issue>
     <merger t="I">526301</merger>
     <repository t="I">798641472</repository>
@@ -701498,6 +701399,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <comments t="I">0</comments>
     <details t="S">The pull request yegor256/judges#1436 with 6 HoC created by @renovate[bot] was merged by @renovate[bot] after 2h47m of being in review and 0 comments.</details>
     <hoc t="I">6</hoc>
+    <is_human t="I">0</is_human>
     <issue t="I">1436</issue>
     <merger t="I">29139614</merger>
     <repository t="I">799113787</repository>
@@ -701514,6 +701416,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <_time t="T">2026-12-10T19:23:11Z</_time>
     <_version t="S">0.19.16/0.61.1/0.17.23</_version>
     <details t="S">@yegor256 attached the '#bug' label to zerocracy/judges-action#3283 reported by @eazyhood; this means that a bug was accepted as valid, by the project team.</details>
+    <is_human t="I">1</is_human>
     <issue t="I">3283</issue>
     <reporter t="I">209367218</reporter>
     <repository t="I">799177290</repository>
@@ -701532,7 +701435,10 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <greeting t="S">Thanks for suggesting an enhancement that the team accepted—you've earned **+18 points** as per policy. If you spot anything in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as expected, feel free to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it; [bugs are welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) too. Your running score is now [+2588](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)—check your [Zerocracy account](https://www.zerocracy.com/) for details. Keep up the great work!
 
 &lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2588](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
+    <href t="S">https://github.com/zerocracy/fbe/issues/1797/#issuecomment-7598487302</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1797</issue>
+    <receipt t="S">receipt-#111355</receipt>
     <repository t="I">820463873</repository>
     <what t="S">enhancement-suggestion-was-rewarded</what>
     <when t="T">2026-12-10T19:23:14Z</when>
@@ -701550,7 +701456,10 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <greeting t="S">Thanks for suggesting this enhancement! 🎉 You've earned **+18 points**. If you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) quite right, feel free to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it — [bugs are welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) here. Your running score is now [+2606](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) as well.
 
 &lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2606](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
+    <href t="S">https://github.com/zerocracy/fbe/issues/1805/#issuecomment-7598488135</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1805</issue>
+    <receipt t="S">receipt-#111356</receipt>
     <repository t="I">820463873</repository>
     <what t="S">enhancement-suggestion-was-rewarded</what>
     <when t="T">2026-12-10T19:23:18Z</when>
@@ -701568,7 +701477,10 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <greeting t="S">Thanks for suggesting this enhancement! 🎉 You've earned **+18 points**. If you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) quite right, feel free to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it — [bugs are always welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html). Your running score is now [+2624](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) as well.
 
 &lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2624](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
+    <href t="S">https://github.com/zerocracy/fbe/issues/1807/#issuecomment-7598488935</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1807</issue>
+    <receipt t="S">receipt-#111357</receipt>
     <repository t="I">820463873</repository>
     <what t="S">enhancement-suggestion-was-rewarded</what>
     <when t="T">2026-12-10T19:23:22Z</when>
@@ -701586,7 +701498,10 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <greeting t="S">Thanks for suggesting this enhancement! 🎉 You've earned **+18 points**. If you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) quite right, feel free to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it — [bugs are welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) here. Your running score is now [+2642](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); check your [Zerocracy account](https://www.zerocracy.com/) for more details.
 
 &lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2642](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
+    <href t="S">https://github.com/zerocracy/fbe/issues/1810/#issuecomment-7598489749</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1810</issue>
+    <receipt t="S">receipt-#111358</receipt>
     <repository t="I">820463873</repository>
     <what t="S">enhancement-suggestion-was-rewarded</what>
     <when t="T">2026-12-10T19:23:26Z</when>
@@ -701604,7 +701519,10 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <greeting t="S">Thanks for suggesting this enhancement! 🎉 You've earned **+18 points**. If you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) quite right, feel free to [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) — [bugs are welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) here. Your running score is now [+2660](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) as well.
 
 &lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2660](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
+    <href t="S">https://github.com/zerocracy/fbe/issues/1818/#issuecomment-7598490611</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1818</issue>
+    <receipt t="S">receipt-#111359</receipt>
     <repository t="I">820463873</repository>
     <what t="S">enhancement-suggestion-was-rewarded</what>
     <when t="T">2026-12-10T19:23:29Z</when>
@@ -701622,6 +701540,8 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <greeting t="S">Awesome find — that enhancement suggestion of yours got accepted, so here's **+18** points, as per policy! 🎉 Your running score is now [+2678](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — nice work. Keep an eye out for anything in the repo that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) quite right, and [don't hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it — also, don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
 
 &lt;!-- Thanks for suggesting an enhancement! You've earned +18 points. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs too. Your running score is [+2678](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
+    <href t="S">https://github.com/zerocracy/fbe/issues/1825/#issuecomment-7598491418</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1825</issue>
     <repository t="I">820463873</repository>
     <what t="S">enhancement-suggestion-was-rewarded</what>
@@ -701642,6 +701562,8 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
 
 &lt;!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (2) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4858](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
     <hoc t="I">2</hoc>
+    <href t="S">https://github.com/zerocracy/judges-action/issues/3259/#issuecomment-7598492550</href>
+    <is_human t="I">1</is_human>
     <issue t="I">3259</issue>
     <repository t="I">799177290</repository>
     <review_comments t="I">0</review_comments>
@@ -701664,6 +701586,8 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
 
 &lt;!-- Thanks for the contribution! You've earned +24 points. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+2496](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
     <hoc t="I">30</hoc>
+    <href t="S">https://github.com/zerocracy/judges-action/issues/3267/#issuecomment-7598493408</href>
+    <is_human t="I">1</is_human>
     <issue t="I">3267</issue>
     <repository t="I">799177290</repository>
     <review_comments t="I">0</review_comments>
@@ -701686,6 +701610,8 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
 
 &lt;!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (26) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4870](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  --&gt;</greeting>
     <hoc t="I">26</hoc>
+    <href t="S">https://github.com/yegor256/judges/issues/1383/#issuecomment-7598494516</href>
+    <is_human t="I">1</is_human>
     <issue t="I">1383</issue>
     <repository t="I">799113787</repository>
     <review_comments t="I">0</review_comments>
@@ -701708,6 +701634,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <event_type t="S">PullRequestReviewEvent</event_type>
     <files t="I">1</files>
     <hoc t="I">14</hoc>
+    <is_human t="I">1</is_human>
     <issue t="I">2075</issue>
     <repository t="I">798641472</repository>
     <review_comments t="I">0</review_comments>
@@ -701728,6 +701655,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <event_type t="S">PullRequestReviewEvent</event_type>
     <files t="I">1</files>
     <hoc t="I">7</hoc>
+    <is_human t="I">1</is_human>
     <issue t="I">2074</issue>
     <repository t="I">798641472</repository>
     <review_comments t="I">0</review_comments>
@@ -701748,6 +701676,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <event_type t="S">PullRequestReviewEvent</event_type>
     <files t="I">1</files>
     <hoc t="I">7</hoc>
+    <is_human t="I">1</is_human>
     <issue t="I">2073</issue>
     <repository t="I">798641472</repository>
     <review_comments t="I">0</review_comments>
@@ -701764,6 +701693,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <details t="S">The issue yegor256/factbase#1936 has been closed by @yegor256.</details>
     <event_id t="I">22999588152</event_id>
     <event_type t="S">IssuesEvent</event_type>
+    <is_human t="I">1</is_human>
     <issue t="I">1936</issue>
     <repository t="I">798641472</repository>
     <what t="S">issue-was-closed</what>
@@ -701783,6 +701713,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <event_type t="S">PullRequestReviewEvent</event_type>
     <files t="I">6</files>
     <hoc t="I">36</hoc>
+    <is_human t="I">1</is_human>
     <issue t="I">1975</issue>
     <repository t="I">798641472</repository>
     <review_comments t="I">9</review_comments>
@@ -701803,6 +701734,7 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <event_type t="S">PullRequestReviewEvent</event_type>
     <files t="I">1</files>
     <hoc t="I">11</hoc>
+    <is_human t="I">1</is_human>
     <issue t="I">2071</issue>
     <repository t="I">798641472</repository>
     <review_comments t="I">0</review_comments>
@@ -701819,10 +701751,124 @@ An author of every code review receives a bonus. Here is how it's calculated: Fi
     <details t="S">The issue yegor256/factbase#1700 has been closed by @yegor256.</details>
     <event_id t="I">22997876000</event_id>
     <event_type t="S">IssuesEvent</event_type>
+    <is_human t="I">1</is_human>
     <issue t="I">1700</issue>
     <repository t="I">798641472</repository>
     <what t="S">issue-was-closed</what>
     <when t="T">2026-12-10T18:11:25Z</when>
+    <where t="S">github</where>
+    <who t="I">526301</who>
+  </f>
+  <f>
+    <_id t="I">2660271</_id>
+    <_job t="I">116331</_job>
+    <_time t="T">2026-12-10T19:51:23Z</_time>
+    <_version t="S">0.19.16/0.61.1/0.17.23</_version>
+    <closer t="I">526301</closer>
+    <details t="S">The bug/feature in the issue yegor256/factbase#1700 opened @morphqdd by was resolved, after 1mo3w of waiting, because it was closed by @yegor256 and earlier it was assigned to @yegor256 and the label '#bug' was attached.</details>
+    <is_human t="I">1</is_human>
+    <issue t="I">1700</issue>
+    <label t="S">bug</label>
+    <opener t="I">125282851</opener>
+    <repository t="I">798641472</repository>
+    <seconds t="I">4449529</seconds>
+    <what t="S">bug-was-resolved</what>
+    <when t="T">2026-12-10T18:11:25Z</when>
+    <where t="S">github</where>
+    <who t="I">526301</who>
+  </f>
+  <f>
+    <_id t="I">2660272</_id>
+    <_job t="I">116331</_job>
+    <_time t="T">2026-12-10T19:51:52Z</_time>
+    <_version t="S">0.19.16/0.61.1/0.17.23</_version>
+    <author t="I">209367218</author>
+    <comments t="I">0</comments>
+    <details t="S">The pull request yegor256/factbase#2075 with 14 HoC created by @eazyhood was reviewed by @yegor256 after 1w2d and 0 comments.</details>
+    <hoc t="I">14</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">2075</issue>
+    <repository t="I">798641472</repository>
+    <review_comments t="I">0</review_comments>
+    <seconds t="I">833627</seconds>
+    <what t="S">code-was-reviewed</what>
+    <when t="T">2026-12-10T19:21:42Z</when>
+    <where t="S">github</where>
+    <who t="I">526301</who>
+  </f>
+  <f>
+    <_id t="I">2660273</_id>
+    <_job t="I">116331</_job>
+    <_time t="T">2026-12-10T19:51:53Z</_time>
+    <_version t="S">0.19.16/0.61.1/0.17.23</_version>
+    <author t="I">209367218</author>
+    <comments t="I">0</comments>
+    <details t="S">The pull request yegor256/factbase#2074 with 7 HoC created by @eazyhood was reviewed by @yegor256 after 1w2d and 0 comments.</details>
+    <hoc t="I">7</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">2074</issue>
+    <repository t="I">798641472</repository>
+    <review_comments t="I">0</review_comments>
+    <seconds t="I">832310</seconds>
+    <what t="S">code-was-reviewed</what>
+    <when t="T">2026-12-10T18:59:37Z</when>
+    <where t="S">github</where>
+    <who t="I">526301</who>
+  </f>
+  <f>
+    <_id t="I">2660274</_id>
+    <_job t="I">116331</_job>
+    <_time t="T">2026-12-10T19:51:53Z</_time>
+    <_version t="S">0.19.16/0.61.1/0.17.23</_version>
+    <author t="I">209367218</author>
+    <comments t="I">0</comments>
+    <details t="S">The pull request yegor256/factbase#2073 with 7 HoC created by @eazyhood was reviewed by @yegor256 after 1w2d and 0 comments.</details>
+    <hoc t="I">7</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">2073</issue>
+    <repository t="I">798641472</repository>
+    <review_comments t="I">0</review_comments>
+    <seconds t="I">830654</seconds>
+    <what t="S">code-was-reviewed</what>
+    <when t="T">2026-12-10T18:31:53Z</when>
+    <where t="S">github</where>
+    <who t="I">526301</who>
+  </f>
+  <f>
+    <_id t="I">2660275</_id>
+    <_job t="I">116331</_job>
+    <_time t="T">2026-12-10T19:51:54Z</_time>
+    <_version t="S">0.19.16/0.61.1/0.17.23</_version>
+    <author t="I">17333511</author>
+    <comments t="I">9</comments>
+    <details t="S">The pull request yegor256/factbase#1975 with 36 HoC created by @macoladik was reviewed by @yegor256 after 1mo and 9 comments.</details>
+    <hoc t="I">36</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">1975</issue>
+    <repository t="I">798641472</repository>
+    <review_comments t="I">9</review_comments>
+    <seconds t="I">2843169</seconds>
+    <what t="S">code-was-reviewed</what>
+    <when t="T">2026-12-10T18:26:11Z</when>
+    <where t="S">github</where>
+    <who t="I">526301</who>
+  </f>
+  <f>
+    <_id t="I">2660276</_id>
+    <_job t="I">116331</_job>
+    <_time t="T">2026-12-10T19:51:54Z</_time>
+    <_version t="S">0.19.16/0.61.1/0.17.23</_version>
+    <author t="I">209367218</author>
+    <comments t="I">0</comments>
+    <details t="S">The pull request yegor256/factbase#2071 with 11 HoC created by @eazyhood was reviewed by @yegor256 after 1w2d and 0 comments.</details>
+    <hoc t="I">11</hoc>
+    <is_human t="I">1</is_human>
+    <issue t="I">2071</issue>
+    <repository t="I">798641472</repository>
+    <review_comments t="I">0</review_comments>
+    <seconds t="I">829617</seconds>
+    <what t="S">code-was-reviewed</what>
+    <when t="T">2026-12-10T18:13:55Z</when>
     <where t="S">github</where>
     <who t="I">526301</who>
   </f>
