@@ -22,10 +22,11 @@ class TestPullRequest < Jp::Test
     }
   end
 
-  def with_github
+  def with_github(required = nil)
     server = Jp::FakeGithub.new(@routes)
     server.run { yield(server) }
     assert_empty(server.requests - @routes.keys)
+    assert_includes(server.requests, required) if required
   end
 
   def test_fetch_workflows_counts_each_workflow_once
@@ -137,8 +138,9 @@ class TestPullRequest < Jp::Test
 
   def test_fetch_workflows_empty_on_not_found_runs
     pr = { number: 44, head: { sha: 'aa123' }, base: { repo: { full_name: 'foo/foo' } } }
-    @routes['GET /repos/foo/foo/commits/aa123/check-runs?per_page=100'] = 404
-    with_github do
+    failed = 'GET /repos/foo/foo/commits/aa123/check-runs?per_page=100'
+    @routes[failed] = 404
+    with_github(failed) do
       result = Jp.fetch_workflows(pr)
       assert_equal({ succeeded_builds: 0, failed_builds: 0 }, result)
     end
@@ -146,8 +148,9 @@ class TestPullRequest < Jp::Test
 
   def test_fetch_workflows_raises_on_forbidden_runs
     pr = { number: 44, head: { sha: 'aa123' }, base: { repo: { full_name: 'foo/foo' } } }
-    @routes['GET /repos/foo/foo/commits/aa123/check-runs?per_page=100'] = [403, { message: 'Forbidden' }]
-    with_github do
+    failed = 'GET /repos/foo/foo/commits/aa123/check-runs?per_page=100'
+    @routes[failed] = [403, { message: 'Forbidden' }]
+    with_github(failed) do
       assert_raises(Octokit::Forbidden, 'refused check runs are counted as zero builds') { Jp.fetch_workflows(pr) }
     end
   end
@@ -160,10 +163,11 @@ class TestPullRequest < Jp::Test
         { id: 2, app: { slug: 'github-actions' } }
       ]
     }
-    @routes['GET /repos/foo/foo/actions/jobs/1'] = 404
+    failed = 'GET /repos/foo/foo/actions/jobs/1'
+    @routes[failed] = 404
     @routes['GET /repos/foo/foo/actions/jobs/2'] = { id: 2, run_id: 9002 }
     @routes['GET /repos/foo/foo/actions/runs/9002'] = { id: 9002, event: 'pull_request', conclusion: 'success' }
-    with_github do
+    with_github(failed) do
       result = Jp.fetch_workflows(pr)
       assert_equal({ succeeded_builds: 1, failed_builds: 0 }, result)
     end
@@ -177,10 +181,11 @@ class TestPullRequest < Jp::Test
         { id: 2, app: { slug: 'github-actions' } }
       ]
     }
-    @routes['GET /repos/foo/foo/actions/jobs/1'] = [403, { message: 'Forbidden' }]
+    failed = 'GET /repos/foo/foo/actions/jobs/1'
+    @routes[failed] = [403, { message: 'Forbidden' }]
     @routes['GET /repos/foo/foo/actions/jobs/2'] = { id: 2, run_id: 9002 }
     @routes['GET /repos/foo/foo/actions/runs/9002'] = { id: 9002, event: 'pull_request', conclusion: 'success' }
-    with_github do
+    with_github(failed) do
       result = Jp.fetch_workflows(pr)
       assert_equal({ succeeded_builds: 1, failed_builds: 0 }, result)
     end
@@ -196,9 +201,10 @@ class TestPullRequest < Jp::Test
     }
     @routes['GET /repos/foo/foo/actions/jobs/1'] = { id: 1, run_id: 9001 }
     @routes['GET /repos/foo/foo/actions/jobs/2'] = { id: 2, run_id: 9002 }
-    @routes['GET /repos/foo/foo/actions/runs/9001'] = 404
+    failed = 'GET /repos/foo/foo/actions/runs/9001'
+    @routes[failed] = 404
     @routes['GET /repos/foo/foo/actions/runs/9002'] = { id: 9002, event: 'pull_request', conclusion: 'success' }
-    with_github do
+    with_github(failed) do
       result = Jp.fetch_workflows(pr)
       assert_equal({ succeeded_builds: 1, failed_builds: 0 }, result)
     end
@@ -214,18 +220,20 @@ class TestPullRequest < Jp::Test
     }
     @routes['GET /repos/foo/foo/actions/jobs/3'] = { id: 3, run_id: 9003 }
     @routes['GET /repos/foo/foo/actions/jobs/4'] = { id: 4, run_id: 9004 }
-    @routes['GET /repos/foo/foo/actions/runs/9003'] = [403, { message: 'Forbidden' }]
+    failed = 'GET /repos/foo/foo/actions/runs/9003'
+    @routes[failed] = [403, { message: 'Forbidden' }]
     @routes['GET /repos/foo/foo/actions/runs/9004'] = { id: 9004, event: 'pull_request', conclusion: 'failure' }
-    with_github do
+    with_github(failed) do
       result = Jp.fetch_workflows(pr)
       assert_equal({ succeeded_builds: 0, failed_builds: 1 }, result)
     end
   end
 
   def test_counts_appreciated_skips_issue_not_found
-    @routes['GET /repos/foo/foo/issues/comments/301/reactions'] = 404
+    failed = 'GET /repos/foo/foo/issues/comments/301/reactions'
+    @routes[failed] = 404
     @routes['GET /repos/foo/foo/issues/comments/302/reactions'] = [{ user: { id: 99 }, content: '+1' }]
-    with_github do
+    with_github(failed) do
       pr = { base: { repo: { full_name: 'foo/foo' } } }
       count = Jp.count_appreciated_comments(pr, [{ id: 301, user: { id: 1 } }, { id: 302, user: { id: 1 } }], [])
       assert_equal(1, count)
@@ -233,8 +241,9 @@ class TestPullRequest < Jp::Test
   end
 
   def test_counts_appreciated_skips_issue_forbidden
-    @routes['GET /repos/foo/foo/issues/comments/401/reactions'] = 403
-    with_github do
+    failed = 'GET /repos/foo/foo/issues/comments/401/reactions'
+    @routes[failed] = 403
+    with_github(failed) do
       pr = { base: { repo: { full_name: 'foo/foo' } } }
       count = Jp.count_appreciated_comments(pr, [{ id: 401, user: { id: 1 } }], [])
       assert_equal(0, count)
@@ -242,9 +251,10 @@ class TestPullRequest < Jp::Test
   end
 
   def test_counts_appreciated_skips_code_not_found
-    @routes['GET /repos/foo/foo/pulls/comments/501/reactions'] = 404
+    failed = 'GET /repos/foo/foo/pulls/comments/501/reactions'
+    @routes[failed] = 404
     @routes['GET /repos/foo/foo/pulls/comments/502/reactions'] = [{ user: { id: 88 }, content: '+1' }]
-    with_github do
+    with_github(failed) do
       pr = { base: { repo: { full_name: 'foo/foo' } } }
       count = Jp.count_appreciated_comments(pr, [], [{ id: 501, user: { id: 1 } }, { id: 502, user: { id: 1 } }])
       assert_equal(1, count)
@@ -252,8 +262,9 @@ class TestPullRequest < Jp::Test
   end
 
   def test_counts_appreciated_skips_code_forbidden
-    @routes['GET /repos/foo/foo/pulls/comments/601/reactions'] = 403
-    with_github do
+    failed = 'GET /repos/foo/foo/pulls/comments/601/reactions'
+    @routes[failed] = 403
+    with_github(failed) do
       pr = { base: { repo: { full_name: 'foo/foo' } } }
       count = Jp.count_appreciated_comments(pr, [], [{ id: 601, user: { id: 1 } }])
       assert_equal(0, count)
@@ -318,10 +329,11 @@ class TestPullRequest < Jp::Test
   end
 
   def test_skips_pr_comments_on_not_found
-    @routes['GET /repos/foo/foo/pulls/1/comments?per_page=100'] = [404, { message: 'Not Found' }]
+    failed = 'GET /repos/foo/foo/pulls/1/comments?per_page=100'
+    @routes[failed] = [404, { message: 'Not Found' }]
     @routes['GET /repos/foo/foo/issues/1/comments?per_page=100'] = [{ id: 10, user: { id: 5 } }]
     @routes['GET /repos/foo/foo/issues/comments/10/reactions'] = []
-    with_github do
+    with_github(failed) do
       Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
         pr = { number: 1, comments: 2, review_comments: 1, user: { id: 5 }, base: { repo: { full_name: 'foo/foo' } } }
         info = Jp.comments_info(pr)
@@ -333,8 +345,9 @@ class TestPullRequest < Jp::Test
 
   def test_raises_on_forbidden_issue_comments
     @routes['GET /repos/foo/foo/pulls/2/comments?per_page=100'] = []
-    @routes['GET /repos/foo/foo/issues/2/comments?per_page=100'] = [403, { message: 'Forbidden' }]
-    with_github do
+    failed = 'GET /repos/foo/foo/issues/2/comments?per_page=100'
+    @routes[failed] = [403, { message: 'Forbidden' }]
+    with_github(failed) do
       Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
         pr = { number: 2, user: { id: 5 }, base: { repo: { full_name: 'foo/foo' } } }
         assert_raises(Octokit::Forbidden, 'refused issue comments are counted as zero') { Jp.comments_info(pr) }
@@ -343,9 +356,10 @@ class TestPullRequest < Jp::Test
   end
 
   def test_raises_on_forbidden_code_comments
-    @routes['GET /repos/foo/foo/pulls/3/comments?per_page=100'] = [403, { message: 'Forbidden' }]
-    @routes['GET /repos/foo/foo/issues/3/comments?per_page=100'] = [403, { message: 'Forbidden' }]
-    with_github do
+    failed = 'GET /repos/foo/foo/pulls/3/comments?per_page=100'
+    @routes[failed] = [403, { message: 'Forbidden' }]
+    @routes['GET /repos/foo/foo/issues/3/comments?per_page=100'] = []
+    with_github(failed) do
       Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
         pr = { number: 3, comments: 0, user: { id: 5 }, base: { repo: { full_name: 'foo/foo' } } }
         assert_raises(Octokit::Forbidden, 'refused code comments are counted as zero') { Jp.comments_info(pr) }
@@ -419,11 +433,16 @@ class TestPullRequest < Jp::Test
     @routes['GET /repos/foo/foo/pulls/4/comments?per_page=100'] = []
     @routes['GET /repos/foo/foo/issues/4/comments?per_page=100'] = []
     with_github do
+      queried = false
       graph = Object.new
-      graph.define_singleton_method(:query) { |_q| raise(GraphQL::Client::Error, 'test') }
+      graph.define_singleton_method(:query) do |_q|
+        queried = true
+        raise(GraphQL::Client::Error, 'test')
+      end
       Fbe.stub(:github_graph, graph) do
         pr = { number: 4, user: { id: 5 }, base: { repo: { full_name: 'foo/foo' } } }
         info = Jp.comments_info(pr)
+        assert(queried, 'the resolved thread lookup was skipped')
         assert_equal(0, info[:comments_resolved])
       end
     end
@@ -433,13 +452,16 @@ class TestPullRequest < Jp::Test
     @routes['GET /repos/foo/foo/pulls/5/comments?per_page=100'] = []
     @routes['GET /repos/foo/foo/issues/5/comments?per_page=100'] = []
     with_github do
+      queried = false
       graph = Object.new
       graph.define_singleton_method(:query) do |_q|
+        queried = true
         raise(Octokit::Forbidden.new(method: :get, url: 'https://api.github.com', status: 403, body: 'Forbidden'))
       end
       Fbe.stub(:github_graph, graph) do
         pr = { number: 5, user: { id: 5 }, base: { repo: { full_name: 'foo/foo' } } }
         info = Jp.comments_info(pr)
+        assert(queried, 'the resolved thread lookup was skipped')
         assert_equal(0, info[:comments_resolved])
       end
     end
