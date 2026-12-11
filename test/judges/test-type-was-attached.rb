@@ -68,16 +68,18 @@ class TestTypeWasAttached < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
-      {
-        id: 100,
-        event: 'issue_type_added',
-        node_id: 'ITAE_orphan_actor',
-        created_at: '2025-09-30 06:14:38 UTC'
-      }
-    ]
+        {
+          id: 100,
+          event: 'issue_type_added',
+          node_id: 'ITAE_orphan_actor',
+          created_at: '2025-09-30 06:14:38 UTC'
+        }
+      ]
     }
     fake = Fbe::Graph::Fake.new
-    fake.define_singleton_method(:issue_type_event) do |_node_id|
+    nodes = []
+    fake.define_singleton_method(:issue_type_event) do |node_id|
+      nodes << node_id
       {
         'type' => 'IssueTypeAddedEvent',
         'created_at' => Time.parse('2025-09-30 06:14:38 UTC'),
@@ -91,6 +93,7 @@ class TestTypeWasAttached < Jp::Test
     Fbe.stub(:github_graph, fake) do
       assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     end
+    assert_equal(['ITAE_orphan_actor'], nodes)
     f = fb.query("(eq what 'type-was-attached')").each.first
     refute_nil(f, 'the fact must still be created when the actor is deleted')
     assert_nil(f['who'], 'who must not be set to nil for a deleted GraphQL actor')
@@ -121,10 +124,12 @@ class TestTypeWasAttached < Jp::Test
           node_id: 'ITRE_quoted_type',
           created_at: '2025-09-30 06:15:38 UTC'
         }
-    ]
+      ]
     }
     fake = Fbe::Graph::Fake.new
+    nodes = []
     fake.define_singleton_method(:issue_type_event) do |node_id|
+      nodes << node_id
       case node_id
       when 'ITAE_nil_type'
         {
@@ -157,6 +162,7 @@ class TestTypeWasAttached < Jp::Test
     Fbe.stub(:github_graph, fake) do
       assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     end
+    assert_equal(%w[ITAE_nil_type ITAE_quoted_type ITRE_quoted_type], nodes.sort)
     facts = fb.query("(eq what 'type-was-attached')").each.to_a
     assert_equal(1, facts.size)
     assert_equal("Won't fix", facts.first.type)
