@@ -55,7 +55,9 @@ class TestGithubEventAttributes < Jp::Test
         status: 'identical', total_commits: 0, commits: [], files: []
       }
     )
-    assert_equal(451, fb.pick(what: 'release-published').release, 'the release ID must come from the event')
+    release = fb.pick(what: 'release-published')
+    assert_equal(451, release.release, 'the release ID must come from the event')
+    assert_equal(Time.utc(2025, 9, 30, 12), release.when, 'the event time is used when the publication date is absent')
   end
 
   def test_records_the_identified_contributors_of_a_first_release
