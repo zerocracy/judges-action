@@ -10,6 +10,7 @@ require_relative '../../lib/qos_search'
 
 def some_review_time(fact)
   times = []
+  waits = []
   sizes = []
   reviewers = []
   reviews = []
@@ -39,6 +40,8 @@ def some_review_time(fact)
           $loog.info("The pull ##{pr[:number]} in #{repo} was reviewed after it was merged")
         else
           times << seconds
+          opened = pr[:created_at]
+          waits << (first[:submitted_at] - opened) if opened && opened <= first[:submitted_at]
         end
       end
       sizes << csize
@@ -50,6 +53,7 @@ def some_review_time(fact)
   end
   {
     some_review_time: times,
+    some_time_to_first_review: waits,
     some_review_size: sizes,
     some_reviewers_per_pull: reviewers,
     some_reviews_per_pull: reviews
