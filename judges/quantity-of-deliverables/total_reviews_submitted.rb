@@ -44,8 +44,9 @@ def total_reviews_submitted(fact)
       "[#{$judge}] Access forbidden to submitted reviews in #{repo}, #{count} of them dropped " \
       "(transient, will retry next cycle): #{e.class}: #{e.message}"
     )
-  rescue GraphQL::Client::Error,
+  rescue Fbe::Error, GraphQL::Client::Error,
     Net::OpenTimeout, Net::ReadTimeout, SocketError, Errno::ECONNRESET, Errno::ETIMEDOUT => e
+    raise if e.is_a?(Fbe::Error) && e.message != "Repository '#{repo}' not found"
     $loog.warn(
       "[#{$judge}] Can't count submitted reviews in #{repo}, #{count} of them dropped " \
       "(transient, will retry next cycle): #{e.class}: #{e.message}"
