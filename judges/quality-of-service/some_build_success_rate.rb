@@ -6,6 +6,7 @@
 require 'fbe/octo'
 require 'fbe/unmask_repos'
 require_relative '../../lib/recovered'
+require_relative '../../lib/workflow_duration'
 require 'octokit'
 
 def some_build_success_rate(fact)
@@ -34,12 +35,10 @@ def some_build_success_rate(fact)
     wfs = workflows.select { |json| json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }.first(60)
     runs =
       wfs.filter_map do |json|
-        break if Fbe.octo.off_quota?
+        return {} if Fbe.octo.off_quota?
         secs =
           begin
-            ms = Fbe.octo.workflow_run_usage(repo, json[:id])[:run_duration_ms]
-            next if ms.nil?
-            ms / 1000.0
+            Jp.duration(repo, json)
           rescue Octokit::NotFound, Octokit::Deprecated => e
             $loog.info("Workflow run usage not found for #{repo}##{json[:id]}: #{e.message}")
             next
@@ -50,6 +49,7 @@ def some_build_success_rate(fact)
             )
             next
           end
+        next if secs.nil?
         { json: json, secs: secs, completed: json[:run_started_at] + secs }
       end
     runs.sort_by! { _1[:completed] }
@@ -59,7 +59,7 @@ def some_build_success_rate(fact)
       if json[:conclusion] == 'failure' && failed[wid].nil?
         failed[wid] = completed
       elsif json[:conclusion] == 'success' && failed[wid]
-        ttrs << Integer(completed - failed[wid])
+        ttrs << (completed - failed[wid])
         failed.delete(wid)
       end
       success << (json[:conclusion] == 'success' ? 1 : 0)
@@ -68,7 +68,7 @@ def some_build_success_rate(fact)
     failed.each do |wid, broke|
       recovery = Jp.recovered(repo, wid, fact.when)
       next if recovery.nil?
-      ttrs << Integer(recovery - broke)
+      ttrs << (recovery - broke)
     end
     failed.clear
   end

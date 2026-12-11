@@ -213,7 +213,7 @@ class TestPullWasMerged < Jp::Test
     end
   end
 
-  def test_merged_with_review_code_suggestions
+  def test_merged_with_aggregated_review_suggestions
     WebMock.disable_net_connect!
     rate_limit_up
     stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
@@ -248,63 +248,20 @@ class TestPullWasMerged < Jp::Test
         { id: 127, user: { id: 422, login: 'user2' }, body: 'Perfect!', submitted_at: '2025-09-29 06:45:00 UTC' }
       ]
     )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/44/reviews/123/comments?per_page=100',
-      body: [
-        {
-          id: 22_099, pull_request_review_id: 123,
-          diff_hunk: '@@ -93,4 +93,65 @@ def some_func...', path: 'lib/some/path/file.rb', commit_id: '3e695',
-          body: "```suggestion\nx\n```", created_at: '2025-09-29 05:05:00 UTC', user: { id: 422, login: 'user2' }
-        },
-        {
-          id: 22_100, pull_request_review_id: 123,
-          diff_hunk: '@@ -93,4 +93,65 @@ def some_func1...', path: 'lib/some/path/file1.rb', commit_id: '3e695',
-          body: "```suggestion\nx\n```", created_at: '2025-09-29 05:06:00 UTC', user: { id: 422, login: 'user2' }
-        },
-        {
-          id: 22_101, pull_request_review_id: 123,
-          diff_hunk: '@@ -93,4 +93,65 @@ def some_func2...', path: 'lib/some/path/file2.rb', commit_id: '3e695',
-          body: "```suggestion\nx\n```", created_at: '2025-09-29 05:07:00 UTC', user: { id: 422, login: 'user2' }
-        }
-      ]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/44/reviews/124/comments?per_page=100',
-      body: [
-        {
-          id: 22_103, pull_request_review_id: 124,
-          diff_hunk: '@@ -93,4 +93,65 @@ def some_func...', path: 'lib/some/path/file1.rb', commit_id: '3e695',
-          body: 'Some answer1', created_at: '2025-09-29 05:45:00 UTC', user: { id: 421, login: 'user' },
-          in_reply_to_id: 22_100
-        }
-      ]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/44/reviews/125/comments?per_page=100',
-      body: [
-        {
-          id: 22_104, pull_request_review_id: 125,
-          diff_hunk: '@@ -93,4 +93,65 @@ def some_func...', path: 'lib/some/path/file1.rb', commit_id: '3e695',
-          body: 'Some answer2', created_at: '2025-09-29 05:56:00 UTC', user: { id: 421, login: 'user' },
-          in_reply_to_id: 22_100
-        }
-      ]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/44/reviews/126/comments?per_page=100',
-      body: [
-        {
-          id: 22_105, pull_request_review_id: 126,
-          diff_hunk: '@@ -93,4 +93,65 @@ def some_func...', path: 'lib/some/path/file1.rb', commit_id: '3e695',
-          body: "```suggestion\nx\n```", created_at: '2025-09-29 05:56:00 UTC', user: { id: 422, login: 'user2' },
-          in_reply_to_id: 22_100
-        }
-      ]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/44/reviews/127/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/44/comments?per_page=100', body: [])
+    suggestion = "```suggestion\nx\n```"
+    comments = [
+      { id: 1, pull_request_review_id: 123, user: { id: 422 }, body: suggestion },
+      { id: 2, pull_request_review_id: 123, user: { id: 422 }, body: suggestion },
+      { id: 3, pull_request_review_id: 126, user: { id: 422 }, body: suggestion },
+      { id: 4, pull_request_review_id: 126, user: { id: 422 }, body: suggestion, in_reply_to_id: 1 },
+      { id: 5, pull_request_review_id: 126, user: { id: 421 }, body: suggestion },
+      { id: 6, pull_request_review_id: 124, user: { id: 422 }, body: suggestion }
+    ]
+    stub_github('https://api.github.com/repos/foo/foo/pulls/44/comments?per_page=100', body: comments)
     stub_github('https://api.github.com/repos/foo/foo/issues/44/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/comments/100/reactions', body: [])
+    comments.each do |comment|
+      stub_github("https://api.github.com/repos/foo/foo/pulls/comments/#{comment[:id]}/reactions", body: [])
+    end
     stub_github(
       'https://api.github.com/repos/foo/foo/commits/aa123/check-runs?per_page=100', body: { check_runs: [] }
     )
@@ -315,8 +272,8 @@ class TestPullWasMerged < Jp::Test
       assert(
         fb.one?(
           what: 'pull-was-closed', where: 'github', who: 422, repository: 42, issue: 44, hoc: 17,
-          comments: 0, comments_appreciated: 0, comments_by_author: 0, comments_by_reviewers: 0,
-          comments_resolved: 0, comments_to_code: 0, succeeded_builds: 0, branch: '40',
+          comments: 6, comments_appreciated: 0, comments_by_author: 1, comments_by_reviewers: 5,
+          comments_resolved: 0, comments_to_code: 6, succeeded_builds: 0, branch: '40',
           suggestions: 3, review: Time.parse('2025-09-29 06:45:00 UTC'),
           details: 'Apparently, foo/foo#44 has been "pull-was-closed".'
         )
