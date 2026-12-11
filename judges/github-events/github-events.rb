@@ -292,6 +292,15 @@ Fbe.iterate do
       fact.issue = json.dig(:payload, :pull_request, :number)
       case json[:payload][:action]
       when 'created'
+        skip(json) unless json.dig(:payload, :review, :state) == 'approved'
+        if Fbe.fb.query(
+          "(and (eq repository #{fact.repository}) " \
+          '(eq what "pull-was-reviewed") ' \
+          "(eq who #{fact.who}) " \
+          "(eq issue #{fact.issue}))"
+        ).each.any?
+          skip(json)
+        end
         pull =
           begin
             Fbe.octo.pull_request(rname, fact.issue)
@@ -306,15 +315,6 @@ Fbe.iterate do
             skip(json)
           end
         skip(json) if pull.dig(:user, :id)&.then { |id| Integer(id) } == fact.who
-        if Fbe.fb.query(
-          "(and (eq repository #{fact.repository}) " \
-          '(eq what "pull-was-reviewed") ' \
-          "(eq who #{fact.who}) " \
-          "(eq issue #{fact.issue}))"
-        ).each.any?
-          skip(json)
-        end
-        skip(json) unless json.dig(:payload, :review, :state) == 'approved'
         fact.what = 'pull-was-reviewed'
         fact.hoc = (pull[:additions] || 0) + (pull[:deletions] || 0)
         fact.comments = (pull[:comments] || 0) + (pull[:review_comments] || 0)
