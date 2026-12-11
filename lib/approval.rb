@@ -23,7 +23,12 @@ def Jp.approval(reviews, closed = nil, author = nil)
     before = picked.select { |r| Jp.stamp(r) <= edge }
     picked = before unless before.empty?
   end
-  approved = picked.select { |r| r[:state] == 'APPROVED' }
-  picked = approved unless approved.empty?
-  picked.max_by { |r| Jp.stamp(r) }
+  states = %w[APPROVED CHANGES_REQUESTED]
+  decisions = picked.select { |r| states.include?(r[:state]) }
+  unknown, known = decisions.partition { |r| r.dig(:user, :id).nil? }
+  histories = known.group_by { |r| r.dig(:user, :id) }
+  latest = histories.values.map { |history| history.reverse_each.max_by { |r| Jp.stamp(r) } }
+  approved = (unknown + latest).select { |r| r[:state] == 'APPROVED' }
+  picked = picked.intersection(approved) unless approved.empty?
+  picked.reverse_each.max_by { |r| Jp.stamp(r) }
 end
