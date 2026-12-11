@@ -649,4 +649,61 @@ class TestCodeWasReviewed < Jp::Test
     assert_equal(1, facts.size, 'author self-review after another review must be skipped')
     assert_equal(442, facts.first.who)
   end
+
+  def test_skips_pending_reviews_with_nil_submitted_at
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/47',
+      body: {
+        id: 47, number: 47, user: { id: 451, login: 'author1' },
+        created_at: Time.parse('2025-09-01 15:35:30 UTC'), additions: 4, deletions: 2
+      }
+    )
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/47/reviews?per_page=100',
+      body: [
+        { id: 49_551, user: { id: 452, login: 'rev1' }, submitted_at: Time.parse('2025-09-02 10:39:20 UTC') },
+        { id: 49_552, user: { id: 453, login: 'rev2' }, state: 'PENDING', submitted_at: nil }
+      ]
+    )
+    stub_github('https://api.github.com/repos/foo/foo/issues/47/comments?per_page=100', body: [])
+    stub_github('https://api.github.com/repos/foo/foo/pulls/47/reviews/49551/comments?per_page=100', body: [])
+    stub_github('https://api.github.com/user/451', body: { id: 451, login: 'author1' })
+    stub_github('https://api.github.com/user/452', body: { id: 452, login: 'rev1' })
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-merged', repository: 42, issue: 47, where: 'github')
+    load_it('code-was-reviewed', fb)
+    facts = fb.query('(and (eq what "code-was-reviewed") (eq issue 47))').each.to_a
+    assert_equal(1, facts.size, 'pending review without submitted_at must be skipped')
+    assert_equal(452, facts.first.who)
+    assert_equal(1, fb.pick(what: 'pull-was-merged', issue: 47).reviews)
+  end
+
+  def test_counts_zero_reviews_when_only_pending_reviews_exist
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/48',
+      body: {
+        id: 48, number: 48, user: { id: 461, login: 'author1' },
+        created_at: Time.parse('2025-09-01 15:35:30 UTC'), additions: 4, deletions: 2
+      }
+    )
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/48/reviews?per_page=100',
+      body: [
+        { id: 49_661, user: { id: 462, login: 'rev1' }, state: 'PENDING', submitted_at: nil },
+        { id: 49_662, user: { id: 463, login: 'rev2' }, state: 'PENDING', submitted_at: '  ' }
+      ]
+    )
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-merged', repository: 42, issue: 48, where: 'github')
+    load_it('code-was-reviewed', fb)
+    facts = fb.query('(and (eq what "code-was-reviewed") (eq issue 48))').each.to_a
+    assert_empty(facts, 'only-pending reviews must not create code-was-reviewed facts')
+    assert_equal(0, fb.pick(what: 'pull-was-merged', issue: 48).reviews)
+  end
 end

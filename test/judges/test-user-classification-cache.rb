@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestUserClassificationCache < Jp::Test
@@ -11,7 +12,7 @@ class TestUserClassificationCache < Jp::Test
 
   def test_looks_up_each_distinct_user_once
     classify
-    assert_requested(:get, 'https://api.github.com/user/42', times: 1)
+    assert_equal(1, @github.requests.count('GET /user/42'))
   end
 
   def test_classifies_every_fact_of_the_user
@@ -24,7 +25,7 @@ class TestUserClassificationCache < Jp::Test
 
   def test_caches_missing_user_responses_for_the_run
     classify(status: 404)
-    assert_requested(:get, 'https://api.github.com/user/42', times: 1)
+    assert_equal(1, @github.requests.count('GET /user/42'))
   end
 
   def test_marks_every_fact_of_the_missing_user_stale
@@ -33,34 +34,38 @@ class TestUserClassificationCache < Jp::Test
 
   def test_caches_forbidden_user_responses_for_the_run
     classify(status: 403)
-    assert_requested(:get, 'https://api.github.com/user/42', times: 1)
+    assert_equal(1, @github.requests.count('GET /user/42'))
   end
 
   def test_retries_forbidden_users_on_the_next_run
     fb = classify(status: 403)
-    stub_github('https://api.github.com/user/42', body: { id: 42, login: 'alice', type: 'User' })
-    load_it('is-human-or-robot', fb)
+    classify(fb:)
     assert_equal(5, fb.picks(who: 42, is_human: 1).size, 'a later run must recover every inaccessible fact')
   end
 
   def test_does_not_look_up_repositories_for_log_messages
     classify
-    assert_not_requested(:get, 'https://api.github.com/repositories/15')
+    refute_includes(@github.requests, 'GET /repositories/15')
   end
 
   private
 
-  def classify(status: 200)
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/user/42', status:, body: { id: 42, login: 'alice', type: 'User' })
-    stub_github('https://api.github.com/user/43', body: { id: 43, login: 'robot', type: 'Bot' })
+  def classify(fb: seeded, status: 200)
+    @github = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } },
+      'GET /user/42' => [status, { id: 42, login: 'alice', type: 'User' }],
+      'GET /user/43' => { id: 43, login: 'robot', type: 'Bot' }
+    )
+    @github.run { load_it('is-human-or-robot', fb) }
+    fb
+  end
+
+  def seeded
     fb = Factbase.new
     5.times do |index|
       fb.with(what: 'issue-was-opened', who: 42, repository: 15, issue: index + 1, where: 'github')
     end
     fb.with(what: 'issue-was-opened', who: 43, repository: 15, issue: 6, where: 'github')
-    load_it('is-human-or-robot', fb)
     fb
   end
 end

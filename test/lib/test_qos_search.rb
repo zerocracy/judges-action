@@ -53,7 +53,10 @@ class TestQosSearch < Jp::Test
   end
 
   def test_does_not_follow_pagination_links_for_code_search
-    rate_limit_up
+    stub_github(
+      'https://api.github.com/rate_limit',
+      body: { resources: { code_search: { remaining: 3 }, search: { remaining: 0 } }, rate: { remaining: 999 } }
+    )
     stub_github(
       'https://api.github.com/search/code?per_page=100&q=repo:foo/foo%20test',
       body: { total_count: 2, items: [{ name: 'a.rb' }] },
@@ -63,8 +66,41 @@ class TestQosSearch < Jp::Test
         'Link' => '<https://api.github.com/search/code?page=2&per_page=100&q=repo:foo/foo%20test>; rel="next"'
       }
     )
-    Jp.qosearch('repo:foo/foo test', method: :search_code)
+    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
+    found = Jp.qosearch('repo:foo/foo test', method: :search_code)
+    refute_nil(found)
+    assert_equal('a.rb', found[:items].first[:name])
     assert_not_requested(:get, %r{https://api\.github\.com/search/code\?page=2})
+  end
+
+  def test_secondary_search_limit_postpones_requests_to_other_resources
+    stub_github(
+      'https://api.github.com/rate_limit',
+      body: { resources: { code_search: { remaining: 3 }, search: { remaining: 3 } }, rate: { remaining: 999 } }
+    )
+    stub_github(
+      'https://api.github.com/search/code?per_page=100&q=repo:foo/foo%20test',
+      body: { message: 'Secondary rate limit' }, status: 403
+    )
+    query = 'repo:foo/foo type:issue'
+    searchstub(query, body: { total_count: 1, items: [{ number: 1 }] })
+    start = Time.utc(2025, 1, 1)
+    Time.stub(:now, start) { assert_nil(Jp.qosearch('repo:foo/foo test', method: :search_code)) }
+    Time.stub(:now, start + 59) { assert_nil(Jp.qosearch(query)) }
+    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
+    Time.stub(:now, start + 60) { assert_equal(1, Jp.qosearch(query)[:total_count]) }
+  end
+
+  def test_code_search_quota_does_not_stop_issue_search
+    stub_github(
+      'https://api.github.com/rate_limit',
+      body: { resources: { code_search: { remaining: 0 }, search: { remaining: 3 } }, rate: { remaining: 999 } }
+    )
+    query = 'repo:foo/foo type:issue'
+    searchstub(query, body: { total_count: 1, items: [{ number: 1 }] })
+    assert_nil(Jp.qosearch('repo:foo/foo test', method: :search_code))
+    assert_not_requested(:get, %r{https://api\.github\.com/search/code})
+    assert_equal(1, Jp.qosearch(query)[:total_count])
   end
 
   def test_skips_search_when_core_quota_low

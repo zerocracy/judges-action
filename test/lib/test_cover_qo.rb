@@ -10,6 +10,16 @@ require_relative '../../lib/cover_qo'
 require_relative '../test__helper'
 
 class TestCoverQo < Minitest::Test
+  def test_repeated_runs_with_nonpositive_days_leave_no_windows
+    [0, -1].each do |days|
+      fb = Factbase.new
+      Fbe.stub(:fb, fb) do
+        2.times { Jp.cover_qo(days, judge: 'test-judge', loog: Loog::NULL, today: Time.utc(2025, 1, 20)) }
+      end
+      assert_equal(0, fb.size, "coverage windows for #{days} days")
+    end
+  end
+
   def test_inserts_first_fact_when_none_exist
     fb = Factbase.new
     Fbe.stub(:fb, fb) do
@@ -23,6 +33,22 @@ class TestCoverQo < Minitest::Test
       assert_equal(Integer(now), Integer(facts.first.when))
       assert_equal(Integer(now - (10 * 24 * 60 * 60)), Integer(facts.first.since))
     end
+  end
+
+  def test_ignores_inverted_and_empty_windows_when_finding_coverage
+    now = Time.utc(2025, 5, 10)
+    fb = Factbase.new
+    [now, now + 86_400].each do |start|
+      invalid = fb.insert
+      invalid.what = 'test-judge'
+      invalid.since = start
+      invalid.when = now
+    end
+    Fbe.stub(:fb, fb) do
+      2.times { Jp.cover_qo(7, judge: 'test-judge', loog: Loog::NULL, today: now) }
+    end
+    windows = fb.query("(eq what 'test-judge')").each.select { |fact| fact.since < fact.when }
+    assert_equal([[now - (7 * 86_400), now]], windows.map { |fact| [fact.since, fact.when] })
   end
 
   def test_adds_fresh_fact_when_last_is_stale
