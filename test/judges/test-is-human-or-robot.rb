@@ -107,12 +107,15 @@ class TestIsHumanOrRobot < Jp::Test
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-merged', who: 15, repository: 42, issue: 7, where: 'github')
       .with(_id: 2, what: 'pull-was-merged', who: 16, where: 'github')
-    Jp::FakeGithub.new(
+    routes = {
       'GET /rate_limit' => { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } },
       'GET /user/15' => { login: 'alice', id: 15, type: 'User' },
       'GET /user/16' => { login: 'bob', id: 16, type: 'User' },
       'GET /repositories/42' => [404, { message: 'Not Found' }]
-    ).run { load_it('is-human-or-robot', fb) }
+    }
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('is-human-or-robot', fb) }
+    assert_empty(server.requests - routes.keys)
     assert(fb.one?(who: 15, is_human: 1), 'the user of the fact with a gone repository is not classified')
     assert(fb.one?(who: 16, is_human: 1), 'a gone repository stopped the classification of the following fact')
   end
