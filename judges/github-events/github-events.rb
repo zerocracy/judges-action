@@ -80,6 +80,27 @@ Fbe.iterate do
     info
   end
 
+  def self.reviewed(repo, pull, payload)
+    approved = payload.dig(:review, :commit_id)
+    base = payload.dig(:pull_request, :base, :sha)
+    head = pull.dig(:head, :sha)
+    target = pull.dig(:base, :sha)
+    unless (approved && head && approved != head) || (base && target && base != target)
+      return {
+        hoc: (pull[:additions] || 0) + (pull[:deletions] || 0), commits: pull[:commits], files: pull[:changed_files]
+      }.compact
+    end
+    return {} unless base && approved
+    diff = comparison(repo, base, approved) { return :deferred }
+    return {} unless diff
+    sizes = { commits: diff[:total_commits] }.compact
+    files = diff[:files]
+    return sizes unless files && files.size < 300
+    sizes[:files] = files.size
+    sizes[:hoc] = files.sum { |file| file[:changes] } if files.all? { |file| file[:changes] }
+    sizes
+  end
+
   def self.comparison(repo, since, tag)
     Fbe.octo.compare(repo, since, tag)
   rescue Octokit::NotFound, Octokit::Deprecated => e
@@ -90,12 +111,14 @@ Fbe.iterate do
       "[#{$judge}] Access forbidden to compare #{repo} between #{since} and #{tag} " \
       "(transient, will retry next cycle): #{e.class}: #{e.message}"
     )
+    yield if block_given?
     nil
   rescue Octokit::Conflict => e
     $loog.warn(
       "[#{$judge}] Compare API conflict for #{repo} between #{since} and #{tag} " \
       "(transient, will retry next cycle): #{e.class}: #{e.message}"
     )
+    yield if block_given?
     nil
   end
 
@@ -316,15 +339,18 @@ Fbe.iterate do
           end
         skip(json) if pull.dig(:user, :id)&.then { |id| Integer(id) } == fact.who
         fact.what = 'pull-was-reviewed'
-        fact.hoc = (pull[:additions] || 0) + (pull[:deletions] || 0)
+        approved = json.dig(:payload, :review, :commit_id)
+        fact.commit = approved if approved
+        sizes = reviewed(rname, pull, json[:payload])
+        return :deferred if sizes == :deferred
+        Jp.fill_fact_by_hash(fact, sizes)
         fact.comments = (pull[:comments] || 0) + (pull[:review_comments] || 0)
         fact.review_comments = pull[:review_comments] unless pull[:review_comments].nil?
-        fact.commits = pull[:commits] unless pull[:commits].nil?
-        fact.files = pull[:changed_files] unless pull[:changed_files].nil?
+        hoc = "#{sizes[:hoc]} HoC and " if sizes[:hoc]
         fact.details =
           "The pull request #{Fbe.issue(fact)} " \
           "has been reviewed by #{Fbe.who(fact)} " \
-          "with #{fact.hoc} HoC and #{fact.comments} comments."
+          "with #{hoc}#{fact.comments} comments."
         $loog.debug("PR #{Fbe.issue(fact)} was reviewed by #{Fbe.who(fact)}")
       else
         skip(json)
@@ -441,6 +467,7 @@ Fbe.iterate do
       'type-was-attached' => %w[where repository issue type]
     }
     capped = false
+    deferred = false
     catch(:done) do
       events =
         begin
@@ -482,7 +509,10 @@ Fbe.iterate do
               $loog.debug("The event ##{id} just detected is already in the factbase")
               next
             end
-            fill(f, json)
+            if fill(f, json) == :deferred
+              deferred = true
+              throw :rollback
+            end
             uniques.each { |w, ff| throw :rollback if Jp.twice?(fbt, f, w, ff) }
             if f['issue']
               throw :rollback unless Fbe.fb.query(
@@ -497,10 +527,12 @@ Fbe.iterate do
             $loog.info("Detected new event_id ##{id} (no.#{idx}) in #{json[:repo][:name]}: #{json[:type]}")
             detected += 1
           end
+          throw :done if deferred
         end
       end
     end
     $loog.info("In #{rname}, detected #{detected} events out of #{total} scanned in #{rstart.ago}")
+    next latest if deferred
     if id.nil?
       $loog.info("No events found in #{rname} in #{rstart.ago}, the latest event_id remains ##{latest}")
       latest
