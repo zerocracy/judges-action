@@ -15,6 +15,7 @@ def total_reviews_submitted(fact)
     count = 0
     cursor = nil
     queue = []
+    cursors = Set.new
     loop do
       json = Fbe.github_graph.pull_requests_with_reviews(owner, name, fact.since, cursor:)
       json['pulls_with_reviews'].each do |p|
@@ -22,13 +23,17 @@ def total_reviews_submitted(fact)
       end
       break unless json['has_next_page']
       cursor = json['next_cursor']
+      raise(GraphQL::Client::Error, 'Pull request pagination did not advance') unless cursor && cursors.add?(cursor)
     end
+    pages = Set.new
     until queue.empty?
       pulls = Fbe.github_graph.pull_request_reviews(owner, name, pulls: queue.shift(10))
       window = ->(r) { r['submitted_at'] > fact.since && r['submitted_at'] <= fact.when }
       count += pulls.sum { |p| p['reviews'].count(&window) }
       pulls.select { _1['reviews_has_next_page'] }.each do |p|
-        queue.push([p['number'], p['reviews_next_cursor']])
+        page = [p['number'], p['reviews_next_cursor']]
+        raise(GraphQL::Client::Error, 'Review pagination did not advance') unless page.last && pages.add?(page)
+        queue.push(page)
       end
     end
     total += count
