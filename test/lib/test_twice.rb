@@ -17,6 +17,26 @@ class TestTwice < Minitest::Test
     )
   end
 
+  def test_stops_enumerating_after_the_second_matching_event
+    fb = Factbase.new
+    fact = event(fb, 'issue-was-opened', 42)
+    visited = 0
+    matches =
+      Enumerator.new do |output|
+        3.times do
+          visited += 1
+          output << fact
+        end
+      end
+    query = Minitest::Mock.new
+    query.expect(:each, matches, [fb, { 'repository' => 42, 'what' => 'issue-was-opened' }])
+    fb.stub(:query, query) do
+      assert(Jp.twice?(fb, fact, 'issue-was-opened', ['repository']))
+    end
+    query.verify
+    assert_equal(2, visited, 'the scanner continued after finding the duplicate')
+  end
+
   def test_lets_a_unique_event_through
     fb = Factbase.new
     insert(fb, 'bug')
