@@ -5,6 +5,7 @@
 
 require 'factbase'
 require_relative '../../lib/today'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestRevivalInterval < Jp::Test
@@ -20,39 +21,39 @@ class TestRevivalInterval < Jp::Test
     define_method("test_#{kind[:judge]}_checks_a_missing_entity_once_within_five_days") do
       fb = seed(kind)
       3.times { |day| run_at(kind, fb, day) }
-      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77", times: 1)
+      assert_equal(1, @server.requests.count("GET /#{kind[:endpoint]}/77"))
     end
     define_method("test_#{kind[:judge]}_retries_at_the_five_day_boundary") do
       fb = seed(kind)
       run_at(kind, fb, 0)
       run_at(kind, fb, 5)
-      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77", times: 2)
+      assert_equal(2, @server.requests.count("GET /#{kind[:endpoint]}/77"))
     end
     define_method("test_#{kind[:judge]}_finds_recent_checks_on_other_facts") do
       fb = seed(kind)
       fb.pick(_id: 2).public_send("#{kind[:checked]}=", Time.utc(2026, 1, 1))
       run_at(kind, fb, 0)
-      assert_not_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77")
+      refute_includes(@server.requests, "GET /#{kind[:endpoint]}/77")
     end
     define_method("test_#{kind[:judge]}_ignores_checks_from_other_sources") do
       fb = seed(kind)
       fb.with(_id: 3, **{ kind[:property] => 77, kind[:checked] => Time.utc(2026, 1, 1) }, where: 'gitlab')
       run_at(kind, fb, 0)
-      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77", times: 1)
+      assert_equal(1, @server.requests.count("GET /#{kind[:endpoint]}/77"))
     end
     define_method("test_#{kind[:judge]}_keeps_distinct_entity_schedules") do
       fb = seed(kind)
       run_at(kind, fb, 0)
       fb.with(_id: 3, **{ kind[:property] => 78 }, where: 'github', stale: kind[:property].to_s)
-      stub_github("https://api.github.com/#{kind[:endpoint]}/78", status: 404, body: { message: 'Not Found' })
+      @routes["GET /#{kind[:endpoint]}/78"] = [404, { message: 'Not Found' }]
       run_at(kind, fb, 1)
-      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/78", times: 1)
+      assert_equal(1, @server.requests.count("GET /#{kind[:endpoint]}/78"))
     end
     define_method("test_#{kind[:judge]}_retries_forbidden_access_on_the_next_cycle") do
       fb = seed(kind)
-      stub_github("https://api.github.com/#{kind[:endpoint]}/77", status: 403, body: { message: 'Forbidden' })
+      @routes["GET /#{kind[:endpoint]}/77"] = [403, { message: 'Forbidden' }]
       2.times { run_at(kind, fb, 0) }
-      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77", times: 2)
+      assert_equal(2, @server.requests.count("GET /#{kind[:endpoint]}/77"))
     end
     define_method("test_#{kind[:judge]}_revives_every_fact_when_access_returns") do
       assert_empty(recovered(kind).picks(stale: kind[:property].to_s))
@@ -69,9 +70,9 @@ class TestRevivalInterval < Jp::Test
     define_method("test_#{kind[:judge]}_checks_a_new_disappearance_immediately") do
       fb = recovered(kind)
       fb.pick(_id: 1).stale = kind[:property].to_s
-      stub_github("https://api.github.com/#{kind[:endpoint]}/77", status: 404, body: { message: 'Not Found' })
+      @routes["GET /#{kind[:endpoint]}/77"] = [404, { message: 'Not Found' }]
       run_at(kind, fb, 5)
-      assert_requested(:get, "https://api.github.com/#{kind[:endpoint]}/77", times: 3)
+      assert_equal(3, @server.requests.count("GET /#{kind[:endpoint]}/77"))
     end
     define_method("test_#{kind[:judge]}_replaces_the_previous_check_timestamp") do
       fb = seed(kind)
@@ -84,9 +85,9 @@ class TestRevivalInterval < Jp::Test
   private
 
   def seed(kind)
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github("https://api.github.com/#{kind[:endpoint]}/77", status: 404, body: { message: 'Not Found' })
+    @routes = { 'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } } }
+    @server = Jp::FakeGithub.new(@routes)
+    @routes["GET /#{kind[:endpoint]}/77"] = [404, { message: 'Not Found' }]
     fb = Factbase.new
     2.times do |index|
       fb.with(_id: index + 1, **{ kind[:property] => 77 }, where: 'github', stale: kind[:property].to_s)
@@ -95,15 +96,15 @@ class TestRevivalInterval < Jp::Test
   end
 
   def run_at(kind, fb, day)
-    Jp.stub(:today, Time.utc(2026, 1, 1) + (day * 86_400)) { load_it(kind[:judge], fb) }
+    @server.run do
+      Jp.stub(:today, Time.utc(2026, 1, 1) + (day * 86_400)) { load_it(kind[:judge], fb) }
+    end
+    assert_empty(@server.requests - @routes.keys)
   end
 
   def recovered(kind, fb: seed(kind))
     run_at(kind, fb, 0)
-    stub_github(
-      "https://api.github.com/#{kind[:endpoint]}/77",
-      body: { id: 77, login: 'alice', full_name: 'foo/foo' }
-    )
+    @routes["GET /#{kind[:endpoint]}/77"] = { id: 77, login: 'alice', full_name: 'foo/foo' }
     run_at(kind, fb, 5)
     fb
   end
