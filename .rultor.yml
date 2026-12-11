@@ -17,9 +17,9 @@ release:
   pre: false
   script: |-
     [[ "${tag}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit -1
-    sed -i -e "s/0.0.0/${tag}/" entry.sh
-    sed -i -e "s/judges-action:0.0.0/judges-action:${tag}/" action.yml
-    sed -i -e "s/0.0.0/${tag}/" Dockerfile
+    sed -i -e "s/^VERSION=0\.0\.0$/VERSION=${tag}/" entry.sh
+    sed -i -e "s/judges-action:0\.0\.0'/judges-action:${tag}'/" action.yml
+    sed -i -e "s/^LABEL \"version\"=\"0\.0\.0\"$/LABEL \"version\"=\"${tag}\"/" Dockerfile
     git add entry.sh
     git add action.yml
     git add Dockerfile

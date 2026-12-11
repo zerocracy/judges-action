@@ -362,7 +362,7 @@ class TestGithubEvents < Jp::Test
             },
             pull_request: {
               id: 1_990_323_142,
-              number: 93
+              number: 94
             }
           }
         }
@@ -418,6 +418,12 @@ class TestGithubEvents < Jp::Test
     f = fb.query('(eq what "pull-was-reviewed")').each.to_a
     assert_equal(1, f.count)
     assert_equal(42, f.first.who)
+    assert_not_requested(:get, 'https://api.github.com/repos/foo/foo/pulls/94')
+    known = Factbase.new
+    known.with(what: 'pull-was-reviewed', where: 'github', repository: 42, issue: 93, who: 42)
+    load_it('github-events', known)
+    assert_requested(:get, 'https://api.github.com/repos/foo/foo/pulls/93', times: 1)
+    assert(known.one?(what: 'pull-was-reviewed', repository: 42, issue: 93, who: 42))
   end
 
   def test_skip_issue_was_opened_event
@@ -1012,6 +1018,7 @@ class TestGithubEvents < Jp::Test
     assert_equal(4, f.last.commits)
     assert_equal(90, f.last.hoc)
     assert_equal('a50489ead5e8aa6', f.last.last_commit)
+    assert_requested(:get, 'https://api.github.com/repos/zerocracy/fbe/compare/0.0.1...0.0.5?per_page=100', times: 1)
   end
 
   def test_release_contributors_no_tag_with_id
@@ -1659,7 +1666,10 @@ class TestGithubEvents < Jp::Test
           repo: { id: 42, name: 'foo/foo' },
           payload: {
             action: 'opened', number: 456,
-            pull_request: { number: 456, head: { ref: '487', sha: '5c955da3b5a' } }
+            pull_request: {
+              number: 456, head: { ref: '487', sha: '5c955da3b5a' },
+              base: { ref: 'release/2.x', sha: '91bbb398014' }
+            }
           },
           created_at: '2025-06-27 19:00:05 UTC'
         }
@@ -1674,9 +1684,11 @@ class TestGithubEvents < Jp::Test
       fb.one?(
         what: 'pull-was-opened', event_id: 11_122, when: Time.parse('2025-06-27 19:00:05 UTC'),
         event_type: 'PullRequestEvent', repository: 42, who: 45, issue: 456, branch: '487',
+        head_sha: '5c955da3b5a', base_branch: 'release/2.x', base_sha: '91bbb398014',
         details: 'The pull request foo/foo#456 has been opened by @user.'
       )
     )
+    assert_not_requested(:get, 'https://api.github.com/repos/foo/foo/pulls/456')
   end
 
   def test_skip_fill_up_event_on_given_uniques
@@ -2827,7 +2839,7 @@ class TestGithubEvents < Jp::Test
           }
         },
         public: true,
-        created_at: Time.parse('2024-11-30T09:00:00Z')
+        created_at: Time.parse('2024-11-30T09:45:00Z')
       }
     )
     stub_github(
@@ -2835,17 +2847,22 @@ class TestGithubEvents < Jp::Test
       body: [{ login: 'yegor256', id: 526_301 }]
     )
     stub_github('https://api.github.com/repos/foo/foo/commits?per_page=1', body: [{ sha: 'abc123def456' }])
-    %w[2.0.0 1.0.0].each do |tag|
+    ['1.5.0...2.0.0', 'abc123def456...1.0.0'].each do |comparison|
       stub_github(
-        "https://api.github.com/repos/foo/foo/compare/abc123def456...#{tag}?per_page=100",
-        body: { status: 'ahead', total_commits: 1, commits: [{ sha: "sha-#{tag}" }], files: [] }
+        "https://api.github.com/repos/foo/foo/compare/#{comparison}?per_page=100",
+        body: { status: 'ahead', total_commits: 1, commits: [{ sha: 'abc' }], files: [] }
       )
     end
     stub_github('https://api.github.com/user/8086956', body: { login: 'rultor', id: 8_086_956 })
     fb = Factbase.new
+    fb.with(
+      what: 'release-published', repository: 42, where: 'github', tag: '1.5.0',
+      when: Time.utc(2024, 11, 30, 9, 30)
+    )
     load_it('github-events', fb)
     f = fb.query('(and (eq repository 42) (eq what "release-published"))').each.to_a
-    assert_equal(2, f.count)
+    assert_equal(3, f.count)
+    assert_equal([Time.utc(2024, 11, 30, 9)], f.find { |release| release.tag == '1.0.0' }['when'])
     assert_not_requested(:get, %r{/compare/2\.0\.0\.\.\.1\.0\.0})
   end
 
@@ -3046,6 +3063,62 @@ class TestGithubEvents < Jp::Test
       assert_match('"repo": "foo/foo"', s)
       assert_match('"created_at": "wrong date"', s)
     end
+  end
+
+  def test_reviewed_diff_uses_the_approved_commit_after_the_pull_changes
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_event(
+      {
+        id: '11127', type: 'PullRequestReviewEvent', created_at: '2025-07-31T12:45:09Z',
+        actor: { id: 42, login: 'reviewer' }, repo: { id: 42, name: 'foo/foo' },
+        payload: {
+          action: 'created', review: { state: 'approved', commit_id: 'reviewed' },
+          pull_request: { number: 93, base: { sha: 'base' }, head: { sha: 'reviewed' } }
+        }
+      }
+    )
+    stub_github('https://api.github.com/user/42', body: { id: 42, login: 'reviewer' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/93',
+      body: {
+        head: { sha: 'later' }, base: { sha: 'base' }, user: { id: 51 },
+        additions: 77, deletions: 23, commits: 8, changed_files: 5
+      }
+    )
+    url = 'https://api.github.com/repos/foo/foo/compare/base...reviewed?per_page=100'
+    stub_github(url, body: { total_commits: 2, files: [{ changes: 7 }, { changes: 9 }] })
+    fb = Factbase.new
+    load_it('github-events', fb)
+    assert(fb.one?(what: 'pull-was-reviewed', commit: 'reviewed', hoc: 16, files: 2, commits: 2))
+    stub_github(url, body: { total_commits: 2, files: Array.new(300) { { changes: 1 } } })
+    capped = Factbase.new
+    load_it('github-events', capped)
+    review = capped.query('(eq what "pull-was-reviewed")').each.first
+    assert_equal(2, review.commits)
+    assert_nil(review['hoc'])
+    assert_nil(review['files'])
+    stub_github(url, status: 404, body: { message: 'Not Found' })
+    missing = Factbase.new
+    load_it('github-events', missing)
+    review = missing.query('(eq what "pull-was-reviewed")').each.first
+    assert_equal('reviewed', review.commit)
+    assert_nil(review['hoc'])
+    assert_nil(review['commits'])
+    pending = Factbase.new
+    pending.with(
+      _id: 1, _time: Time.now.utc, what: 'iterate', where: 'github', repository: 42, events_were_scanned: 11_126
+    )
+    [403, 409].each do |status|
+      stub_github(url, status:, body: { message: 'Not available' })
+      load_it('github-events', pending)
+      assert(pending.none?(event_id: 11_127))
+      assert(pending.one?(what: 'iterate', events_were_scanned: 11_126))
+    end
+    stub_github(url, body: { total_commits: 2, files: [{ changes: 16 }] })
+    load_it('github-events', pending)
+    assert(pending.one?(event_id: 11_127, what: 'pull-was-reviewed', commit: 'reviewed', hoc: 16))
+    assert(pending.one?(what: 'iterate', events_were_scanned: 11_127))
   end
 
   def test_dont_crash_when_reviewed_pull_has_no_hoc

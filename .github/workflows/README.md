@@ -57,6 +57,8 @@ These workflows are specific to `zerocracy/judges-action` and should NOT be refe
 
 `zerocracy/judges-action` pins all third-party actions to exact commit SHAs (e.g., `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6`). FBE already pins its external actions to commit SHAs, while Pages Action uses version tags (e.g., `@v7`). Reusable workflows give callers the shared SHA-pinned action versions; for FBE, pinning is an existing property, rather than a new migration benefit.
 
+The shared YAML check uses the caller’s yamllint configuration when present. Repositories without a configuration file use yamllint’s default rules.
+
 ### Known Differences Between Repos
 
 FBE and Pages Action baselines checked on 2026-10-28.
@@ -70,5 +72,5 @@ FBE and Pages Action baselines checked on 2026-10-28.
 ### Breaking Changes to Watch For
 
 1. **Branch filter narrowing** — If your repo relies on workflows running on all branches (e.g., `fbe/xcop.yml` filters paths without restricting branches), adopting the example wrapper's `branches: [master]` will narrow its triggers. FBE's `copyrights.yml` already restricts both `push` and `pull_request` to `master`
-2. **Config file paths** — `typos.yml` in fbe uses `.github/.typos.toml` while judges-action uses `.github/typos.toml`. Standardize paths before migrating
+2. **Config file paths** — The reusable `typos.yml` reads `.github/typos.toml` by default. A repository that keeps its dictionary elsewhere can set the calling job's `with.config` to that path. For example, fbe uses `.github/.typos.toml`.
 3. **SPDX headers** — `yegor256/judges` has `Copyright (c) 2024-2026 Yegor Bugayenko`. This will change when referencing judges-action's workflows

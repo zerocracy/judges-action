@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 name: Update Repository Version
-description: Fetches the latest tag from a GitHub repository and updates README.md
+description: Updates README.md to the latest published release of a GitHub repository
 inputs:
   owner:
     description: Repository owner
@@ -17,13 +17,13 @@ runs:
     - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
       with:
         script: |
-          const { data: tags } = await github.rest.repos.listTags({
+          const { data: release } = await github.rest.repos.getLatestRelease({
             owner: '${{ inputs.owner }}',
             repo: '${{ inputs.repo }}'
           });
-          const latest = tags[0]?.name;
+          const latest = release.tag_name;
           if (!latest) {
-            core.setFailed('No tags found for ${{ inputs.owner }}/${{ inputs.repo }}');
+            core.setFailed('No release tag found for ${{ inputs.owner }}/${{ inputs.repo }}');
             return;
           }
           const fs = require('fs');

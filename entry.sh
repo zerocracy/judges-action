@@ -8,8 +8,12 @@ set -e -o pipefail
 # when somebody adjusts the system clock while the action is running.
 uptime_seconds() {
     local up
-    read -r up _ </proc/uptime
-    echo "${up%.*}"
+    if [[ -r /proc/uptime ]] && read -r up _ </proc/uptime; then
+        echo "${up%.*}"
+    else
+        ruby -e 'clock = Process.const_defined?(:CLOCK_BOOTTIME) ? Process::CLOCK_BOOTTIME : Process::CLOCK_MONOTONIC
+                 puts Process.clock_gettime(clock, :second)'
+    fi
 }
 
 start=$(uptime_seconds)
@@ -359,7 +363,7 @@ else
         --no-zip \
         --timeout=0 \
         "--owner=${owner}" \
-        "--meta=workflow_url:${owner}" \
+        "--meta=workflow_url:${owner}${GITHUB_RUN_ATTEMPT:+/attempts/${GITHUB_RUN_ATTEMPT}}" \
         "--meta=churn:$(cat churn.txt)" \
         "--meta=vitals_url:${VITALS_URL}" \
         "--meta=duration:$(($(uptime_seconds) - start))" \
@@ -375,16 +379,7 @@ if ! fb_size=$(bundle exec ruby -rfactbase -e \
     fb_size='?'
 fi
 
-if [ -n "${GITHUB_RUN_ID}" ] && [ -n "$(printenv "INPUT_GITHUB-TOKEN")" ]; then
-    title="judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
-    echo "Updating workflow run title to: ${title}"
-    curl -s -X PATCH \
-        -H "Authorization: Bearer $(printenv "INPUT_GITHUB-TOKEN")" \
-        -H "Accept: application/vnd.github+json" \
-        "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-        -d "$(jq -n --arg t "${title}" '{"display_title": $t}')" > /dev/null || \
-        echo "Failed to update workflow run title (non-critical)"
-fi
+echo "judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
 
 if [ -n "${GITHUB_STEP_SUMMARY}" ]; then
     {
