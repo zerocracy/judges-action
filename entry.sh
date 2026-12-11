@@ -375,16 +375,7 @@ fi
 churn_val=$(cat churn.txt 2>/dev/null || echo '0i/0d/0a')
 fb_size=$(ruby -e "require 'factbase'; f=Factbase.new; f.import(File.binread(ARGV[0])); puts f.size" "$fb" 2>/dev/null || echo '0')
 
-if [ -n "${GITHUB_RUN_ID}" ] && [ -n "$(printenv "INPUT_GITHUB-TOKEN")" ]; then
-    title="judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
-    echo "Updating workflow run title to: ${title}"
-    curl -s -X PATCH \
-        -H "Authorization: Bearer $(printenv "INPUT_GITHUB-TOKEN")" \
-        -H "Accept: application/vnd.github+json" \
-        "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-        -d "$(jq -n --arg t "${title}" '{"display_title": $t}')" > /dev/null || \
-        echo "Failed to update workflow run title (non-critical)"
-fi
+echo "judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
 
 if [ -n "${GITHUB_STEP_SUMMARY}" ]; then
     {
