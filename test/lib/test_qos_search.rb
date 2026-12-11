@@ -4,21 +4,45 @@
 # SPDX-License-Identifier: MIT
 
 require 'fbe/octo'
+require 'stringio'
 require_relative '../../lib/qos_search'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestQosSearch < Jp::Test
+  ISSUE = 'repo:foo/foo type:issue'
+  CODE = 'repo:foo/foo test'
+  PULL = 'repo:foo/foo type:pr'
+  RATE = 'GET /rate_limit'
+  ISSUES = 'GET /search/issues?per_page=100&q=repo%3Afoo%2Ffoo+type%3Aissue'
+  FILES = 'GET /search/code?per_page=100&q=repo%3Afoo%2Ffoo+test'
+  PULLS = 'GET /search/issues?per_page=100&q=repo%3Afoo%2Ffoo+type%3Apr'
+
+  class LinkedSearch < Jp::FakeGithub
+    def initialize(routes, first, following)
+      super(routes)
+      @first = first
+      @following = following
+    end
+
+    private
+
+    def answer(socket, method, path)
+      return super unless "#{method} #{path}" == @first
+      page = StringIO.new
+      super(page, method, path)
+      socket.print(page.string.sub("\r\n", "\r\nLink: <#{@following}>; rel=\"next\"\r\n"))
+    end
+  end
+
   def setup
     @rackenv = ENV.fetch('RACK_ENV', nil)
     ENV['RACK_ENV'] = 'test'
-    WebMock.reset!
-    WebMock.disable_net_connect!
     $options = Judges::Options.new({})
     $global = {}
     $loog = Loog::NULL
     $judge = 'test-qos-search'
     Jp.qoreset
-    $global[:octo] = nil
   end
 
   def teardown
@@ -30,223 +54,194 @@ class TestQosSearch < Jp::Test
   end
 
   def test_returns_results_while_quota_available
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 1 }] })
-    found = Jp.qosearch('repo:foo/foo type:issue')
-    assert_equal(1, found[:total_count])
-    assert_equal(1, found[:items].first[:number])
+    with_github do |server|
+      found = Jp.qosearch(ISSUE)
+      assert_equal(1, found[:total_count])
+      assert_equal(1, found[:items].first[:number])
+      assert_includes(server.requests, ISSUES)
+    end
   end
 
   def test_does_not_follow_pagination_links
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue',
-      body: { total_count: 2, items: [{ number: 1 }] },
-      headers: {
-        'Content-Type' => 'application/json',
-        'X-RateLimit-Remaining' => '999',
-        'Link' => '<https://api.github.com/search/issues?page=2&per_page=100&q=repo:foo/foo%20type:issue>; rel="next"'
-      }
-    )
-    Jp.qosearch('repo:foo/foo type:issue')
-    assert_not_requested(:get, %r{https://api\.github\.com/search/issues\?page=2})
+    with_pages(ISSUES, [{ number: 1 }, { number: 2 }]) do |server, following|
+      found = Jp.qosearch(ISSUE)
+      assert_equal([1], found[:items].map { |issue| issue[:number] })
+      refute_includes(server.requests, following)
+      client = Octokit::Client.new(auto_paginate: true)
+      assert_equal([1, 2], client.search_issues(ISSUE)[:items].map { |issue| issue[:number] })
+      assert_includes(server.requests, following)
+    end
   end
 
   def test_does_not_follow_pagination_links_for_code_search
-    stub_github(
-      'https://api.github.com/rate_limit',
-      body: { resources: { code_search: { remaining: 3 }, search: { remaining: 0 } }, rate: { remaining: 999 } }
-    )
-    stub_github(
-      'https://api.github.com/search/code?per_page=100&q=repo:foo/foo%20test',
-      body: { total_count: 2, items: [{ name: 'a.rb' }] },
-      headers: {
-        'Content-Type' => 'application/json',
-        'X-RateLimit-Remaining' => '999',
-        'Link' => '<https://api.github.com/search/code?page=2&per_page=100&q=repo:foo/foo%20test>; rel="next"'
-      }
-    )
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    found = Jp.qosearch('repo:foo/foo test', method: :search_code)
-    refute_nil(found)
-    assert_equal('a.rb', found[:items].first[:name])
-    assert_not_requested(:get, %r{https://api\.github\.com/search/code\?page=2})
+    with_pages(FILES, [{ name: 'a.rb' }, { name: 'b.rb' }], search: 0) do |server, following|
+      assert_nil(Jp.qosearch(ISSUE))
+      refute_includes(server.requests, ISSUES)
+      found = Jp.qosearch(CODE, method: :search_code)
+      assert_equal(['a.rb'], found[:items].map { |file| file[:name] })
+      refute_includes(server.requests, following)
+      client = Octokit::Client.new(auto_paginate: true)
+      assert_equal(%w[a.rb b.rb], client.search_code(CODE)[:items].map { |file| file[:name] })
+      assert_includes(server.requests, following)
+    end
   end
 
   def test_secondary_search_limit_postpones_requests_to_other_resources
-    stub_github(
-      'https://api.github.com/rate_limit',
-      body: { resources: { code_search: { remaining: 3 }, search: { remaining: 3 } }, rate: { remaining: 999 } }
-    )
-    stub_github(
-      'https://api.github.com/search/code?per_page=100&q=repo:foo/foo%20test',
-      body: { message: 'Secondary rate limit' }, status: 403
-    )
-    query = 'repo:foo/foo type:issue'
-    searchstub(query, body: { total_count: 1, items: [{ number: 1 }] })
-    start = Time.utc(2025, 1, 1)
-    Time.stub(:now, start) { assert_nil(Jp.qosearch('repo:foo/foo test', method: :search_code)) }
-    Time.stub(:now, start + 59) { assert_nil(Jp.qosearch(query)) }
-    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
-    Time.stub(:now, start + 60) { assert_equal(1, Jp.qosearch(query)[:total_count]) }
+    routes = { FILES => [403, { message: 'Secondary rate limit' }], ISSUES => issues }
+    with_github(routes, search: 3, code: 3) do |server|
+      start = Time.utc(2025, 1, 1)
+      Time.stub(:now, start) { assert_nil(Jp.qosearch(CODE, method: :search_code)) }
+      Time.stub(:now, start + 59) { assert_nil(Jp.qosearch(ISSUE)) }
+      refute_includes(server.requests, ISSUES)
+      Time.stub(:now, start + 60) { assert_equal(1, Jp.qosearch(ISSUE)[:total_count]) }
+      assert_includes(server.requests, FILES)
+      assert_includes(server.requests, ISSUES)
+    end
   end
 
   def test_code_search_quota_does_not_stop_issue_search
-    stub_github(
-      'https://api.github.com/rate_limit',
-      body: { resources: { code_search: { remaining: 0 }, search: { remaining: 3 } }, rate: { remaining: 999 } }
-    )
-    query = 'repo:foo/foo type:issue'
-    searchstub(query, body: { total_count: 1, items: [{ number: 1 }] })
-    assert_nil(Jp.qosearch('repo:foo/foo test', method: :search_code))
-    assert_not_requested(:get, %r{https://api\.github\.com/search/code})
-    assert_equal(1, Jp.qosearch(query)[:total_count])
+    with_github(search: 3, code: 0) do |server|
+      assert_nil(Jp.qosearch(CODE, method: :search_code))
+      refute_includes(server.requests, FILES)
+      assert_equal(1, Jp.qosearch(ISSUE)[:total_count])
+    end
   end
 
   def test_skips_search_when_core_quota_low
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 49, limit: 1000 } }.to_json,
-      headers: { 'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '49' }
-    )
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
+    with_github({ RATE => quota(core: 49, search: 30) }) do |server|
+      assert_nil(Jp.qosearch(ISSUE))
+      assert_equal([RATE], server.requests.uniq)
+    end
   end
 
   def test_skips_search_when_search_quota_zero
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 }, resources: { search: { remaining: 0, limit: 30 } } }.to_json,
-      headers: { 'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '1000' }
-    )
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
+    with_github({}, search: 0) do |server|
+      assert_nil(Jp.qosearch(ISSUE))
+      assert_equal([RATE], server.requests.uniq)
+    end
   end
 
   def test_skips_search_when_search_quota_missing
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '1000' }
-    )
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
+    with_github({ RATE => { rate: { remaining: 1000, limit: 1000 } } }) do |server|
+      assert_nil(Jp.qosearch(ISSUE))
+      assert_equal([RATE], server.requests.uniq)
+    end
   end
 
   def test_latches_after_zero_remaining_search_quota
-    ratelimits(100)
-    searchstub('repo:foo/foo type:issue', body: { total_count: 58, items: [{ number: 1 }] })
-    assert_equal(58, Jp.qosearch('repo:foo/foo type:issue')[:total_count])
-    $global[:octo] = nil
-    ratelimits(0)
-    assert_nil(Jp.qosearch('repo:foo/foo type:pr'))
-    assert_not_requested(:get, /type:pr/)
+    routes = { ISSUES => issues(total: 58) }
+    with_github(routes, search: 100, core: 100) do |server|
+      assert_equal(58, Jp.qosearch(ISSUE)[:total_count])
+      $global[:octo] = nil
+      routes[RATE] = quota(core: 0, search: 0)
+      assert_nil(Jp.qosearch(PULL))
+      refute_includes(server.requests, PULLS)
+    end
   end
 
   def test_latches_on_too_many_requests
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { message: 'API rate limit exceeded' }, remaining: 0, status: 403)
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    assert_nil(Jp.qosearch('repo:foo/foo type:pr'))
+    with_github({ ISSUES => [403, { message: 'API rate limit exceeded' }] }) do |server|
+      assert_nil(Jp.qosearch(ISSUE))
+      assert_nil(Jp.qosearch(PULL))
+      assert_includes(server.requests, ISSUES)
+      refute_includes(server.requests, PULLS)
+    end
   end
 
   def test_qoreset_clears_the_latch
-    ratelimits(0)
-    searchstub('repo:foo/foo type:issue', body: { total_count: 0, items: [] }, remaining: 0)
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    Jp.qoreset
-    $global[:octo] = nil
-    ratelimits(1000)
-    searchstub('repo:foo/foo type:pr', body: { total_count: 1, items: [{ number: 2 }] })
-    assert_equal(2, Jp.qosearch('repo:foo/foo type:pr')[:items].first[:number])
+    routes = { PULLS => { total_count: 1, items: [{ number: 2 }] } }
+    with_github(routes, search: 0, core: 0) do |server|
+      assert_nil(Jp.qosearch(ISSUE))
+      refute_includes(server.requests, ISSUES)
+      Jp.qoreset
+      $global[:octo] = nil
+      routes[RATE] = quota
+      assert_equal(2, Jp.qosearch(PULL)[:items].first[:number])
+    end
   end
 
   def test_dispatches_search_after_window_budget_is_spent
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 1 }] })
-    Jp.instance_variable_set(:@scount, { $judge => Jp::SEARCH_WINDOW_BUDGET })
-    Jp.instance_variable_set(:@swstart, { $judge => Time.now })
-    found = Jp.stub(:sleep, nil) { Jp.qosearch('repo:foo/foo type:issue') }
-    refute_nil(found, 'search is not dispatched once the window budget is spent')
+    with_github do
+      Jp.instance_variable_set(:@scount, { $judge => Jp::SEARCH_WINDOW_BUDGET })
+      Jp.instance_variable_set(:@swstart, { $judge => Time.now })
+      found = Jp.stub(:sleep, nil) { Jp.qosearch(ISSUE) }
+      refute_nil(found, 'search is not dispatched once the window budget is spent')
+    end
   end
 
   def test_sleeps_out_the_rest_of_window_when_budget_is_spent
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 1 }] })
-    Jp.instance_variable_set(:@scount, { $judge => Jp::SEARCH_WINDOW_BUDGET })
-    Jp.instance_variable_set(:@swstart, { $judge => Time.now - Jp::SEARCH_WINDOW_SECONDS + 10 })
-    naps = []
-    Jp.stub(:sleep, ->(pause) { naps << pause }) { Jp.qosearch('repo:foo/foo type:issue') }
-    assert_in_delta(10, naps.sum, 1, 'slept time is not the rest of the window')
+    with_github do
+      Jp.instance_variable_set(:@scount, { $judge => Jp::SEARCH_WINDOW_BUDGET })
+      Jp.instance_variable_set(:@swstart, { $judge => Time.now - Jp::SEARCH_WINDOW_SECONDS + 10 })
+      naps = []
+      Jp.stub(:sleep, ->(pause) { naps << pause }) { Jp.qosearch(ISSUE) }
+      assert_in_delta(10, naps.sum, 1, 'slept time is not the rest of the window')
+    end
   end
 
   def test_opens_fresh_budget_after_sleeping_out_window
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 1 }] })
-    naps = []
-    Jp.stub(:sleep, ->(pause) { naps << pause }) do
-      (2 * Jp::SEARCH_WINDOW_BUDGET).times { Jp.qosearch('repo:foo/foo type:issue') }
+    with_github do
+      naps = []
+      Jp.stub(:sleep, ->(pause) { naps << pause }) do
+        (2 * Jp::SEARCH_WINDOW_BUDGET).times { Jp.qosearch(ISSUE) }
+      end
+      assert_equal(1, naps.size, 'window is not reopened after sleeping out the spent budget')
     end
-    assert_equal(1, naps.size, 'window is not reopened after sleeping out the spent budget')
   end
 
   def test_resets_budget_after_window_elapses
-    rate_limit_up
-    Jp::SEARCH_WINDOW_BUDGET.times do
-      searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 1 }] })
+    routes = { ISSUES => issues }
+    with_github(routes) do
+      Jp::SEARCH_WINDOW_BUDGET.times { refute_nil(Jp.qosearch(ISSUE)) }
+      Jp.instance_variable_set(:@swstart, { $judge => Time.now - Jp::SEARCH_WINDOW_SECONDS - 1 })
+      $global[:octo] = nil
+      routes[ISSUES] = { total_count: 1, items: [{ number: 2 }] }
+      assert_equal(2, Jp.qosearch(ISSUE)[:items].first[:number])
     end
-    Jp::SEARCH_WINDOW_BUDGET.times do
-      refute_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    end
-    Jp.instance_variable_set(:@swstart, { $judge => Time.now - Jp::SEARCH_WINDOW_SECONDS - 1 })
-    $global[:octo] = nil
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 2 }] })
-    refute_nil(Jp.qosearch('repo:foo/foo type:issue'))
   end
 
   def test_stops_after_too_many_requests_respects_window
-    rate_limit_up
-    searchstub('repo:foo/foo type:issue', body: { message: 'API rate limit exceeded' }, status: 403)
-    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
-    assert_equal(1, Jp.instance_variable_get(:@scount)[$judge])
-    assert(Jp.instance_variable_get(:@offquota)[$judge])
-    Jp.qoreset
-    $global[:octo] = nil
-    rate_limit_up
-    Jp::SEARCH_WINDOW_BUDGET.times do
-      searchstub('repo:foo/foo type:issue', body: { total_count: 1, items: [{ number: 1 }] })
-    end
-    Jp::SEARCH_WINDOW_BUDGET.times do
-      refute_nil(Jp.qosearch('repo:foo/foo type:issue'))
+    routes = { ISSUES => [403, { message: 'API rate limit exceeded' }] }
+    with_github(routes) do
+      assert_nil(Jp.qosearch(ISSUE))
+      assert_equal(1, Jp.instance_variable_get(:@scount)[$judge])
+      assert(Jp.instance_variable_get(:@offquota)[$judge])
+      Jp.qoreset
+      $global[:octo] = nil
+      routes[ISSUES] = issues
+      Jp::SEARCH_WINDOW_BUDGET.times { refute_nil(Jp.qosearch(ISSUE)) }
     end
   end
 
   private
 
-  def ratelimits(*remaining)
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      *remaining.map do |left|
-        {
-          body: {
-            resources: { search: { remaining: left, limit: 30 } },
-            rate: { remaining: left, limit: 1000 }
-          }.to_json,
-          headers: {
-            'Content-Type' => 'application/json',
-            'X-RateLimit-Remaining' => left.to_s
-          }
-        }
-      end
-    )
+  def issues(total: 1)
+    { total_count: total, items: [{ number: 1 }] }
   end
 
-  def searchstub(query, body:, remaining: 999, status: 200)
-    stub_github(
-      "https://api.github.com/search/issues?per_page=100&q=#{query.gsub(' ', '%20')}",
-      body:,
-      status:,
-      headers: {
-        'Content-Type' => 'application/json',
-        'X-RateLimit-Remaining' => remaining.to_s
-      }
-    )
+  def quota(core: 1000, search: 30, code: 3)
+    {
+      rate: { remaining: core, limit: 1000 },
+      resources: { search: { remaining: search, limit: 30 }, code_search: { remaining: code, limit: 10 } }
+    }
+  end
+
+  def with_pages(first, items, search: 30)
+    following = first.delete_prefix('GET ').sub('?', '?page=2&')
+    routes = {
+      RATE => quota(search:),
+      first => { total_count: 2, items: [items.first] },
+      "GET #{following}" => { total_count: 2, items: [items.last] }
+    }
+    server = LinkedSearch.new(routes, first, following)
+    server.run { yield(server, "GET #{following}") }
+    assert_empty(server.requests - routes.keys)
+  end
+
+  def with_github(routes = { ISSUES => issues }, **limits)
+    routes[RATE] ||= quota(**limits)
+    server = Jp::FakeGithub.new(routes)
+    server.run { yield(server) }
+    assert_empty(server.requests - routes.keys)
   end
 end
