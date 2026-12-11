@@ -23,7 +23,8 @@ def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
     end
     return
   end
-  if last && last < today - slice
+  fresh = last < today - slice
+  if fresh
     Fbe.fb.insert.then do |n|
       n.what = judge
       n.since = last
@@ -45,7 +46,8 @@ def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
       "#{g[:since].utc.iso8601}..#{g[:when].utc.iso8601}"
     )
   end
-  large.reject { |g| facts.find { |f| g[:since] < f.when && g[:when] > f.since } }.each do |g|
+  large.each do |g|
+    next if fresh && g[:since] < today && g[:when] > last
     Fbe.fb.insert.then do |n|
       n.what = judge
       n.since = g[:since]
