@@ -1660,7 +1660,10 @@ class TestGithubEvents < Jp::Test
           repo: { id: 42, name: 'foo/foo' },
           payload: {
             action: 'opened', number: 456,
-            pull_request: { number: 456, head: { ref: '487', sha: '5c955da3b5a' } }
+            pull_request: {
+              number: 456, head: { ref: '487', sha: '5c955da3b5a' },
+              base: { ref: 'release/2.x', sha: '91bbb398014' }
+            }
           },
           created_at: '2025-06-27 19:00:05 UTC'
         }
@@ -1675,9 +1678,11 @@ class TestGithubEvents < Jp::Test
       fb.one?(
         what: 'pull-was-opened', event_id: 11_122, when: Time.parse('2025-06-27 19:00:05 UTC'),
         event_type: 'PullRequestEvent', repository: 42, who: 45, issue: 456, branch: '487',
+        head_sha: '5c955da3b5a', base_branch: 'release/2.x', base_sha: '91bbb398014',
         details: 'The pull request foo/foo#456 has been opened by @user.'
       )
     )
+    assert_not_requested(:get, 'https://api.github.com/repos/foo/foo/pulls/456')
   end
 
   def test_skip_fill_up_event_on_given_uniques
