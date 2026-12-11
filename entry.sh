@@ -8,8 +8,12 @@ set -e -o pipefail
 # when somebody adjusts the system clock while the action is running.
 uptime_seconds() {
     local up
-    read -r up _ </proc/uptime
-    echo "${up%.*}"
+    if [[ -r /proc/uptime ]] && read -r up _ </proc/uptime; then
+        echo "${up%.*}"
+    else
+        ruby -e 'clock = Process.const_defined?(:CLOCK_BOOTTIME) ? Process::CLOCK_BOOTTIME : Process::CLOCK_MONOTONIC
+                 puts Process.clock_gettime(clock, :second)'
+    fi
 }
 
 start=$(uptime_seconds)
