@@ -10,6 +10,22 @@ require_relative '../test__helper'
 class TestPullWasOpened < Jp::Test
   using SmartFactbase
 
+  def run_lookup(fb, path, status)
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44' => {
+        number: 44, state: 'open', user: { id: 421, login: 'user' }, created_at: '2025-09-30T15:35:30Z'
+      },
+      'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }
+    }
+    routes[path] = [status, { message: status == 403 ? 'Resource not accessible by integration' : 'Not Found' }]
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('pull-was-opened', fb) }
+    assert_includes(server.requests, path)
+    assert_empty(server.requests - routes.keys)
+  end
+  private :run_lookup
+
   def test_rescues_forbidden_on_issue_lookup
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-reviewed', repository: 42, issue: 44, where: 'github')
@@ -60,22 +76,5 @@ class TestPullWasOpened < Jp::Test
       fb.query("(eq what 'pull-was-opened')").each.to_a,
       'A vanished repository must produce no facts and must not abort the judge'
     )
-  end
-
-  private
-
-  def run_lookup(fb, path, status)
-    routes = {
-      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
-      'GET /repos/foo/foo/issues/44' => {
-        number: 44, state: 'open', user: { id: 421, login: 'user' }, created_at: '2025-09-30T15:35:30Z'
-      },
-      'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }
-    }
-    routes[path] = [status, { message: status == 403 ? 'Resource not accessible by integration' : 'Not Found' }]
-    server = Jp::FakeGithub.new(routes)
-    server.run { load_it('pull-was-opened', fb) }
-    assert_includes(server.requests, path)
-    assert_empty(server.requests - routes.keys)
   end
 end
