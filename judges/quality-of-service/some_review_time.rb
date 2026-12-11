@@ -19,9 +19,9 @@ def some_review_time(fact)
     found = Jp.qosearch("repo:#{repo} type:pr is:merged closed:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
     return {} if found.nil?
     found[:items].each do |pr|
-      all, csize =
+      all, comments =
         begin
-          [Fbe.octo.pull_request_reviews(repo, pr[:number]), Fbe.octo.review_comments(repo, pr[:number]).size]
+          [Fbe.octo.pull_request_reviews(repo, pr[:number]), Fbe.octo.review_comments(repo, pr[:number])]
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("The pull ##{pr[:number]} doesn't exist in #{repo}: #{e.message}")
           next
@@ -32,7 +32,8 @@ def some_review_time(fact)
           )
           next
         end
-      first = all.select { |r| r[:submitted_at] }.min_by { |r| r[:submitted_at] }
+      all = all.select { |r| r[:submitted_at] && r[:submitted_at] <= fact.when }
+      first = all.min_by { |r| r[:submitted_at] }
       merged = pr.dig(:pull_request, :merged_at)
       if first && merged
         seconds = merged - first[:submitted_at]
@@ -44,7 +45,7 @@ def some_review_time(fact)
           waits << (first[:submitted_at] - opened) if opened && opened <= first[:submitted_at]
         end
       end
-      sizes << csize
+      sizes << comments.count { |c| c[:created_at] && c[:created_at] <= fact.when }
       users = all.map { |r| r.dig(:user, :id) }
       users.uniq!
       reviewers << users.size

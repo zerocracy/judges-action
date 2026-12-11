@@ -1435,18 +1435,18 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            created_at: Time.parse('2024-08-20 22:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-01 22:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 51, number: 14, title: 'Awesome 14',
-            created_at: Time.parse('2024-08-23 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-04 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 52, number: 16, title: 'Awesome 16',
-            created_at: Time.parse('2024-08-25 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-06 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           }
         ]
       }
@@ -1480,7 +1480,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-22 10:00:00 UTC')
+          submitted_at: Time.parse('2024-08-03 10:00:00 UTC')
         },
         {
           id: 22_449_326,
@@ -1488,7 +1488,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-21 22:00:00 UTC')
+          submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
         }
       ]
     )
@@ -1501,7 +1501,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 15:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
         },
         {
           id: 22_449_330,
@@ -1516,7 +1516,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 17:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 17:30:00 UTC')
         },
         {
           id: 22_449_335,
@@ -1524,7 +1524,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 18:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 18:30:00 UTC')
         },
         {
           id: 22_449_336,
@@ -1532,7 +1532,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'rultor', id: 526_303, type: 'Bot' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 19:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 19:30:00 UTC')
         },
         {
           id: 22_449_337,
@@ -1540,7 +1540,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 20:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 20:30:00 UTC')
         },
         {
           id: 22_449_338,
@@ -1548,7 +1548,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 21:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 21:30:00 UTC')
         },
         {
           id: 22_449_339,
@@ -1556,7 +1556,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 22:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 22:30:00 UTC')
         }
       ]
     )
@@ -1572,8 +1572,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           body: 'Some comment 1',
-          created_at: Time.parse('2024-09-05 10:31:06 UTC'),
-          updated_at: Time.parse('2024-09-05 10:33:04 UTC'),
+          created_at: Time.parse('2024-08-08 10:31:06 UTC'),
+          updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
           author_association: 'MEMBER'
         },
         {
@@ -1584,8 +1584,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 2',
-          created_at: Time.parse('2024-09-05 11:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 11:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 11:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1596,8 +1596,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 3',
-          created_at: Time.parse('2024-09-05 15:55:07 UTC'),
-          updated_at: Time.parse('2024-09-05 15:55:07 UTC'),
+          created_at: Time.parse('2024-08-08 15:55:07 UTC'),
+          updated_at: Time.parse('2024-08-08 15:55:07 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1608,8 +1608,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 4',
-          created_at: Time.parse('2024-09-05 16:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 16:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 16:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 16:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1620,8 +1620,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 5',
-          created_at: Time.parse('2024-09-05 17:55:07 UTC'),
-          updated_at: Time.parse('2024-09-05 17:55:07 UTC'),
+          created_at: Time.parse('2024-08-08 17:55:07 UTC'),
+          updated_at: Time.parse('2024-08-08 17:55:07 UTC'),
           author_association: 'CONTRIBUTOR'
         }
       ]
@@ -1638,8 +1638,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           body: 'Some comment 1',
-          created_at: Time.parse('2024-09-05 10:31:06 UTC'),
-          updated_at: Time.parse('2024-09-05 10:33:04 UTC'),
+          created_at: Time.parse('2024-08-08 10:31:06 UTC'),
+          updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
           author_association: 'MEMBER'
         },
         {
@@ -1650,8 +1650,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 2',
-          created_at: Time.parse('2024-09-05 11:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 11:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 11:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1662,8 +1662,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 3',
-          created_at: Time.parse('2024-09-05 12:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 12:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 12:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 12:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1674,8 +1674,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 4',
-          created_at: Time.parse('2024-09-05 13:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 13:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 13:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 13:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1686,8 +1686,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 5',
-          created_at: Time.parse('2024-09-05 14:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 14:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 14:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 14:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         }
       ]
@@ -1711,8 +1711,8 @@ class TestQualityOfService < Jp::Test
       assert_equal([505_800, 356_400], f['some_review_time'])
       assert_equal([86_400, 12_600], f['some_time_to_first_review'])
       assert_equal([5, 0, 5], f['some_review_size'])
-      assert_equal([2, 3, 0], f['some_reviewers_per_pull'])
-      assert_equal([3, 8, 0], f['some_reviews_per_pull'])
+      assert_equal([1, 3, 0], f['some_reviewers_per_pull'])
+      assert_equal([2, 7, 0], f['some_reviews_per_pull'])
     end
   end
 
@@ -1769,18 +1769,18 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            created_at: Time.parse('2024-08-20 22:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-01 22:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 51, number: 14, title: 'Awesome 14',
-            created_at: Time.parse('2024-08-23 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-04 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 52, number: 16, title: 'Awesome 16',
-            created_at: Time.parse('2024-08-25 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-06 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           }
         ]
       }
@@ -1806,7 +1806,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-21 22:00:00 UTC')
+          submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
         }
       ]
     )
@@ -2551,7 +2551,7 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
           }
         ]
       }
@@ -3258,7 +3258,7 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
           }
         ]
       }
@@ -3271,7 +3271,7 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
           }
         ]
       }
@@ -3285,7 +3285,7 @@ class TestQualityOfService < Jp::Test
       body: [
         {
           id: 22_449_329, body: 'Some text 1', state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR', submitted_at: Time.parse('2024-08-23 15:30:00 UTC')
+          author_association: 'CONTRIBUTOR', submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
         }
       ]
     )
