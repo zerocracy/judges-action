@@ -22,6 +22,21 @@ class TestUnmaskRepos < Jp::Test
     )
   end
 
+  def test_fetches_the_owner_listing_once_for_two_wildcard_masks
+    rate_limit_up
+    listing = stub_github(
+      'https://api.github.com/orgs/foo/repos?per_page=100&type=all',
+      body: [{ full_name: 'foo/alpha' }, { full_name: 'foo/beta' }, { full_name: 'foo/unrelated' }]
+    )
+    %w[alpha beta].each do |name|
+      stub_github("https://api.github.com/repos/foo/#{name}", body: { full_name: "foo/#{name}", archived: false })
+    end
+    $loog = Loog::NULL
+    options = Judges::Options.new({ 'repositories' => 'foo/a*,foo/b*' })
+    assert_equal(%w[foo/alpha foo/beta], Fbe.unmask_repos(options:, global: {}, loog: Loog::NULL).sort)
+    assert_requested(listing, times: 1)
+  end
+
   def test_fetches_every_repository_once
     rate_limit_up
     stub = stub_github('https://api.github.com/repos/bar/bar', body: { full_name: 'bar/bar', archived: false })

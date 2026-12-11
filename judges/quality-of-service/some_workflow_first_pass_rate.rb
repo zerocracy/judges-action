@@ -6,16 +6,15 @@
 require 'fbe/octo'
 require 'fbe/over'
 require 'fbe/unmask_repos'
+require_relative '../../lib/first_pass_runs'
 require_relative '../../lib/patches/unmask_repos'
 
 def some_workflow_first_pass_rate(fact)
   outcomes = []
   conclusions = %w[success failure]
   Fbe.unmask_repos.each do |repo|
-    return {} if Fbe.over?(quota_aware: false) || Fbe.octo.off_quota?
-    page = Fbe.octo.repository_workflow_runs(repo, created: "#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
-    runs = page[:workflow_runs]
-    return {} if runs.nil? || (page[:total_count] && page[:total_count] > runs.size)
+    runs = Jp.runs(repo, fact.since.utc.floor, fact.when.utc.floor)
+    return {} if runs.nil?
     runs.each do |run|
       created = run[:created_at]
       next unless created && created >= fact.since && created < fact.when

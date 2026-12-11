@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 
+require 'cgi'
 require 'factbase'
 require 'judges/options'
 require 'loog'
@@ -10,6 +11,45 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestWorkflowFirstPass < Jp::Test
+  def test_collects_every_first_attempt_across_a_capped_window
+    fb = Factbase.new
+    f = fb.insert
+    f.what = 'quality-of-service'
+    f.since = Time.utc(2025, 1, 1)
+    f.when = f.since + 3
+    Dir.glob(File.join(__dir__, '../../judges/quality-of-service/some_*.rb')).each do |path|
+      name = File.basename(path, '.rb')
+      f._incremate = name unless name == 'some_workflow_first_pass_rate'
+    end
+    left =
+      Array.new(500) do |i|
+        { id: i + 1, run_attempt: 1, status: 'completed', conclusion: 'success', created_at: (f.since + 1).iso8601 }
+      end
+    right =
+      Array.new(501) do |i|
+        {
+          id: i + 501, run_attempt: 1, status: 'completed', conclusion: 'failure',
+          created_at: (f.since + 2).iso8601
+        }
+      end
+    ranges =
+      lambda do |lo, hi|
+        created = "#{(f.since + lo).iso8601}..#{(f.since + hi).iso8601}"
+        "GET /repos/foo/foo/actions/runs?created=#{CGI.escape(created)}&per_page=100"
+      end
+    routes = {
+      'GET /rate_limit' => { rate: { remaining: 999 } },
+      'GET /repos/foo/foo' => { id: 1, full_name: 'foo/foo', archived: false },
+      ranges.call(0, 3) => { total_count: 1001, workflow_runs: (left + right).first(1000) },
+      ranges.call(0, 1) => { total_count: left.size, workflow_runs: left },
+      ranges.call(2, 3) => { total_count: right.size, workflow_runs: right }
+    }
+    Time.stub(:now, f.when) do
+      Jp::FakeGithub.new(routes).run { load_it('quality-of-service', fb) }
+    end
+    assert_equal({ 1 => 500, 0 => 501 }, f['some_workflow_first_pass_rate'].tally)
+  end
+
   def test_workflow_first_pass_rate_keeps_initial_failure_after_successful_rerun
     fb = Factbase.new
     f = fb.insert

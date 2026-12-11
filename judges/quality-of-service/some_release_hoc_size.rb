@@ -55,4 +55,7 @@ def some_release_hoc_size(fact)
     some_release_hoc_size: hocs,
     some_release_commits_size: commits
   }
+rescue Fbe::OffQuota => e
+  $loog.info("GitHub quota ran out while measuring releases, leaving the window for a later cycle: #{e.message}")
+  {}
 end
