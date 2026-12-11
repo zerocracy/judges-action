@@ -4,24 +4,16 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestPullWasOpened < Jp::Test
   using SmartFactbase
 
   def test_rescues_forbidden_on_issue_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44',
-      status: 403,
-      body: { message: 'Resource not accessible by integration' }
-    )
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-reviewed', repository: 42, issue: 44, where: 'github')
-    load_it('pull-was-opened', fb)
+    run_lookup(fb, 'GET /repos/foo/foo/issues/44', 403)
     assert(
       fb.one?(what: 'pull-was-reviewed', repository: 42, issue: 44, where: 'github'),
       'seed fact must remain in factbase'
@@ -33,21 +25,9 @@ class TestPullWasOpened < Jp::Test
   end
 
   def test_rescues_not_found_on_pull_request_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44',
-      body: {
-        number: 44, state: 'open', user: { id: 421, login: 'user' },
-        created_at: Time.parse('2025-09-30 15:35:30 UTC')
-      }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/44', status: 404, body: { message: 'Not Found' })
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-reviewed', repository: 42, issue: 44, where: 'github')
-    load_it('pull-was-opened', fb)
+    run_lookup(fb, 'GET /repos/foo/foo/pulls/44', 404)
     refute(
       fb.one?(what: 'pull-was-opened', repository: 42, issue: 44, where: 'github'),
       'partial pull-was-opened fact must be rolled back when the pull_request lookup 404s'
@@ -59,25 +39,9 @@ class TestPullWasOpened < Jp::Test
   end
 
   def test_rescues_forbidden_on_pull_request_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44',
-      body: {
-        number: 44, state: 'open', user: { id: 421, login: 'user' },
-        created_at: Time.parse('2025-09-30 15:35:30 UTC')
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/44',
-      status: 403,
-      body: { message: 'Resource not accessible by integration' }
-    )
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-reviewed', repository: 42, issue: 44, where: 'github')
-    load_it('pull-was-opened', fb)
+    run_lookup(fb, 'GET /repos/foo/foo/pulls/44', 403)
     refute(
       fb.one?(what: 'pull-was-opened', repository: 42, issue: 44, where: 'github'),
       'partial pull-was-opened fact must be rolled back when the pull_request lookup 403s'
@@ -89,15 +53,29 @@ class TestPullWasOpened < Jp::Test
   end
 
   def test_rescues_not_found_on_repo_name_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', status: 404, body: { message: 'Not Found' })
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-reviewed', repository: 42, issue: 44, where: 'github')
-    load_it('pull-was-opened', fb)
+    run_lookup(fb, 'GET /repositories/42', 404)
     assert_empty(
       fb.query("(eq what 'pull-was-opened')").each.to_a,
       'A vanished repository must produce no facts and must not abort the judge'
     )
+  end
+
+  private
+
+  def run_lookup(fb, path, status)
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44' => {
+        number: 44, state: 'open', user: { id: 421, login: 'user' }, created_at: '2025-09-30T15:35:30Z'
+      },
+      'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }
+    }
+    routes[path] = [status, { message: status == 403 ? 'Resource not accessible by integration' : 'Not Found' }]
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('pull-was-opened', fb) }
+    assert_includes(server.requests, path)
+    assert_empty(server.requests - routes.keys)
   end
 end
