@@ -396,6 +396,30 @@ class TestQualityOfService < Jp::Test
     end
   end
 
+  def test_release_window_quota_after_one_comparison_leaves_both_metrics_for_retry
+    $loog = Loog::NULL
+    load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { false }
+    octo.define_singleton_method(:releases) do |_repo|
+      [3, 2, 1].map { |v| { tag_name: "v#{v}", published_at: Time.utc(2025, 1, v) } }
+    end
+    available = 1
+    octo.define_singleton_method(:compare) do |_repo, _first, _last|
+      raise(Fbe::OffQuota, 'core quota exhausted') if available.zero?
+      available -= 1
+      { files: [{ changes: 7 }], total_commits: 2 }
+    end
+    fact = Struct.new(:since, :when).new(Time.utc(2025, 1, 2), Time.utc(2025, 1, 4))
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        assert_empty(some_release_hoc_size(fact))
+        available = 2
+        assert_equal({ some_release_hoc_size: [7, 7], some_release_commits_size: [2, 2] }, some_release_hoc_size(fact))
+      end
+    end
+  end
+
   def test_some_release_hoc_size_stops_at_first_release_older_than_window
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
