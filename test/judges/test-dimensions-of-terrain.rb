@@ -51,9 +51,10 @@ class TestDimensionsOfTerrain < Jp::Test
 
   def with_github(*required)
     github = @server.new(@routes)
-    github.run { yield(github) }
+    result = github.run { yield(github) }
     assert_empty(github.requests - @routes.keys)
     required.each { |path| assert_includes(github.requests, path) }
+    result
   end
 
   def with_graph(graph, *required, &)
