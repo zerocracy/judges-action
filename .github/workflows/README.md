@@ -57,6 +57,8 @@ These workflows are specific to `zerocracy/judges-action` and should NOT be refe
 
 `zerocracy/judges-action` pins all third-party actions to exact commit SHAs (e.g., `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6`). FBE already pins its external actions to commit SHAs, while Pages Action uses version tags (e.g., `@v7`). Reusable workflows give callers the shared SHA-pinned action versions; for FBE, pinning is an existing property, rather than a new migration benefit.
 
+The shared YAML check uses the caller’s yamllint configuration when present. Repositories without a configuration file use yamllint’s default rules.
+
 ### Known Differences Between Repos
 
 FBE and Pages Action baselines checked on 2026-10-28.
