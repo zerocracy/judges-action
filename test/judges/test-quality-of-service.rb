@@ -29,7 +29,7 @@ class TestQualityOfService < Jp::Test
         'X-RateLimit-Remaining' => '999'
       }
     )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo/actions/runs?created=2024-07-11T21:00:00Z..2024-08-12T21:00:00Z&per_page=100').to_return(
+    stub_request(:get, 'https://api.github.com/repos/foo/foo/actions/runs?created=2024-07-11T21:00:00Z..2024-08-12T20:59:59Z&per_page=100').to_return(
       status: 200,
       body: { workflow_runs: [{ id: 1, run_started_at: Time.now - rand(10_000) }] }.to_json,
       headers: {
@@ -171,7 +171,7 @@ class TestQualityOfService < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github(
@@ -998,7 +998,7 @@ class TestQualityOfService < Jp::Test
     Fbe.stub(:octo, octo) do
       Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
         metrics = some_build_success_rate(fact)
-        assert_equal([{ repo: 'foo/foo', wid: 101, created: ">#{stop.utc.iso8601}", status: 'success' }], calls)
+        assert_equal([{ repo: 'foo/foo', wid: 101, created: ">#{(stop - 1).utc.iso8601}", status: 'success' }], calls)
         assert_equal([266_099.75], metrics[:some_build_mttr])
       end
     end
@@ -1221,7 +1221,7 @@ class TestQualityOfService < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -1387,7 +1387,7 @@ class TestQualityOfService < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -1721,7 +1721,7 @@ class TestQualityOfService < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -1844,7 +1844,7 @@ class TestQualityOfService < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -1990,7 +1990,7 @@ class TestQualityOfService < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -2076,7 +2076,7 @@ class TestQualityOfService < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -2157,7 +2157,7 @@ class TestQualityOfService < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -2250,7 +2250,7 @@ class TestQualityOfService < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
@@ -2678,7 +2678,7 @@ class TestQualityOfService < Jp::Test
       ]
     )
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-30T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-30T20:59:59Z&per_page=100',
       body: { total_count: 1, workflow_runs: [] }
     )
     stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
@@ -2792,7 +2792,7 @@ class TestQualityOfService < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2025-08-21T21:00:00Z..2025-08-28T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2025-08-21T21:00:00Z..2025-08-28T20:59:59Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
     )
     stub_github(
@@ -2902,8 +2902,10 @@ class TestQualityOfService < Jp::Test
         "q=repo:foo/foo%20type:pr%20is:unmerged%20closed:#{period}",
         body: { total_count: 0, incomplete_results: false, items: [] }
       )
+      start, finish = period.split('..')
+      last = (Time.iso8601(finish) - 1).iso8601
       stub_github(
-        "https://api.github.com/repos/foo/foo/actions/runs?created=#{period}&per_page=100",
+        "https://api.github.com/repos/foo/foo/actions/runs?created=#{start}..#{last}&per_page=100",
         body: { total_count: 0, workflow_runs: [] }
       )
     end
@@ -3107,7 +3109,7 @@ class TestQualityOfService < Jp::Test
 
   def stub_workflow_runs(workflow_runs)
     stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
+      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T20:59:59Z&per_page=100',
       body: {
         total_count: 1,
         workflow_runs:
@@ -3120,7 +3122,7 @@ class TestQualityOfService < Jp::Test
       )
       stub_github(
         "https://api.github.com/repos/foo/foo/actions/workflows/#{run[:workflow_id]}/runs" \
-        '?created=%3E2024-08-09T21:00:00Z&per_page=1&status=success',
+        '?created=%3E2024-08-09T20:59:59Z&per_page=1&status=success',
         body: { total_count: 0, workflow_runs: [] }
       )
     end
