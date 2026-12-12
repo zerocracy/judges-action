@@ -252,7 +252,7 @@ def Jp.suggests?(body)
       next
     end
     next if marker.start_with?('`') && info.include?('`')
-    return true if marker.start_with?('`') && info.lstrip.match?(/\Asuggestion\b/i)
+    return true if marker.start_with?('`') && info.lstrip.match?(/\Asuggestion(?::-\d+\+\d+)?(?:\s|\z)/i)
     fence = marker
   end
   false
