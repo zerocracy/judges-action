@@ -84,9 +84,10 @@ Fbe.iterate do
         (eq what 'pull-was-merged'))"
     )
     if json[:merged_at] && merges.each.none?
-      closures.each.to_a.each do |f|
-        Fbe.overwrite(f, { 'what' => 'pull-was-merged', 'when' => json[:merged_at] })
-      end
+      fields = { 'what' => 'pull-was-merged', 'when' => json[:merged_at] }
+      merger = json.dig(:merged_by, :id)
+      fields['who'] = merger unless merger.nil?
+      closures.each.to_a.each { |f| Fbe.overwrite(f, fields) }
       $loog.info("The closure of #{repo}##{issue} is wrong, it was merged at #{json[:merged_at]}, converted")
       next issue
     end
