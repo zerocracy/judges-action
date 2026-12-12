@@ -19,18 +19,27 @@ class TestBuildRepairOrder < Jp::Test
     route = "GET /repos/org/project/actions/workflows/5/runs?created=#{query}"
     recovery = "#{route}&per_page=1&status=success"
     pages = (1..2).map { |page| "#{route}&page=#{page}&per_page=100&status=success" }
-    cases = [[180, [], []], [900, [], [300]], [180, [1020, 900], [300]], [180, ([180] * 99) + [900], [300]]]
-    cases.each do |finished, extra, expected|
+    cases = [
+      [[[60, 180]], []],
+      [[[60, 900]], [300]],
+      [[[60, 180], [50, 1020], [40, 900]], [300]],
+      [([[60, 180]] * 100) + [[1, 900]], [300]],
+      [[[700, 800], [500, 550], [100, 650]], [50]],
+      [[[690, 750], [675, 685], [660, 800]], [85]],
+      [[[500, 600], [100, 650]], [0]],
+      [([[690, 750]] * 1000) + [[675, 685]], []]
+    ]
+    cases.each do |successes, expected|
       $global = {}
       $options = Judges::Options.new({ 'repositories' => 'org/project' })
       $loog = Loog::NULL
       $judge = 'quality-of-service'
       $epoch = $kickoff = Time.now
       repaired =
-        ([finished] + extra).map.with_index do |seconds, i|
+        successes.map.with_index do |(start, finish), i|
           {
-            id: 12 + i, workflow_id: 5, head_branch: 'master', created_at: (cutoff + [60 - i, 1].max).iso8601,
-            updated_at: (cutoff + seconds).iso8601, status: 'completed', conclusion: 'success'
+            id: 12 + i, workflow_id: 5, head_branch: 'master', created_at: (cutoff + start).iso8601,
+            updated_at: (cutoff + finish).iso8601, status: 'completed', conclusion: 'success'
           }
         end
       server = Jp::FakeGithub.new(
@@ -56,8 +65,8 @@ class TestBuildRepairOrder < Jp::Test
         assert_equal(expected, metrics[:some_build_mttr])
       end
       assert_includes(server.requests, recovery)
-      assert_equal(extra.any?, server.requests.include?(pages.first))
-      assert_equal(repaired.size > 100, server.requests.include?(pages.last))
+      assert_equal(repaired.size.between?(2, 1000) && expected != [0], server.requests.include?(pages.first))
+      assert_equal(repaired.size.between?(101, 1000), server.requests.include?(pages.last))
     end
   end
 end

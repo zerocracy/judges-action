@@ -13,9 +13,10 @@ def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $lo
   Fbe.octo.with_disable_auto_paginate do |octo|
     first = octo.workflow_runs(repo, workflow, **query, per_page: 1)
     finish = first[:workflow_runs]&.first&.[](:updated_at)
-    next finish if finish.nil? || failed_at.nil? || finish >= failed_at
-    total = first[:total_count]
-    next if total <= 1 || total > 1000
+    next finish if finish.nil? || failed_at.nil? || finish == failed_at
+    total = first[:total_count] || first[:workflow_runs].size
+    next (finish if finish >= failed_at) if total == 1
+    next if total > 1000
     pages = (total + 99) / 100
     (1..pages).flat_map do |page|
       break [] if Fbe.octo.off_quota?
