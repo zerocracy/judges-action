@@ -3,382 +3,234 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 
+require 'cgi'
 require 'factbase'
-require 'json'
 require 'judges/options'
 require 'loog'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestQualityOfService < Jp::Test
   using SmartFactbase
 
   def test_runs_when_run_duration_ms_is_nil
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_request(:get, 'https://api.github.com/user/42').to_return(
-      body: { id: 42, login: 'torvalds' }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo').to_return(
-      body: { id: 42, full_name: 'foo/foo', default_branch: 'master', open_issues: 0 }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo/actions/runs?created=2024-07-11T21:00:00Z..2024-08-12T21:00:00Z&per_page=100').to_return(
-      status: 200,
-      body: { workflow_runs: [{ id: 1, run_started_at: Time.now - rand(10_000) }] }.to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo/actions/runs/1/timing').to_return(
-      status: 200,
-      body: {}.to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo/releases?per_page=100').to_return(
-      status: 200,
-      body: [{ id: 1, published_at: Time.now.to_s }].to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(
-      :get,
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-07-11T21:00:00Z..2024-08-12T21:00:00Z'
-    ).to_return(
-      status: 200,
-      body: { total_count: 1, items: [] }.to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
+    period = '2024-07-11T21:00:00Z..2024-08-12T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /user/42'] = { id: 42, login: 'torvalds' }
+    routes['GET /repos/foo/foo'] = build_repository.merge(open_issues: 0)
+    routes[runs(period)] = { workflow_runs: [{ id: 1, run_started_at: Time.now - rand(10_000) }] }
+    routes['GET /repos/foo/foo/actions/runs/1/timing'] = {}
+    routes['GET /repos/foo/foo/releases?per_page=100'] = [{ id: 1, published_at: Time.now.to_s }]
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = { total_count: 1, items: [] }
     (Date.parse('2024-07-15')..Date.parse('2024-08-12')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_request(
-      :get,
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-07-11T21:00:00Z..2024-08-12T21:00:00Z'
-    ).to_return(
-      status: 200,
-      body: { total_count: 1, items: [] }.to_json,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    )
-    stub_request(
-      :get,
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-07-11'
-    ).to_return(
-      status: 200,
-      body: { total_count: 1, items: [] }.to_json,
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    )
-    stub_request(
-      :get,
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-07-11T21:00:00Z..2024-08-12T21:00:00Z'
-    ).to_return(
-      status: 200,
-      body: { total_count: 1, items: [] }.to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(
-      :get,
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:%3E2024-07-11'
-    ).to_return(
-      status: 200,
-      body: { total_count: 1, items: [] }.to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-07-11T21:00:00Z..2024-08-12T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12',
-      body: { id: 50, number: 12, additions: 12, deletions: 5, changed_files: 3 }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20created:%3E2024-08-02',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [{ id: 22_449_326, submitted_at: Time.parse('2024-07-21 22:00:00 UTC') }]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue%20created:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-07-11T21:00:00Z..2024-08-12T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 1, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-07-11')] = { total_count: 1, items: [] }
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = { total_count: 1, items: [] }
+    routes[search('repo:foo/foo type:pr is:unmerged closed:>2024-07-11')] = { total_count: 1, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [
+        {
+          id: 50, number: 12, title: 'Awesome 12',
+          pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+        }
+      ]
+    }
+    routes['GET /repos/foo/foo/pulls/12'] = { id: 50, number: 12, additions: 12, deletions: 5, changed_files: 3 }
+    routes[search('repo:foo/foo type:pr created:>2024-08-02')] = {
+      total_count: 1, incomplete_results: false,
+      items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
+    }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] =
+      [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] =
+      [{ id: 22_449_326, submitted_at: Time.parse('2024-07-21 22:00:00 UTC') }]
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes[search('repo:foo/foo type:issue created:>2024-08-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     Time.stub(:now, Time.parse('2024-08-12 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
     end
   end
 
   def test_some_release_hocs_size_and_commits_size
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/releases?per_page=100',
-      body: [
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = [
+      {
+        id: 173_480,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.6', target_commitish: 'master',
+        name: 'Release 6', draft: false, prerelease: false,
+        created_at: Time.parse('2024-08-15 07:30:14 UTC'),
+        published_at: Time.parse('2024-08-15 07:30:40 UTC'),
+        assets: [], body: 'Some description', mentions_count: 4
+      },
+      {
+        id: 173_470,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.5', target_commitish: 'master',
+        name: 'Release 5', draft: false, prerelease: false,
+        created_at: Time.parse('2024-08-06 07:30:14 UTC'),
+        published_at: Time.parse('2024-08-06 07:30:40 UTC'),
+        assets: [], body: 'Some description', mentions_count: 4
+      },
+      {
+        id: 173_465,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.nil', target_commitish: 'master',
+        name: 'Draft Release', draft: true, prerelease: false,
+        created_at: Time.parse('2024-08-06 00:30:14 UTC'),
+        published_at: nil,
+        assets: [], body: 'Some description', mentions_count: 4
+      },
+      {
+        id: 173_460,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.4', target_commitish: 'master',
+        name: 'Release 4', draft: false, prerelease: false,
+        created_at: Time.parse('2024-08-05 21:30:14 UTC'),
+        published_at: Time.parse('2024-08-05 21:30:40 UTC'),
+        assets: [], body: 'Some description', mentions_count: 4
+      },
+      {
+        id: 173_457,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.3', target_commitish: 'master',
+        name: 'Release 3', draft: false, prerelease: false,
+        created_at: Time.parse('2024-08-05 15:30:14 UTC'),
+        published_at: Time.parse('2024-08-05 15:30:40 UTC'),
+        assets: [], body: 'Some description', mentions_count: 4
+      },
+      {
+        id: 173_450,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.2', target_commitish: 'master',
+        name: 'Release 2', draft: false, prerelease: false,
+        created_at: Time.parse('2024-08-04 21:30:14 UTC'),
+        published_at: Time.parse('2024-08-04 21:30:40 UTC'),
+        assets: [], body: 'Some description', mentions_count: 4
+      },
+      {
+        id: 173_440,
+        author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+        tag_name: '0.0.1', target_commitish: 'master',
+        name: 'Release 1', draft: false, prerelease: false,
+        created_at: Time.parse('2024-08-01 16:30:14 UTC'),
+        published_at: Time.parse('2024-08-01 16:30:40 UTC'),
+        assets: [], body: 'Some description', mentions_count: 4
+      }
+    ]
+    routes['GET /repos/foo/foo/compare/0.0.1...0.0.2?per_page=100'] = {
+      total_commits: 3, commits: [{ sha: 'ee04386901692ab0' }],
+      files: [
         {
-          id: 173_480,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.6', target_commitish: 'master',
-          name: 'Release 6', draft: false, prerelease: false,
-          created_at: Time.parse('2024-08-15 07:30:14 UTC'),
-          published_at: Time.parse('2024-08-15 07:30:40 UTC'),
-          assets: [], body: 'Some description', mentions_count: 4
+          sha: '9e100c7246c0cc9',
+          filename: 'file.txt',
+          status: 'modified',
+          additions: 10,
+          deletions: 10,
+          changes: 5,
+          patch: '@@ -24,7 +24,7 @@ text ...'
         },
         {
-          id: 173_470,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.5', target_commitish: 'master',
-          name: 'Release 5', draft: false, prerelease: false,
-          created_at: Time.parse('2024-08-06 07:30:14 UTC'),
-          published_at: Time.parse('2024-08-06 07:30:40 UTC'),
-          assets: [], body: 'Some description', mentions_count: 4
-        },
-        {
-          id: 173_465,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.nil', target_commitish: 'master',
-          name: 'Draft Release', draft: true, prerelease: false,
-          created_at: Time.parse('2024-08-06 00:30:14 UTC'),
-          published_at: nil,
-          assets: [], body: 'Some description', mentions_count: 4
-        },
-        {
-          id: 173_460,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.4', target_commitish: 'master',
-          name: 'Release 4', draft: false, prerelease: false,
-          created_at: Time.parse('2024-08-05 21:30:14 UTC'),
-          published_at: Time.parse('2024-08-05 21:30:40 UTC'),
-          assets: [], body: 'Some description', mentions_count: 4
-        },
-        {
-          id: 173_457,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.3', target_commitish: 'master',
-          name: 'Release 3', draft: false, prerelease: false,
-          created_at: Time.parse('2024-08-05 15:30:14 UTC'),
-          published_at: Time.parse('2024-08-05 15:30:40 UTC'),
-          assets: [], body: 'Some description', mentions_count: 4
-        },
-        {
-          id: 173_450,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.2', target_commitish: 'master',
-          name: 'Release 2', draft: false, prerelease: false,
-          created_at: Time.parse('2024-08-04 21:30:14 UTC'),
-          published_at: Time.parse('2024-08-04 21:30:40 UTC'),
-          assets: [], body: 'Some description', mentions_count: 4
-        },
-        {
-          id: 173_440,
-          author: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-          tag_name: '0.0.1', target_commitish: 'master',
-          name: 'Release 1', draft: false, prerelease: false,
-          created_at: Time.parse('2024-08-01 16:30:14 UTC'),
-          published_at: Time.parse('2024-08-01 16:30:40 UTC'),
-          assets: [], body: 'Some description', mentions_count: 4
+          sha: 'f97818271059e5455',
+          filename: 'file2.txt',
+          status: 'modified',
+          additions: 15,
+          deletions: 17,
+          changes: 6,
+          patch: '@@ -25,7 +25,7 @@ text ...'
         }
       ]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/compare/0.0.1...0.0.2?per_page=100',
-      body: {
-        total_commits: 3, commits: [{ sha: 'ee04386901692ab0' }],
-        files: [
-          {
-            sha: '9e100c7246c0cc9',
-            filename: 'file.txt',
-            status: 'modified',
-            additions: 10,
-            deletions: 10,
-            changes: 5,
-            patch: '@@ -24,7 +24,7 @@ text ...'
-          },
-          {
-            sha: 'f97818271059e5455',
-            filename: 'file2.txt',
-            status: 'modified',
-            additions: 15,
-            deletions: 17,
-            changes: 6,
-            patch: '@@ -25,7 +25,7 @@ text ...'
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/compare/0.0.2...0.0.3?per_page=100',
-      body: {
-        total_commits: 1, commits: [{ sha: 'ee04386901692ab0' }],
-        files: [
-          {
-            sha: '9e100c7246c0cc9',
-            filename: 'file.txt',
-            status: 'modified',
-            additions: 10,
-            deletions: 10,
-            changes: 20,
-            patch: '@@ -24,7 +24,7 @@ text ...'
-          },
-          {
-            sha: 'f97818271059e5455',
-            filename: 'file2.txt',
-            status: 'modified',
-            additions: 15,
-            deletions: 17,
-            changes: 32,
-            patch: '@@ -25,7 +25,7 @@ text ...'
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/compare/0.0.3...0.0.4?per_page=100',
-      body: {
-        total_commits: 2, commits: [{ sha: 'ee04386901692ab1' }, { sha: 'ee04386901692ab2' }],
-        files: [
-          {
-            sha: '9e100c7246c0cc9',
-            filename: 'file.txt',
-            status: 'modified',
-            additions: 7,
-            deletions: 1,
-            changes: 8,
-            patch: '@@ -24,7 +24,7 @@ text ...'
-          },
-          {
-            sha: 'f97818271059e5455',
-            filename: 'file2.txt',
-            status: 'modified',
-            additions: 6,
-            deletions: 10,
-            changes: 16,
-            patch: '@@ -25,7 +25,7 @@ text ...'
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/compare/0.0.4...0.0.5?per_page=100',
-      body: {
-        total_commits: 4,
-        commits: [
-          { sha: 'ea04386901692ab1' },
-          { sha: 'eb04386901692ab2' },
-          { sha: 'ec04386901692ab1' },
-          { sha: 'ed04386901692ab2' }
-        ],
-        files: [
-          {
-            sha: '9e100c7246c0cc9',
-            filename: 'file.txt',
-            status: 'modified',
-            additions: 50,
-            deletions: 49,
-            changes: 99,
-            patch: '@@ -24,7 +24,7 @@ text ...'
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    }
+    routes['GET /repos/foo/foo/compare/0.0.2...0.0.3?per_page=100'] = {
+      total_commits: 1, commits: [{ sha: 'ee04386901692ab0' }],
+      files: [
+        {
+          sha: '9e100c7246c0cc9',
+          filename: 'file.txt',
+          status: 'modified',
+          additions: 10,
+          deletions: 10,
+          changes: 20,
+          patch: '@@ -24,7 +24,7 @@ text ...'
+        },
+        {
+          sha: 'f97818271059e5455',
+          filename: 'file2.txt',
+          status: 'modified',
+          additions: 15,
+          deletions: 17,
+          changes: 32,
+          patch: '@@ -25,7 +25,7 @@ text ...'
+        }
+      ]
+    }
+    routes['GET /repos/foo/foo/compare/0.0.3...0.0.4?per_page=100'] = {
+      total_commits: 2, commits: [{ sha: 'ee04386901692ab1' }, { sha: 'ee04386901692ab2' }],
+      files: [
+        {
+          sha: '9e100c7246c0cc9',
+          filename: 'file.txt',
+          status: 'modified',
+          additions: 7,
+          deletions: 1,
+          changes: 8,
+          patch: '@@ -24,7 +24,7 @@ text ...'
+        },
+        {
+          sha: 'f97818271059e5455',
+          filename: 'file2.txt',
+          status: 'modified',
+          additions: 6,
+          deletions: 10,
+          changes: 16,
+          patch: '@@ -25,7 +25,7 @@ text ...'
+        }
+      ]
+    }
+    routes['GET /repos/foo/foo/compare/0.0.4...0.0.5?per_page=100'] = {
+      total_commits: 4,
+      commits: [
+        { sha: 'ea04386901692ab1' },
+        { sha: 'eb04386901692ab2' },
+        { sha: 'ec04386901692ab1' },
+        { sha: 'ed04386901692ab2' }
+      ],
+      files: [
+        {
+          sha: '9e100c7246c0cc9',
+          filename: 'file.txt',
+          status: 'modified',
+          additions: 50,
+          deletions: 49,
+          changes: 99,
+          patch: '@@ -24,7 +24,7 @@ text ...'
+        }
+      ]
+    }
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -386,7 +238,7 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal(Time.parse('2024-08-02 21:00:00 UTC'), f.since)
       assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
@@ -524,12 +376,12 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_quality_of_service_some_build_mttr
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_workflow_runs(
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    workflow_routes(
+      routes,
       [
         {
           id: 42,
@@ -589,33 +441,17 @@ class TestQualityOfService < Jp::Test
         }
       ]
     )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
+    }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] =
+      [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -623,7 +459,7 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([3600, 3600], f['some_build_mttr'])
     end
@@ -718,93 +554,25 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_skips_repo_on_not_found_workflow_runs
-    $loog = Loog::NULL
-    load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = build_client
-    octo.define_singleton_method(:repository_workflow_runs) { |*| raise(Octokit::NotFound) }
-    fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
-    Fbe.stub(:octo, octo) do
-      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
-        metrics = some_build_success_rate(fact)
-        assert_equal([], metrics[:some_build_success_rate])
-      end
-    end
+    metrics = rejected_build(404, usage: false)
+    assert_empty(metrics[:some_build_success_rate])
   end
 
   def test_skips_repo_on_forbidden_workflow_runs
-    $loog = Loog::NULL
-    load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = build_client
-    octo.define_singleton_method(:repository_workflow_runs) { |*| raise(Octokit::Forbidden) }
-    fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
-    Fbe.stub(:octo, octo) do
-      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
-        metrics = some_build_success_rate(fact)
-        assert_equal([], metrics[:some_build_success_rate])
-      end
-    end
+    metrics = rejected_build(403, usage: false)
+    assert_empty(metrics[:some_build_success_rate])
   end
 
   def test_skips_run_on_not_found_workflow_run_usage
-    $loog = Loog::NULL
-    load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = build_client
-    octo.define_singleton_method(:repository_workflow_runs) do |*|
-      {
-        workflow_runs: [
-          {
-            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: Time.parse('2024-08-07T10:00:00Z')
-          },
-          {
-            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: Time.parse('2024-08-07T11:00:00Z')
-          }
-        ]
-      }
-    end
-    octo.define_singleton_method(:workflow_run_usage) do |_, id|
-      raise(Octokit::NotFound) if id == 1
-      { run_duration_ms: 900_000 }
-    end
-    fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
-    Fbe.stub(:octo, octo) do
-      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
-        metrics = some_build_success_rate(fact)
-        assert_equal([900], metrics[:some_build_duration], 'run with missing usage is not left out of durations')
-      end
-    end
+    metrics = rejected_build(404, usage: true)
+    assert_equal([1], metrics[:some_build_success_rate])
+    assert_equal([900], metrics[:some_build_duration])
   end
 
   def test_skips_run_on_forbidden_workflow_run_usage
-    $loog = Loog::NULL
-    load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = build_client
-    octo.define_singleton_method(:repository_workflow_runs) do |*|
-      {
-        workflow_runs: [
-          {
-            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: Time.parse('2024-08-07T10:00:00Z')
-          },
-          {
-            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: Time.parse('2024-08-07T11:00:00Z')
-          }
-        ]
-      }
-    end
-    octo.define_singleton_method(:workflow_run_usage) do |_, id|
-      raise(Octokit::Forbidden) if id == 1
-      { run_duration_ms: 600_000 }
-    end
-    fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
-    Fbe.stub(:octo, octo) do
-      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
-        metrics = some_build_success_rate(fact)
-        assert_equal([600], metrics[:some_build_duration], 'run with forbidden usage is not left out of durations')
-      end
-    end
+    metrics = rejected_build(403, usage: true)
+    assert_equal([1], metrics[:some_build_success_rate])
+    assert_equal([900], metrics[:some_build_duration])
   end
 
   def test_dont_count_run_with_unreadable_usage_as_success
@@ -1033,12 +801,12 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_some_build_mttr_on_repeated_failures
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_workflow_runs(
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    workflow_routes(
+      routes,
       [
         {
           id: 42,
@@ -1112,33 +880,17 @@ class TestQualityOfService < Jp::Test
         }
       ]
     )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
+    }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] =
+      [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -1146,19 +898,19 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([97_200], f['some_build_mttr'])
     end
   end
 
   def test_some_build_mttr_rejects_negative_values
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_workflow_runs(
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    workflow_routes(
+      routes,
       [
         {
           id: 45,
@@ -1204,33 +956,17 @@ class TestQualityOfService < Jp::Test
         }
       ]
     )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
+    }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] =
+      [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -1238,162 +974,83 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([3600], f['some_build_mttr'])
     end
   end
 
   def test_quality_of_service_some_hocs_and_files
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ number: 42, labels: [{ name: 'bug' }] }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ number: 42, labels: [{ name: 'bug' }] }]
+    }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
-          },
-          {
-            id: 52, number: 14, title: 'Awesome 14',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
-          },
-          {
-            id: 54, number: 16, title: 'Awesome 16',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
-          },
-          {
-            id: 56, number: 18, title: 'Awesome 18',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
-          },
-          {
-            id: 58, number: 20, title: 'Awesome 20',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12',
-      body: {
-        id: 50,
-        number: 12,
-        additions: 10,
-        deletions: 5,
-        changed_files: 1
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/14',
-      body: {
-        id: 52,
-        number: 14,
-        additions: 0,
-        deletions: 3,
-        changed_files: 2
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/16',
-      body: {
-        id: 54,
-        number: 16,
-        additions: 8,
-        deletions: 9,
-        changed_files: 3
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/18',
-      body: {
-        id: 56,
-        number: 18,
-        additions: 30,
-        deletions: 7,
-        changed_files: 4
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/20',
-      body: {
-        id: 58,
-        number: 20,
-        additions: 20,
-        deletions: 0,
-        changed_files: 4
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20created:%3E2024-08-02',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/14/reviews?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/16/reviews?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/18/reviews?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/20/reviews?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/14/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/16/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/18/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/20/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
+    }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [
+        {
+          id: 50, number: 12, title: 'Awesome 12',
+          pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+        },
+        {
+          id: 52, number: 14, title: 'Awesome 14',
+          pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+        },
+        {
+          id: 54, number: 16, title: 'Awesome 16',
+          pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+        },
+        {
+          id: 56, number: 18, title: 'Awesome 18',
+          pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+        },
+        {
+          id: 58, number: 20, title: 'Awesome 20',
+          pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+        }
+      ]
+    }
+    routes['GET /repos/foo/foo/pulls/12'] = { id: 50, number: 12, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/14'] = { id: 52, number: 14, additions: 0, deletions: 3, changed_files: 2 }
+    routes['GET /repos/foo/foo/pulls/16'] = { id: 54, number: 16, additions: 8, deletions: 9, changed_files: 3 }
+    routes['GET /repos/foo/foo/pulls/18'] = { id: 56, number: 18, additions: 30, deletions: 7, changed_files: 4 }
+    routes['GET /repos/foo/foo/pulls/20'] = { id: 58, number: 20, additions: 20, deletions: 0, changed_files: 4 }
+    routes[search('repo:foo/foo type:pr created:>2024-08-02')] = {
+      total_count: 1, incomplete_results: false,
+      items: [{ id: 50, number: 12, title: 'Awesome 12', created_at: Time.parse('2024-08-20 22:00:00 UTC') }]
+    }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] =
+      [{ id: 22_449_326, submitted_at: Time.parse('2024-08-21 22:00:00 UTC') }]
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/14/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/16/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/18/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/20/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/14/comments?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/16/comments?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/18/comments?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/20/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -1401,7 +1058,7 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal(Time.parse('2024-08-02 21:00:00 UTC'), f.since)
       assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
@@ -1411,320 +1068,270 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_some_review_time_with_comments_reviews
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ number: 42, labels: [{ name: 'bug' }] }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ number: 42, labels: [{ name: 'bug' }] }]
+    }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
+    }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [
+        {
+          id: 50, number: 12, title: 'Awesome 12',
+          created_at: Time.parse('2024-08-01 22:00:00 UTC'),
+          pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
+        },
+        {
+          id: 51, number: 14, title: 'Awesome 14',
+          created_at: Time.parse('2024-08-04 12:00:00 UTC'),
+          pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
+        },
+        {
+          id: 52, number: 16, title: 'Awesome 16',
+          created_at: Time.parse('2024-08-06 12:00:00 UTC'),
+          pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
+        }
+      ]
+    }
+    routes['GET /repos/foo/foo/pulls/12'] = { id: 50, number: 12, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/14'] = { id: 51, number: 14, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/16'] = { id: 52, number: 16, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] = [
+      {
+        id: 22_449_328,
+        body: 'Some text 3',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: nil
+      },
+      {
+        id: 22_449_327,
+        body: 'Some text 2',
+        user: { login: 'yegor257', id: 526_302, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-03 10:00:00 UTC')
+      },
+      {
+        id: 22_449_326,
+        body: 'Some text 1',
+        user: { login: 'yegor257', id: 526_302, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
       }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            created_at: Time.parse('2024-08-01 22:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
-          },
-          {
-            id: 51, number: 14, title: 'Awesome 14',
-            created_at: Time.parse('2024-08-04 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
-          },
-          {
-            id: 52, number: 16, title: 'Awesome 16',
-            created_at: Time.parse('2024-08-06 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
-          }
-        ]
+    ]
+    routes['GET /repos/foo/foo/pulls/14/reviews?per_page=100'] = [
+      {
+        id: 22_449_329,
+        body: 'Some text 1',
+        user: { login: 'yegor257', id: 526_302, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
+      },
+      {
+        id: 22_449_330,
+        body: 'Some text 2',
+        user: { login: 'rultor', id: 526_303, type: 'Bot' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        id: 22_449_331,
+        body: 'Some text 3',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 17:30:00 UTC')
+      },
+      {
+        id: 22_449_335,
+        body: 'Some text 4',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 18:30:00 UTC')
+      },
+      {
+        id: 22_449_336,
+        body: 'Some text 5',
+        user: { login: 'rultor', id: 526_303, type: 'Bot' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 19:30:00 UTC')
+      },
+      {
+        id: 22_449_337,
+        body: 'Some text 6',
+        user: { login: 'yegor257', id: 526_302, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 20:30:00 UTC')
+      },
+      {
+        id: 22_449_338,
+        body: 'Some text 7',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 21:30:00 UTC')
+      },
+      {
+        id: 22_449_339,
+        body: 'Some text 8',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-04 22:30:00 UTC')
       }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12',
-      body: { id: 50, number: 12, additions: 10, deletions: 5, changed_files: 1 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/14',
-      body: { id: 51, number: 14, additions: 10, deletions: 5, changed_files: 1 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/16',
-      body: { id: 52, number: 16, additions: 10, deletions: 5, changed_files: 1 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [
-        {
-          id: 22_449_328,
-          body: 'Some text 3',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: nil
-        },
-        {
-          id: 22_449_327,
-          body: 'Some text 2',
-          user: { login: 'yegor257', id: 526_302, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-03 10:00:00 UTC')
-        },
-        {
-          id: 22_449_326,
-          body: 'Some text 1',
-          user: { login: 'yegor257', id: 526_302, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
-        }
-      ]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/14/reviews?per_page=100',
-      body: [
-        {
-          id: 22_449_329,
-          body: 'Some text 1',
-          user: { login: 'yegor257', id: 526_302, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
-        },
-        {
-          id: 22_449_330,
-          body: 'Some text 2',
-          user: { login: 'rultor', id: 526_303, type: 'Bot' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          id: 22_449_331,
-          body: 'Some text 3',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 17:30:00 UTC')
-        },
-        {
-          id: 22_449_335,
-          body: 'Some text 4',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 18:30:00 UTC')
-        },
-        {
-          id: 22_449_336,
-          body: 'Some text 5',
-          user: { login: 'rultor', id: 526_303, type: 'Bot' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 19:30:00 UTC')
-        },
-        {
-          id: 22_449_337,
-          body: 'Some text 6',
-          user: { login: 'yegor257', id: 526_302, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 20:30:00 UTC')
-        },
-        {
-          id: 22_449_338,
-          body: 'Some text 7',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 21:30:00 UTC')
-        },
-        {
-          id: 22_449_339,
-          body: 'Some text 8',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-04 22:30:00 UTC')
-        }
-      ]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/16/reviews?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100',
-      body: [
-        {
-          pull_request_review_id: 22_687_249,
-          id: 17_361_949,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          body: 'Some comment 1',
-          created_at: Time.parse('2024-08-08 10:31:06 UTC'),
-          updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
-          author_association: 'MEMBER'
-        },
-        {
-          pull_request_review_id: 22_687_503,
-          id: 17_361_950,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 2',
-          created_at: Time.parse('2024-08-08 11:40:00 UTC'),
-          updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          pull_request_review_id: 22_687_543,
-          id: 17_361_955,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 3',
-          created_at: Time.parse('2024-08-08 15:55:07 UTC'),
-          updated_at: Time.parse('2024-08-08 15:55:07 UTC'),
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          pull_request_review_id: 22_687_563,
-          id: 17_361_960,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 4',
-          created_at: Time.parse('2024-08-08 16:40:00 UTC'),
-          updated_at: Time.parse('2024-08-08 16:41:05 UTC'),
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          pull_request_review_id: 22_687_573,
-          id: 17_361_970,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 5',
-          created_at: Time.parse('2024-08-08 17:55:07 UTC'),
-          updated_at: Time.parse('2024-08-08 17:55:07 UTC'),
-          author_association: 'CONTRIBUTOR'
-        }
-      ]
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/14/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/16/comments?per_page=100',
-      body: [
-        {
-          pull_request_review_id: 22_687_505,
-          id: 17_371_800,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'yegor256', id: 526_301, type: 'User' },
-          body: 'Some comment 1',
-          created_at: Time.parse('2024-08-08 10:31:06 UTC'),
-          updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
-          author_association: 'MEMBER'
-        },
-        {
-          pull_request_review_id: 22_687_607,
-          id: 17_371_810,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 2',
-          created_at: Time.parse('2024-08-08 11:40:00 UTC'),
-          updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          pull_request_review_id: 22_687_617,
-          id: 17_371_820,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 3',
-          created_at: Time.parse('2024-08-08 12:40:00 UTC'),
-          updated_at: Time.parse('2024-08-08 12:41:05 UTC'),
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          pull_request_review_id: 22_687_627,
-          id: 17_371_820,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 4',
-          created_at: Time.parse('2024-08-08 13:40:00 UTC'),
-          updated_at: Time.parse('2024-08-08 13:41:05 UTC'),
-          author_association: 'CONTRIBUTOR'
-        },
-        {
-          pull_request_review_id: 22_687_637,
-          id: 17_371_830,
-          diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
-          path: 'test/example.rb',
-          commit_id: '11e3a0dd2d1',
-          user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
-          body: 'Some comment 5',
-          created_at: Time.parse('2024-08-08 14:40:00 UTC'),
-          updated_at: Time.parse('2024-08-08 14:41:05 UTC'),
-          author_association: 'CONTRIBUTOR'
-        }
-      ]
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    ]
+    routes['GET /repos/foo/foo/pulls/16/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = [
+      {
+        pull_request_review_id: 22_687_249,
+        id: 17_361_949,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        body: 'Some comment 1',
+        created_at: Time.parse('2024-08-08 10:31:06 UTC'),
+        updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
+        author_association: 'MEMBER'
+      },
+      {
+        pull_request_review_id: 22_687_503,
+        id: 17_361_950,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 2',
+        created_at: Time.parse('2024-08-08 11:40:00 UTC'),
+        updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        pull_request_review_id: 22_687_543,
+        id: 17_361_955,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 3',
+        created_at: Time.parse('2024-08-08 15:55:07 UTC'),
+        updated_at: Time.parse('2024-08-08 15:55:07 UTC'),
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        pull_request_review_id: 22_687_563,
+        id: 17_361_960,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 4',
+        created_at: Time.parse('2024-08-08 16:40:00 UTC'),
+        updated_at: Time.parse('2024-08-08 16:41:05 UTC'),
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        pull_request_review_id: 22_687_573,
+        id: 17_361_970,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 5',
+        created_at: Time.parse('2024-08-08 17:55:07 UTC'),
+        updated_at: Time.parse('2024-08-08 17:55:07 UTC'),
+        author_association: 'CONTRIBUTOR'
+      }
+    ]
+    routes['GET /repos/foo/foo/pulls/14/comments?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/16/comments?per_page=100'] = [
+      {
+        pull_request_review_id: 22_687_505,
+        id: 17_371_800,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'yegor256', id: 526_301, type: 'User' },
+        body: 'Some comment 1',
+        created_at: Time.parse('2024-08-08 10:31:06 UTC'),
+        updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
+        author_association: 'MEMBER'
+      },
+      {
+        pull_request_review_id: 22_687_607,
+        id: 17_371_810,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 2',
+        created_at: Time.parse('2024-08-08 11:40:00 UTC'),
+        updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        pull_request_review_id: 22_687_617,
+        id: 17_371_820,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 3',
+        created_at: Time.parse('2024-08-08 12:40:00 UTC'),
+        updated_at: Time.parse('2024-08-08 12:41:05 UTC'),
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        pull_request_review_id: 22_687_627,
+        id: 17_371_820,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 4',
+        created_at: Time.parse('2024-08-08 13:40:00 UTC'),
+        updated_at: Time.parse('2024-08-08 13:41:05 UTC'),
+        author_association: 'CONTRIBUTOR'
+      },
+      {
+        pull_request_review_id: 22_687_637,
+        id: 17_371_830,
+        diff_hunk: "@@ -427,4 +481,107 @@ def example\n",
+        path: 'test/example.rb',
+        commit_id: '11e3a0dd2d1',
+        user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
+        body: 'Some comment 5',
+        created_at: Time.parse('2024-08-08 14:40:00 UTC'),
+        updated_at: Time.parse('2024-08-08 14:41:05 UTC'),
+        author_association: 'CONTRIBUTOR'
+      }
+    ]
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -1732,7 +1339,7 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal(Time.parse('2024-08-02 21:00:00 UTC'), f.since)
       assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
@@ -1745,112 +1352,68 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_some_review_time_survives_not_found_pr
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ number: 42, labels: [{ name: 'bug' }] }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ number: 42, labels: [{ name: 'bug' }] }]
+    }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 3, incomplete_results: false,
-        items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            created_at: Time.parse('2024-08-01 22:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
-          },
-          {
-            id: 51, number: 14, title: 'Awesome 14',
-            created_at: Time.parse('2024-08-04 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
-          },
-          {
-            id: 52, number: 16, title: 'Awesome 16',
-            created_at: Time.parse('2024-08-06 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12',
-      body: { id: 50, number: 12, additions: 10, deletions: 5, changed_files: 1 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/14',
-      body: { id: 51, number: 14, additions: 10, deletions: 5, changed_files: 1 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/16',
-      body: { id: 52, number: 16, additions: 10, deletions: 5, changed_files: 1 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
+    }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+      total_count: 3, incomplete_results: false,
+      items: [
         {
-          id: 22_449_326,
-          body: 'Some text 1',
-          user: { login: 'yegor257', id: 526_302, type: 'User' },
-          state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
+          id: 50, number: 12, title: 'Awesome 12',
+          created_at: Time.parse('2024-08-01 22:00:00 UTC'),
+          pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
+        },
+        {
+          id: 51, number: 14, title: 'Awesome 14',
+          created_at: Time.parse('2024-08-04 12:00:00 UTC'),
+          pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
+        },
+        {
+          id: 52, number: 16, title: 'Awesome 16',
+          created_at: Time.parse('2024-08-06 12:00:00 UTC'),
+          pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
         }
       ]
-    )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo/pulls/14/reviews?per_page=100').to_return(
-      status: 404,
-      body: { message: 'Not Found' }.to_json,
-      headers: { 'Content-Type': 'application/json', 'X-RateLimit-Remaining' => '999' }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/16/reviews?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github('https://api.github.com/repos/foo/foo/pulls/16/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    }
+    routes['GET /repos/foo/foo/pulls/12'] = { id: 50, number: 12, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/14'] = { id: 51, number: 14, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/16'] = { id: 52, number: 16, additions: 10, deletions: 5, changed_files: 1 }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] = [
+      {
+        id: 22_449_326,
+        body: 'Some text 1',
+        user: { login: 'yegor257', id: 526_302, type: 'User' },
+        state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR',
+        submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
+      }
+    ]
+    rejected = 'GET /repos/foo/foo/pulls/14/reviews?per_page=100'
+    routes[rejected] = [404, { message: 'Not Found' }]
+    routes['GET /repos/foo/foo/pulls/16/reviews?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes['GET /repos/foo/foo/pulls/16/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -1858,7 +1421,7 @@ class TestQualityOfService < Jp::Test
     f.qos_days = 7
     f.qos_interval = 3
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      assert_includes(run_quality(routes, fb), rejected)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([505_800], f['some_review_time'])
       assert_equal([0, 0], f['some_review_size'])
@@ -1868,102 +1431,73 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_quality_of_service_some_triage_time
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:issue closed:>2024-08-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 4, incomplete_results: false,
-        items: [
-          {
-            id: 2_544_140_673,
-            number: 40,
-            title: 'Issue 40',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" },
-              { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
-            ],
-            created_at: Time.parse('2024-08-03 12:00:00 UTC')
-          },
-          {
-            id: 2_544_140_680,
-            number: 42,
-            title: 'Issue 42',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_651, name: 'enhancement', description: 'New feature or request' },
-              { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
-            ],
-            created_at: Time.parse('2024-08-04 17:00:00 UTC')
-          },
-          {
-            id: 2_544_140_685,
-            number: 45,
-            title: 'Issue 45',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_651, name: 'enhancement', description: 'New feature or request' },
-              { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
-            ],
-            created_at: Time.parse('2024-08-04 18:00:00 UTC')
-          },
-          {
-            id: 2_544_140_688,
-            number: 47,
-            title: 'Issue 47',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" },
-              { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
-            ],
-            created_at: Time.parse('2024-08-04 19:00:00 UTC')
-          }
-        ]
-      }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] = {
+      total_count: 4, incomplete_results: false,
+      items: [
+        {
+          id: 2_544_140_673,
+          number: 40,
+          title: 'Issue 40',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" },
+            { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
+          ],
+          created_at: Time.parse('2024-08-03 12:00:00 UTC')
+        },
+        {
+          id: 2_544_140_680,
+          number: 42,
+          title: 'Issue 42',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_651, name: 'enhancement', description: 'New feature or request' },
+            { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
+          ],
+          created_at: Time.parse('2024-08-04 17:00:00 UTC')
+        },
+        {
+          id: 2_544_140_685,
+          number: 45,
+          title: 'Issue 45',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_651, name: 'enhancement', description: 'New feature or request' },
+            { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
+          ],
+          created_at: Time.parse('2024-08-04 18:00:00 UTC')
+        },
+        {
+          id: 2_544_140_688,
+          number: 47,
+          title: 'Issue 47',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" },
+            { id: 6_937_082_658, name: 'help wanted', description: 'Extra attention is needed' }
+          ],
+          created_at: Time.parse('2024-08-04 19:00:00 UTC')
+        }
+      ]
+    }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2003,7 +1537,7 @@ class TestQualityOfService < Jp::Test
       fb, where: 'github', repository: 42, issue: 45, when: Time.parse('2024-08-06 11:00:00 UTC'), label: 'enhancement'
     )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal(Time.parse('2024-08-02 21:00:00 UTC'), f.since)
       assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
@@ -2012,70 +1546,40 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_some_triage_time_filters_auto_labels
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:issue closed:>2024-08-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 2_544_140_700,
-            number: 50,
-            title: 'Issue 50',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
-            ],
-            created_at: Time.parse('2024-08-04 12:00:00 UTC')
-          }
-        ]
-      }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [
+        {
+          id: 2_544_140_700,
+          number: 50,
+          title: 'Issue 50',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        }
+      ]
+    }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2091,77 +1595,47 @@ class TestQualityOfService < Jp::Test
       fb, where: 'github', repository: 42, issue: 50, when: Time.parse('2024-08-04 14:00:00 UTC'), label: 'enhancement'
     )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_nil(f['some_triage_time'])
     end
   end
 
   def test_some_triage_time_threshold_configurable
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:issue closed:>2024-08-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 2_544_140_701,
-            number: 51,
-            title: 'Issue 51',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
-            ],
-            created_at: Time.parse('2024-08-04 12:00:00 UTC')
-          }
-        ]
-      }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [
+        {
+          id: 2_544_140_701,
+          number: 51,
+          title: 'Issue 51',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        }
+      ]
+    }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2174,85 +1648,56 @@ class TestQualityOfService < Jp::Test
       fb, where: 'github', repository: 42, issue: 51, when: Time.parse('2024-08-04 13:00:00 UTC'), label: 'bug'
     )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_nil(f['some_triage_time'])
     end
   end
 
   def test_some_triage_time_uses_default_threshold
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:issue closed:>2024-08-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [
-          {
-            id: 2_544_140_710,
-            number: 60,
-            title: 'Issue 60',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
-            ],
-            created_at: Time.parse('2024-08-04 12:00:00 UTC')
-          },
-          {
-            id: 2_544_140_711,
-            number: 61,
-            title: 'Issue 61',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
-            ],
-            created_at: Time.parse('2024-08-04 12:00:00 UTC')
-          }
-        ]
-      }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [
+        {
+          id: 2_544_140_710,
+          number: 60,
+          title: 'Issue 60',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        },
+        {
+          id: 2_544_140_711,
+          number: 61,
+          title: 'Issue 61',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        }
+      ]
+    }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2267,85 +1712,56 @@ class TestQualityOfService < Jp::Test
       fb, where: 'github', repository: 42, issue: 61, when: Time.parse('2024-08-04 12:01:00 UTC'), label: 'bug'
     )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([60.0], f['some_triage_time'])
     end
   end
 
   def test_some_triage_time_mixes_kept_and_filtered
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:issue%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:issue closed:>2024-08-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [
-          {
-            id: 2_544_140_720,
-            number: 70,
-            title: 'Issue 70',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
-            ],
-            created_at: Time.parse('2024-08-04 12:00:00 UTC')
-          },
-          {
-            id: 2_544_140_721,
-            number: 71,
-            title: 'Issue 71',
-            user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
-            labels: [
-              { id: 6_937_082_651, name: 'enhancement', description: 'New feature or request' }
-            ],
-            created_at: Time.parse('2024-08-04 12:00:00 UTC')
-          }
-        ]
-      }
-    )
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [
+        {
+          id: 2_544_140_720,
+          number: 70,
+          title: 'Issue 70',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        },
+        {
+          id: 2_544_140_721,
+          number: 71,
+          title: 'Issue 71',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_651, name: 'enhancement', description: 'New feature or request' }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        }
+      ]
+    }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2361,19 +1777,19 @@ class TestQualityOfService < Jp::Test
       fb, where: 'github', repository: 42, issue: 71, when: Time.parse('2024-08-04 14:00:00 UTC'), label: 'enhancement'
     )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([7_200.0], f['some_triage_time'])
     end
   end
 
   def test_quality_of_service_fill_up_abandoned_facts
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_workflow_runs(
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    workflow_routes(
+      routes,
       [
         {
           id: 42,
@@ -2401,55 +1817,29 @@ class TestQualityOfService < Jp::Test
         }
       ]
     )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-07-02',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-07-02T21:00:00Z..2024-07-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-07-02')] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search('repo:foo/foo type:pr closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search('repo:foo/foo type:pr is:merged closed:2024-07-02T21:00:00Z..2024-07-09T21:00:00Z')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr is:merged closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr is:unmerged closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2506,7 +1896,7 @@ class TestQualityOfService < Jp::Test
       [200].each { f.some_pull_files_size = _1 }
     end
     Time.stub(:now, Time.parse('2024-07-09 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       first, second, * = fb.query('(eq what "quality-of-service")').each.sort_by(&:when)
       assert_equal(Time.parse('2024-07-02 21:00:00 UTC'), first.since)
       assert_equal(Time.parse('2024-07-09 21:00:00 UTC'), first.when)
@@ -2526,10 +1916,11 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_fill_up_abandoned_facts_with_absent_since
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_workflow_runs(
+    period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    workflow_routes(
+      routes,
       [
         {
           id: 42,
@@ -2557,60 +1948,32 @@ class TestQualityOfService < Jp::Test
         }
       ]
     )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:%3E2024-07-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-10%20(closed:%3E=2024-08-10%20OR%20state:open)',
-      body: { total_count: 0, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-07-12..2024-07-12',
-      body: { total_count: 0, items: [] }
-    )
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [
+        {
+          id: 50, number: 12, title: 'Awesome 12',
+          pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
+        }
+      ]
+    }
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search('repo:foo/foo type:pr is:unmerged closed:>2024-07-02')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[backlog('2024-08-10')] = { total_count: 0, items: [] }
+    routes[search('repo:foo/foo type:issue created:2024-07-12..2024-07-12')] = { total_count: 0, items: [] }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2633,7 +1996,7 @@ class TestQualityOfService < Jp::Test
       f.when = Time.parse('2024-08-09 21:00:00 UTC')
     end
     Time.stub(:now, Time.parse('2024-08-10 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       fs = fb.query('(eq what "quality-of-service")').each.sort_by(&:_time)
       assert_equal(2, fs.size)
       first, second = fs
@@ -2663,21 +2026,14 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_fill_up_abandoned_facts_absent_qos_days
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2024-08-02',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_workflow_runs(
+    routes = {}
+    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[search('repo:foo/foo type:issue created:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z')] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
+    workflow_routes(
+      routes,
       [
         {
           id: 42,
@@ -2705,17 +2061,10 @@ class TestQualityOfService < Jp::Test
         }
       ]
     )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-30T21:00:00Z&per_page=100',
-      body: { total_count: 1, workflow_runs: [] }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/pulls/12/comments?per_page=100', body: [])
+    routes[runs('2024-08-02T21:00:00Z..2024-08-30T21:00:00Z')] = { total_count: 1, workflow_runs: [] }
+    routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
     (Date.parse('2024-08-10')..Date.parse('2024-09-01')).each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
     fb = Factbase.new
     fb.insert.then do |f|
@@ -2732,7 +2081,7 @@ class TestQualityOfService < Jp::Test
       f.when = Time.parse('2024-08-30 21:00:00 UTC')
     end
     Time.stub(:now, Time.parse('2024-09-01 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal(Time.parse('2024-08-02 21:00:00 UTC'), f.since)
       assert_equal(Time.parse('2024-08-30 21:00:00 UTC'), f.when)
@@ -2741,117 +2090,67 @@ class TestQualityOfService < Jp::Test
   end
 
   def test_quality_of_service_some_backlog_size
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-22%20(closed:%3E=2025-08-22%20OR%20state:open)',
-      body: {
-        total_count: 1,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-23%20(closed:%3E=2025-08-23%20OR%20state:open)',
-      body: {
-        total_count: 2,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
-          { number: 7, created_at: Time.parse('2025-08-23 10:10 UTC'), closed_at: Time.parse('2025-08-25 12:10 UTC') }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-24%20(closed:%3E=2025-08-24%20OR%20state:open)',
-      body: {
-        total_count: 2,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
-          { number: 7, created_at: Time.parse('2025-08-23 10:10 UTC'), closed_at: Time.parse('2025-08-25 12:10 UTC') }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-25%20(closed:%3E=2025-08-25%20OR%20state:open)',
-      body: {
-        total_count: 2,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
-          { number: 7, created_at: Time.parse('2025-08-23 10:10 UTC'), closed_at: Time.parse('2025-08-25 12:10 UTC') }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-26%20(closed:%3E=2025-08-26%20OR%20state:open)',
-      body: {
-        total_count: 2,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
-          { number: 8, created_at: Time.parse('2025-08-26 10:10 UTC'), closed_at: Time.parse('2025-08-26 12:10 UTC') }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-27%20(closed:%3E=2025-08-27%20OR%20state:open)',
-      body: {
-        total_count: 1,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-28%20(closed:%3E=2025-08-28%20OR%20state:open)',
-      body: {
-        total_count: 1,
-        items: [
-          { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
-        ]
-      }
-    )
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2025-08-21T21:00:00Z..2025-08-28T21:00:00Z&per_page=100',
-      body: { total_count: 0, workflow_runs: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2025-08-21T21:00:00Z..2025-08-28T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2025-08-21T21:00:00Z..2025-08-28T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&q=repo:foo/foo%20type:pr%20closed:%3E2025-08-21',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2025-08-21T21:00:00Z..2025-08-28T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2025-08-21T21:00:00Z..2025-08-28T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2025-08-21T21:00:00Z..2025-08-28T21:00:00Z',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    period = '2025-08-21T21:00:00Z..2025-08-28T21:00:00Z'
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes[backlog('2025-08-22')] = {
+      total_count: 1,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
+      ]
+    }
+    routes[backlog('2025-08-23')] = {
+      total_count: 2,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
+        { number: 7, created_at: Time.parse('2025-08-23 10:10 UTC'), closed_at: Time.parse('2025-08-25 12:10 UTC') }
+      ]
+    }
+    routes[backlog('2025-08-24')] = {
+      total_count: 2,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
+        { number: 7, created_at: Time.parse('2025-08-23 10:10 UTC'), closed_at: Time.parse('2025-08-25 12:10 UTC') }
+      ]
+    }
+    routes[backlog('2025-08-25')] = {
+      total_count: 2,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
+        { number: 7, created_at: Time.parse('2025-08-23 10:10 UTC'), closed_at: Time.parse('2025-08-25 12:10 UTC') }
+      ]
+    }
+    routes[backlog('2025-08-26')] = {
+      total_count: 2,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil },
+        { number: 8, created_at: Time.parse('2025-08-26 10:10 UTC'), closed_at: Time.parse('2025-08-26 12:10 UTC') }
+      ]
+    }
+    routes[backlog('2025-08-27')] = {
+      total_count: 1,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
+      ]
+    }
+    routes[backlog('2025-08-28')] = {
+      total_count: 1,
+      items: [
+        { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
+      ]
+    }
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
+    routes[runs(period)] = { total_count: 0, workflow_runs: [] }
+    routes[search("repo:foo/foo type:issue closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search('repo:foo/foo type:pr closed:>2025-08-21')] = { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
+    routes[search("repo:foo/foo type:issue created:#{period}")] =
+      { total_count: 0, incomplete_results: false, items: [] }
     fb = Factbase.new
     fb.insert.then do |f|
       f.what = 'pmp'
@@ -2860,18 +2159,16 @@ class TestQualityOfService < Jp::Test
       f.qos_interval = 3
     end
     Time.stub(:now, Time.parse('2025-08-28 21:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
       assert_equal([1, 2, 2, 2, 2, 1, 1], f['some_backlog_size'])
     end
   end
 
   def test_stops_backlog_searches_on_quota_consumed
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { resources: { search: { remaining: 0, limit: 30 } }, rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'Content-Type': 'application/json', 'X-RateLimit-Remaining' => '999' }
-    )
+    routes = {}
+    routes['GET /rate_limit'] =
+      { resources: { search: { remaining: 0, limit: 30 } }, rate: { remaining: 1000, limit: 1000 } }
     $global = {}
     $local = {}
     $judge = 'quality-of-service'
@@ -2879,10 +2176,7 @@ class TestQualityOfService < Jp::Test
     $loog = Loog::NULL
     $epoch = Time.now
     $kickoff = Time.now
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo', archived: false })
-    url =
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2025-08-22%20(closed:%3E=2025-08-22%20OR%20state:open)'
+    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo', archived: false }
     load(File.join(__dir__, '../../judges/quality-of-service/some_backlog_size.rb'))
     Jp.qoreset
     fb = Factbase.new
@@ -2890,61 +2184,38 @@ class TestQualityOfService < Jp::Test
       f.what = 'quality-of-service'
       f.since = Time.parse('2025-08-21 21:00:00 UTC')
       f.when = Time.parse('2025-08-28 21:00:00 UTC')
-      assert_equal({}, some_backlog_size(f))
+      requests = with_github(routes) { assert_equal({}, some_backlog_size(f)) }
+      assert_includes(requests, 'GET /rate_limit')
+      assert_empty(requests.grep(%r{\AGET /search/}))
     end
-    assert_not_requested(:get, url)
   end
 
   def test_quality_of_service_fix_gap
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_build_repository
-    stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
+    routes = {}
+    routes['GET /repos/foo/foo'] = build_repository
+    routes['GET /repos/foo/foo/releases?per_page=100'] = []
     %w[
       2025-09-01T15:00:00Z..2025-09-05T15:00:00Z
       2025-09-15T15:00:00Z..2025-09-25T15:00:00Z
       2025-09-05T15:00:00Z..2025-09-15T15:00:00Z
     ].each do |period|
-      stub_github(
-        'https://api.github.com/search/issues?per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20closed:#{period}",
-        body: { total_count: 0, incomplete_results: false, items: [] }
-      )
-      stub_github(
-        'https://api.github.com/search/issues?per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:#{period}",
-        body: { total_count: 0, incomplete_results: false, items: [] }
-      )
-      stub_github(
-        'https://api.github.com/search/issues?per_page=100&' \
-        "q=repo:foo/foo%20type:pr%20closed:#{period}",
-        body: { total_count: 0, incomplete_results: false, items: [] }
-      )
-      stub_github(
-        'https://api.github.com/search/issues?per_page=100&' \
-        "q=repo:foo/foo%20type:pr%20is:merged%20closed:#{period}",
-        body: { total_count: 0, incomplete_results: false, items: [] }
-      )
-      stub_github(
-        'https://api.github.com/search/issues?per_page=100&' \
-        "q=repo:foo/foo%20type:pr%20is:unmerged%20closed:#{period}",
-        body: { total_count: 0, incomplete_results: false, items: [] }
-      )
-      stub_github(
-        "https://api.github.com/repos/foo/foo/actions/runs?created=#{period}&per_page=100",
-        body: { total_count: 0, workflow_runs: [] }
-      )
+      routes[search("repo:foo/foo type:issue closed:#{period}")] =
+        { total_count: 0, incomplete_results: false, items: [] }
+      routes[search("repo:foo/foo type:issue created:#{period}")] =
+        { total_count: 0, incomplete_results: false, items: [] }
+      routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
+      routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+        { total_count: 0, incomplete_results: false, items: [] }
+      routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
+        { total_count: 0, incomplete_results: false, items: [] }
+      routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     end
     %w[
       2025-09-01 2025-09-02 2025-09-03 2025-09-04 2025-09-05
       2025-09-19 2025-09-20 2025-09-21 2025-09-22 2025-09-23 2025-09-24 2025-09-25
       2025-09-06 2025-09-07 2025-09-08 2025-09-09 2025-09-10 2025-09-11 2025-09-12 2025-09-13 2025-09-14 2025-09-15
     ].each do |date|
-      stub_github(
-        'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-        "q=repo:foo/foo%20type:issue%20created:*..#{date}%20(closed:%3E=#{date}%20OR%20state:open)",
-        body: { total_count: 0, items: [] }
-      )
+      routes[backlog(date)] = { total_count: 0, items: [] }
     end
     fb = Factbase.new
     f = fb.insert
@@ -2959,7 +2230,7 @@ class TestQualityOfService < Jp::Test
       since: Time.parse('2025-09-15 15:00:00 UTC'), when: Time.parse('2025-09-25 15:00:00 UTC')
     )
     Time.stub(:now, Time.parse('2025-09-22 15:00:00 UTC')) do
-      load_it('quality-of-service', fb)
+      run_quality(routes, fb)
       assert(
         fb.one?(
           what: 'quality-of-service',
@@ -3133,10 +2404,8 @@ class TestQualityOfService < Jp::Test
 
   private
 
-  def stub_build_repository
-    stub_github(
-      'https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo', default_branch: 'master' }
-    )
+  def build_repository
+    { id: 42, full_name: 'foo/foo', default_branch: 'master' }
   end
 
   def build_client
@@ -3146,190 +2415,175 @@ class TestQualityOfService < Jp::Test
     octo
   end
 
-  def stub_workflow_runs(workflow_runs)
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
-      body: {
-        total_count: 1,
-        workflow_runs:
+  def rejected_build(status, usage:)
+    $global = {}
+    $options = Judges::Options.new({ 'repositories' => 'foo/foo' })
+    $loog = Loog::Buffer.new
+    $judge = 'quality-of-service'
+    $epoch = $kickoff = Time.now
+    load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
+    fact = Struct.new(:since, :when).new(Time.utc(2024, 8, 2, 21), Time.utc(2024, 8, 9, 21))
+    list = runs('2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')
+    routes = { 'GET /repos/foo/foo' => build_repository }
+    rejected = list
+    if usage
+      routes[list] = {
+        workflow_runs: [
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: '2024-08-07T10:00:00Z'
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: '2024-08-07T11:00:00Z'
+          }
+        ]
       }
-    )
-    workflow_runs.each do |run|
-      stub_github(
-        "https://api.github.com/repos/foo/foo/actions/runs/#{run[:id]}/timing",
-        body: { run_duration_ms: 900_000 }
-      )
-      stub_github(
-        "https://api.github.com/repos/foo/foo/actions/workflows/#{run[:workflow_id]}/runs" \
-        '?created=%3E2024-08-09T21:00:00Z&per_page=1&status=success',
-        body: { total_count: 0, workflow_runs: [] }
-      )
+      rejected = 'GET /repos/foo/foo/actions/runs/1/timing'
+      routes['GET /repos/foo/foo/actions/runs/2/timing'] = { run_duration_ms: 900_000 }
     end
-    stub_github(
-      'https://api.github.com/repos/foo/foo/releases?per_page=100',
-      body: [
+    routes[rejected] = [status, { message: status == 403 ? 'Resource not accessible by integration' : 'Not Found' }]
+    metrics = nil
+    requests = with_github(routes) { metrics = some_build_success_rate(fact) }
+    assert_includes(requests, rejected)
+    assert_includes($loog.to_s, status == 403 ? 'Octokit::Forbidden' : 'not found')
+    metrics
+  end
+
+  def run_quality(routes, fb)
+    with_github(routes) { load_it('quality-of-service', fb) }
+  end
+
+  def with_github(routes, &)
+    routes['GET /rate_limit'] ||= { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } }
+    server = Jp::FakeGithub.new(routes)
+    server.run(&)
+    assert_empty(server.requests - routes.keys)
+    server.requests
+  end
+
+  def runs(period)
+    "GET /repos/foo/foo/actions/runs?created=#{CGI.escape(period)}&per_page=100"
+  end
+
+  def backlog(date)
+    search("repo:foo/foo type:issue created:*..#{date} (closed:>=#{date} OR state:open)", advanced: true)
+  end
+
+  def search(query, advanced: false)
+    prefix = advanced ? 'advanced_search=true&' : ''
+    "GET /search/issues?#{prefix}per_page=100&q=#{CGI.escape(query)}"
+  end
+
+  def workflow_routes(routes, workflow_runs)
+    period = '2024-08-02T21:00:00Z..2024-08-30T21:00:00Z'
+    routes[runs('2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = { total_count: 1, workflow_runs: }
+    workflow_runs.each do |run|
+      routes["GET /repos/foo/foo/actions/runs/#{run[:id]}/timing"] = { run_duration_ms: 900_000 }
+      path = "GET /repos/foo/foo/actions/workflows/#{run[:workflow_id]}/runs"
+      routes["#{path}?created=%3E2024-08-09T21%3A00%3A00Z&per_page=1&status=success"] =
+        { total_count: 0, workflow_runs: [] }
+    end
+    routes['GET /repos/foo/foo/releases?per_page=100'] = [
+      {
+        node_id: 'RE_kwDOL6GCO84J7Cen', tag_name: '0.19.0', target_commitish: 'master',
+        name: 'just a fake name', draft: false, prerelease: false,
+        created_at: Time.now - rand(10_000), published_at: Time.now - rand(10_000), assets: []
+      }
+    ]
+    routes[search("repo:foo/foo type:issue closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [{ number: 42, labels: [{ name: 'bug' }] }]
+    }
+    routes[search("repo:foo/foo type:pr closed:#{period}")] = {
+      total_count: 2, incomplete_results: false,
+      items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
+    }
+    routes[search('repo:foo/foo type:issue created:2024-08-02..2024-08-02')] = { total_count: 0, items: [] }
+    routes[backlog('2024-08-03')] = { total_count: 0, items: [] }
+    routes[backlog('2024-08-04')] = {
+      total_count: 1,
+      items: [
+        { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil }
+      ]
+    }
+    routes[backlog('2024-08-05')] = {
+      total_count: 2,
+      items: [
+        { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
+        { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' }
+      ]
+    }
+    routes[backlog('2024-08-06')] = {
+      total_count: 3,
+      items: [
+        { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
+        { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
+        { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
+        { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
+      ]
+    }
+    routes[backlog('2024-08-07')] = {
+      total_count: 4,
+      items: [
+        { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
+        { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
+        { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
+        { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' },
+        { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
+      ]
+    }
+    routes[backlog('2024-08-08')] = {
+      total_count: 4,
+      items: [
+        { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
+        { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
+        { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
+        { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' },
+        { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
+      ]
+    }
+    routes[backlog('2024-08-09')] = {
+      total_count: 3,
+      items: [
+        { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
+        { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
+        { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
+        { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' },
+        { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
+      ]
+    }
+    routes[search('repo:foo/foo type:pr is:unmerged closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = {
+      total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
+    }
+    routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
+    }
+    routes[search('repo:foo/foo type:pr is:merged closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = {
+      total_count: 1, incomplete_results: false,
+      items: [
         {
-          node_id: 'RE_kwDOL6GCO84J7Cen', tag_name: '0.19.0', target_commitish: 'master',
-          name: 'just a fake name', draft: false, prerelease: false,
-          created_at: Time.now - rand(10_000), published_at: Time.now - rand(10_000), assets: []
+          id: 50, number: 12, title: 'Awesome 12',
+          pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
         }
       ]
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20closed:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [{ number: 42, labels: [{ name: 'bug' }] }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20closed:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z',
-      body: {
-        total_count: 2, incomplete_results: false,
-        items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:2024-08-02..2024-08-02',
-      body: { total_count: 0, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-03%20(closed:%3E=2024-08-03%20OR%20state:open)',
-      body: { total_count: 0, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-04%20(closed:%3E=2024-08-04%20OR%20state:open)',
-      body: {
-        total_count: 1,
-        items: [
-          { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-05%20(closed:%3E=2024-08-05%20OR%20state:open)',
-      body: {
-        total_count: 2,
-        items: [
-          { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
-          { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-06%20(closed:%3E=2024-08-06%20OR%20state:open)',
-      body: {
-        total_count: 3,
-        items: [
-          { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
-          { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
-          { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
-          { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-07%20(closed:%3E=2024-08-07%20OR%20state:open)',
-      body: {
-        total_count: 4,
-        items: [
-          { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
-          { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
-          { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
-          { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' },
-          { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-08%20(closed:%3E=2024-08-08%20OR%20state:open)',
-      body: {
-        total_count: 4,
-        items: [
-          { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
-          { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
-          { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
-          { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' },
-          { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
-      'q=repo:foo/foo%20type:issue%20created:*..2024-08-09%20(closed:%3E=2024-08-09%20OR%20state:open)',
-      body: {
-        total_count: 3,
-        items: [
-          { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
-          { number: 6, created_at: '2024-08-05 10:10 UTC', closed_at: '2024-08-05 12:10 UTC' },
-          { number: 7, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-08 12:10 UTC' },
-          { number: 8, created_at: '2024-08-06 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' },
-          { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:unmerged%20closed:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/search/issues?per_page=100&' \
-      'q=repo:foo/foo%20type:pr%20is:merged%20closed:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z',
-      body: {
-        total_count: 1, incomplete_results: false,
-        items: [
-          {
-            id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
-          }
-        ]
-      }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12',
-      body: { id: 50, number: 12, additions: 12, deletions: 5, changed_files: 3 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/pulls/12/reviews?per_page=100',
-      body: [
+    }
+    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+      total_count: 1, incomplete_results: false,
+      items: [
         {
-          id: 22_449_329, body: 'Some text 1', state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR', submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
+          id: 50, number: 12, title: 'Awesome 12',
+          pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
         }
       ]
-    )
+    }
+    routes['GET /repos/foo/foo/pulls/12'] = { id: 50, number: 12, additions: 12, deletions: 5, changed_files: 3 }
+    routes['GET /repos/foo/foo/pulls/12/reviews?per_page=100'] = [
+      {
+        id: 22_449_329, body: 'Some text 1', state: 'CHANGES_REQUESTED',
+        author_association: 'CONTRIBUTOR', submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
+      }
+    ]
   end
 
   def insert_label_was_attached_fact(fb, **kwargs)
