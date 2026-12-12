@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 
+require 'faraday'
 require 'fbe/consider'
 require 'fbe/issue'
 require 'fbe/octo'
@@ -32,6 +33,12 @@ Fbe.consider(
       $loog.warn(
         "[#{$judge}] Access forbidden to repository #{f.repository} " \
         "(transient, will retry next cycle): #{e.class}: #{e.message}"
+      )
+      next
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+      $loog.warn(
+        "[#{$judge}] Transient error resolving repository #{f.repository} " \
+        "(will retry next cycle): #{e.class}: #{e.message}"
       )
       next
     end
