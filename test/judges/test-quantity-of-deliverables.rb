@@ -292,6 +292,29 @@ class TestQuantityOfDeliverables < Jp::Test
     end
   end
 
+  def test_total_reviews_submitted_counts_pulls_on_the_next_page
+    graph = Fbe::Graph::Fake.new
+    pages = {
+      nil => { 'pulls_with_reviews' => [{ 'number' => 20 }], 'has_next_page' => true, 'next_cursor' => 'next' },
+      'next' => { 'pulls_with_reviews' => [{ 'number' => 21 }], 'has_next_page' => false }
+    }
+    graph.define_singleton_method(:pull_requests_with_reviews) do |_owner, _name, _since, cursor:|
+      pages.delete(cursor) { raise(KeyError, "Unexpected pull-request cursor #{cursor.inspect}") }
+    end
+    submitted = { 20 => [Time.utc(2025, 10, 1)], 21 => [Time.utc(2025, 10, 2), Time.utc(2025, 10, 3)] }
+    author = { 'login' => 'reviewer', '__typename' => 'User' }
+    graph.define_singleton_method(:pull_request_reviews) do |_owner, _name, pulls:|
+      pulls.map do |number, _|
+        {
+          'number' => number,
+          'reviews' => submitted.fetch(number).map { |time| { 'submitted_at' => time, 'author' => author } },
+          'reviews_has_next_page' => false
+        }
+      end
+    end
+    assert_equal({ total_reviews_submitted: 3 }, directreviews(['foo/paged'], graph))
+  end
+
   def test_total_reviews_submitted_excludes_after
     WebMock.disable_net_connect!
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
