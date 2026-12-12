@@ -11,7 +11,10 @@ class TestBuildSampleBoundary < Jp::Test
   def test_counts_a_shared_second_once_and_keeps_the_last_second_before_a_fractional_end
     $loog = Loog::NULL
     boundary = Time.utc(2026, 3, 2, 12)
-    run = { id: 1, status: 'completed', conclusion: 'success', workflow_id: 2, run_started_at: boundary.iso8601 }
+    run = {
+      id: 1, status: 'completed', conclusion: 'success', workflow_id: 2,
+      head_branch: 'main', run_started_at: boundary.iso8601
+    }
     first = URI.encode_www_form_component((boundary - 1).iso8601)
     current = URI.encode_www_form_component(boundary.iso8601)
     path = 'GET /repos/org/project/actions/runs?created='
@@ -24,6 +27,7 @@ class TestBuildSampleBoundary < Jp::Test
     github.run do
       octo = Octokit::Client.new(auto_paginate: true)
       octo.define_singleton_method(:off_quota?) { false }
+      octo.define_singleton_method(:repository) { |*| { id: 1, default_branch: 'main' } }
       Fbe.stub(:octo, octo) do
         Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
           window = Struct.new(:since, :when)
