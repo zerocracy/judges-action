@@ -5,6 +5,7 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/patches/unmask_repos'
 require_relative '../../lib/recovered'
 require_relative '../../lib/workflow_duration'
 require 'octokit'
