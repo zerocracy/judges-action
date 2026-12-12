@@ -17,9 +17,9 @@ run_entry_script "${SELF}" success \
   "GITHUB_SERVER_URL=https://github.com" \
   "INPUT_DRY-RUN=true" \
   "INPUT_GITHUB-TOKEN=test-token" \
-  "INPUT_FACTBASE=${name}/deep/${name}.fb" \
+  "INPUT_FACTBASE=-archive-${name}/deep/${name}.fb" \
   "INPUT_CYCLES=1" \
   "INPUT_TOKEN=something"
 
-file_exists "${name}/deep/${name}.fb" \
+file_exists "-archive-${name}/deep/${name}.fb" \
   "The factbase was not created inside a directory missing from the workspace"
