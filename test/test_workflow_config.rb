@@ -13,6 +13,11 @@ class TestWorkflowConfig < Jp::Test
     YAML.load_file(File.expand_path('../.github/workflows/zerocracy.yml', __dir__))
   end
 
+  def test_fallback_run_name_includes_the_run_id
+    workflow = YAML.load_file(File.expand_path('../.github/workflows/zerocracy.yml', __dir__))
+    assert_includes(workflow.fetch('run-name'), '#${{ github.run_id }}')
+  end
+
   def test_no_stale_baza
     text = File.read(File.expand_path('../.github/workflows/zerocracy.yml', __dir__))
     repos = text[/repositories: (\S+)/, 1]
