@@ -8,7 +8,7 @@ SHELL := bash
 
 export
 
-all: rubocop test entry rmi verify entries
+all: rubocop verify entries
 
 rubocop:
 	bundle exec rubocop
@@ -22,7 +22,9 @@ entry: target/docker-image.txt
 	./test-action.sh "$$(cat $<)" || rc=$$?
 	echo "$${rc:-0}" > target/entry.exit
 
-rmi: target/docker-image.txt
+# Wait for the consumers included in this invocation before removing their image.
+checks = $(if $(filter all verify,$(or $(MAKECMDGOALS),all)),test entry,$(filter test entry,$(MAKECMDGOALS)))
+rmi: target/docker-image.txt $(checks)
 	img=$$(cat $<)
 	docker rmi "$${img}"
 	rm "$<"
@@ -30,7 +32,7 @@ rmi: target/docker-image.txt
 entries:
 	./makes/entries.sh
 
-verify:
+verify: rmi
 	e1=$$(cat target/test.exit)
 	test "$${e1}" = "0"
 	e2=$$(cat target/entry.exit)
