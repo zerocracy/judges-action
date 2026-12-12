@@ -20,7 +20,20 @@ def Jp.incremate(
 )
   return if max_per_fact&.zero?
   evaluated = 0
-  Dir.glob("#{prefix}_*.rb", base: dir).each do |rb|
+  files = Dir.glob("#{prefix}_*.rb", base: dir)
+  cursor = "_incremate_#{prefix}_cursor"
+  if max_per_fact
+    persisted = fact[cursor]&.first
+    if @epoch != epoch
+      @epoch = epoch
+      @schedules = {}
+    end
+    schedule = (@schedules[[dir, prefix, fact['_id'] || [fact['what'], fact['since'], fact['when']]]] ||= {})
+    last = schedule[:after] || persisted
+  end
+  files = files.rotate(files.bsearch_index { |rb| rb > last } || 0) if last
+  deferred = nil
+  files.each do |rb|
     n = File.basename(rb, '.rb')
     if fact[n] || fact[Jp::INCREMATE_MARKER]&.include?(n)
       $loog.debug("#{n} is here: #{fact[n]&.first || 'empty'}")
@@ -55,9 +68,24 @@ def Jp.incremate(
       if marker && h[marker] == []
         fact.__send__("#{Jp::INCREMATE_MARKER}=", n)
       end
+      deferred = rb if max_per_fact && !fact[n] && !fact[Jp::INCREMATE_MARKER]&.include?(n)
       throw(:"Collected #{n}: [#{h.map { |k, v| "#{k}: #{v}" }.join(', ')}]")
     end
     evaluated += 1
     break if max_per_fact && evaluated >= max_per_fact
   end
+  return unless deferred
+  schedule[:after] = deferred
+  return if schedule[deferred]
+  schedule[deferred] = true
+  return if deferred == persisted
+  unless persisted
+    fact.public_send("#{cursor}=", deferred)
+    return
+  end
+  unless fact['_id']
+    fact._id = (Fbe.fb.query('(max _id)').one || 0) + 1
+    @schedules[[dir, prefix, fact['_id']]] = schedule
+  end
+  Fbe.overwrite(fact, cursor, deferred)
 end
