@@ -103,6 +103,15 @@ if [ -z "${INPUT_TOKEN}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" !=
     exit 1
 fi
 
+sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
+if [ -n "${sqlite}" ]; then
+    sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
+    if [ "${sqlite}" = "${fb}" ] || [ "${sqlite}" -ef "${fb}" ]; then
+        echo 'The SQLite cache and the factbase must use different files' >&2
+        exit 1
+    fi
+fi
+
 export GLI_DEBUG=true
 
 cd "${SELF}"
@@ -254,9 +263,7 @@ else
         "\$fb.query(\"(eq what 'judges-summary')\").delete!"
 fi
 
-sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
 if [ -n "${sqlite}" ]; then
-    sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
     options+=("--option=sqlite_cache=${sqlite}");
     echo "Using SQLite for HTTP caching: ${sqlite}"
     if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
