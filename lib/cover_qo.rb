@@ -9,7 +9,7 @@ require_relative 'jp'
 require_relative 'today'
 
 def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
-  today ||= Jp.today
+  today = (today || Jp.today).getutc
   slice = days * 24 * 60 * 60
   return unless slice.positive?
   facts = Fbe.fb.query("(and (eq what '#{judge}') (exists since) (exists when) (gt when since))").each.sort_by(&:since)
