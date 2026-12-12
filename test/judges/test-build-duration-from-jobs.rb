@@ -12,6 +12,7 @@ class TestBuildDurationFromJobs < Jp::Test
     $loog = Loog::NULL
     start = Time.utc(2025, 5, 2, 12)
     routes = {
+      'GET /repos/org/project' => { default_branch: 'master' },
       'GET /repos/org/project/actions/runs/11/timing' => 410,
       'GET /repos/org/project/actions/runs/11/attempts/2/jobs?per_page=100' => {
         total_count: 2, jobs: [{ completed_at: (start + 21.5).iso8601(3) }, { completed_at: (start + 4).iso8601 }]
@@ -38,7 +39,7 @@ class TestBuildDurationFromJobs < Jp::Test
         {
           workflow_runs: (11..16).map do |id|
             {
-              id:, status: 'completed', conclusion: 'success', workflow_id: 1,
+              id:, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 1,
               run_started_at: start, run_attempt: id == 11 ? 2 : 1
             }
           end
