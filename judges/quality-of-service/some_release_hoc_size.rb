@@ -47,6 +47,7 @@ def some_release_hoc_size(fact)
           )
           next
         end
+      return {} if compare[:files].nil?
       hocs << compare[:files].sum { |file| file[:changes] }
       commits << compare[:total_commits]
     end
