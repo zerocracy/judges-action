@@ -69,32 +69,33 @@ Fbe.iterate do
         next issue
       end
     next issue if json[:merged_at].nil? && json[:state] != 'open'
-    closures = Fbe.fb.query(
-      "(and
-        (eq where 'github')
-        (eq repository #{repository})
-        (eq issue #{issue})
-        (eq what 'pull-was-closed'))"
-    )
-    merges = Fbe.fb.query(
-      "(and
-        (eq where 'github')
-        (eq repository #{repository})
-        (eq issue #{issue})
-        (eq what 'pull-was-merged'))"
-    )
-    if json[:merged_at] && merges.each.none?
-      closures.each.to_a.each do |f|
-        Fbe.overwrite(f, { 'what' => 'pull-was-merged', 'when' => json[:merged_at] })
+    fb = Fbe.fb
+    pull = "(eq where 'github') (eq repository #{repository}) (eq issue #{issue})"
+    closures = "(and #{pull} (eq what 'pull-was-closed'))"
+    if json[:merged_at] && fb.query("(and #{pull} (eq what 'pull-was-merged'))").each.none?
+      live = fb.query(closures).each.reject { |f| f['stale'] || f['tombstone'] || f['done'] }
+      latest = live.max_by { |f| [f['when']&.first || Time.at(0), f['_id']&.first || 0] }
+      next issue unless latest
+      id = latest['_id']&.first
+      unless id && fb.query("(eq _id #{id})").each.take(2).one?
+        $loog.warn("Cannot identify the final closure of #{repo}##{issue} by a unique fact ID")
+        next issue
       end
+      Fbe.overwrite(latest, { 'what' => 'pull-was-merged', 'when' => json[:merged_at] }, fb:)
       $loog.info("The closure of #{repo}##{issue} is wrong, it was merged at #{json[:merged_at]}, converted")
-      next issue
+    else
+      $loog.info("The obsolete closure of #{repo}##{issue} is forgotten")
     end
-    closures.delete!
-    $loog.info(
-      "The closure of #{repo}##{issue} is wrong, it is " \
-      "#{json[:merged_at].nil? ? 'open' : 'merged'} now, forgotten"
-    )
+    fb.txn do |fbt|
+      fbt.query(closures).each.to_a.each do |f|
+        id = f['_id']&.first
+        if id && fbt.query("(eq _id #{id})").each.take(2).one?
+          fbt.query("(and #{pull} (eq what 'pull-was-closed') (eq _id #{id}))").delete!
+        elsif !f['stale'] && !f['tombstone'] && !f['done']
+          f.stale = 'closure'
+        end
+      end
+    end
     issue
   end
 end
