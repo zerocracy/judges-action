@@ -60,7 +60,7 @@ If you have more than one repository in your product, list them here.
 The CI job must only be added to one of them.
 
 Once the file is on the default branch, a team member with write access
-  can start the first scan from **Actions → zerocracy → Run workflow**.
+  can start the first scan from **Actions â†’ zerocracy â†’ Run workflow**.
 Open that run to check whether the scan, report generation and
   GitHub Pages deployment steps completed.
 
@@ -83,6 +83,14 @@ Thus, the summary page is updated hourly and you see
   who is _subjectively_ the best performer in your team, similar to
   [what we see](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
   in our team.
+
+Quality-of-service facts record the first attempt of each GitHub Actions
+  workflow run created from the start of the observation window up to its end,
+  with runs at the closing instant belonging to the next window.
+The `some_workflow_first_pass_rate` samples are 1 for success and 0 for failure.
+Taking their mean gives the share that passed on the first attempt.
+Pending and cancelled first attempts contribute no sample. The judge retries
+  the window if GitHub cannot return a requested attempt.
 
 ## Inspect the measurements behind a report
 

@@ -2369,6 +2369,18 @@ class TestQualityOfService < Jp::Test
 
   def test_quality_of_service_fill_up_abandoned_facts
     WebMock.disable_net_connect!
+    [21, 22].each do |hour|
+      window = "2024-07-02T#{hour}:00:00Z..2024-07-09T#{hour}:00:00Z"
+      stub_github(
+        "https://api.github.com/repos/foo/foo/actions/runs?created=#{window}&per_page=100",
+        body: {
+          total_count: 1,
+          workflow_runs: [
+            { run_attempt: 1, status: 'completed', conclusion: 'success', created_at: "2024-07-03T#{hour}:00:00Z" }
+          ]
+        }
+      )
+    end
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
@@ -2511,6 +2523,7 @@ class TestQualityOfService < Jp::Test
       assert_equal(Time.parse('2024-07-02 21:00:00 UTC'), first.since)
       assert_equal(Time.parse('2024-07-09 21:00:00 UTC'), first.when)
       assert_equal([3, 2, 1], first['some_build_mttr'])
+      assert_equal([1], first['some_workflow_first_pass_rate'])
       assert_nil(first['some_pull_hoc_size'])
       assert_nil(first['some_pull_files_size'])
       assert_equal([100], first['some_merged_pulls'])
@@ -2518,6 +2531,7 @@ class TestQualityOfService < Jp::Test
       assert_equal(Time.parse('2024-07-02 22:00:00 UTC'), second.since)
       assert_equal(Time.parse('2024-07-09 22:00:00 UTC'), second.when)
       assert_equal([3, 2, 2], second['some_build_mttr'])
+      assert_equal([1], second['some_workflow_first_pass_rate'])
       assert_equal([17], second['some_pull_hoc_size'])
       assert_equal([200], second['some_pull_files_size'])
       assert_equal([100], first['some_merged_pulls'])
