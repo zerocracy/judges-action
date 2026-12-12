@@ -86,9 +86,9 @@ class TestQuantityOfDeliverables < Jp::Test
     end
   end
 
-  def test_counts_commits
+  def test_counts_commits_with_zero_repository_size
     routes = {
-      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 10 },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 0 },
       runs_path('foo/foo', '2024-07-11T21:00:00Z', '2024-08-12T21:00:00Z') => { total_count: 0, workflow_runs: [] }
     }
     fb = Factbase.new
@@ -110,7 +110,9 @@ class TestQuantityOfDeliverables < Jp::Test
       runs_path('foo/foo', '2024-07-11T21:00:00Z', '2024-08-12T21:00:00Z') => { total_count: 0, workflow_runs: [] }
     }
     fb = Factbase.new
-    Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
+    graph = Fbe::Graph::Fake.new
+    graph.define_singleton_method(:total_commits_pushed) { |*| { 'commits' => 0, 'hoc' => 0 } }
+    Fbe.stub(:github_graph, graph) do
       Time.stub(:now, Time.parse('2024-08-12 21:00:00 UTC')) do
         with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query("(eq what 'quantity-of-deliverables')").each.to_a
@@ -148,7 +150,7 @@ class TestQuantityOfDeliverables < Jp::Test
     end
   end
 
-  def test_total_commits_pushed_skips_nil_size
+  def test_total_commits_pushed_includes_repositories_without_size
     routes = {
       'GET /repos/foo/nosize' => { id: 42, full_name: 'foo/nosize', open_issues: 0 },
       'GET /repos/foo/good' => { id: 43, full_name: 'foo/good', open_issues: 0, size: 100 }
@@ -168,7 +170,7 @@ class TestQuantityOfDeliverables < Jp::Test
       Fbe.stub(:github_graph, graph) do
         load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_commits_pushed.rb'))
         result = with_github(routes) { total_commits_pushed(fact) }
-        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, result)
+        assert_equal({ total_commits_pushed: 10, total_hoc_committed: 1000 }, result)
       end
     end
   end
