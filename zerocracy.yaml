@@ -2,11 +2,14 @@
 - added: 8
   cycles: 1
   deleted: 8
+  error:
+  - deadlock; recursive locking
+  - 'Judge find-all-issues stopped by timeout after 10m25s: execution expired'
   inserted: 8
-  seconds: 996.317392022
+  seconds: 1258.948970583
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-12 05:50:25.655457060 Z
+  when: 2026-12-12 06:22:49.211194565 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -56508,8 +56511,8 @@
   events_were_scanned: 23188629479
   labels_were_scanned: 0
   latest_issue_was_found: 1
-  merges_were_scanned: 0
-  min_issue_was_found: 52
+  merges_were_scanned: 81
+  min_issue_was_found: 54
   min_pull_was_found: 23
   repository: 1246623470
   types_were_scanned: 0
@@ -140455,7 +140458,7 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 222
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23188195845
@@ -140466,7 +140469,7 @@
   min_issue_was_found: 81
   min_pull_was_found: 162
   repository: 974194993
-  types_were_scanned: 0
+  types_were_scanned: 217
   what: iterate
   where: github
 - _id: 2629220
@@ -147194,7 +147197,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 141
   merges_were_scanned: 0
-  min_issue_was_found: 42
+  min_issue_was_found: 43
   min_pull_was_found: 186
   repository: 805238060
   types_were_scanned: 0
@@ -147212,7 +147215,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 60
+  min_issue_was_found: 65
   min_pull_was_found: 94
   repository: 1084843345
   types_were_scanned: 0
@@ -147222,36 +147225,36 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1502
-  closures_were_checked: 1439
+  assignees_were_scanned: 1708
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29873655936
   issues_were_scanned: 1396
-  labels_were_scanned: 1584
+  labels_were_scanned: 1899
   latest_issue_was_found: 315
-  merges_were_scanned: 1325
+  merges_were_scanned: 1691
   min_issue_was_found: 1839
   min_pull_was_found: 861
   repository: 798641472
-  types_were_scanned: 1312
+  types_were_scanned: 1392
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 449
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23185993940
   issues_were_scanned: 0
-  labels_were_scanned: 736
+  labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 0
+  merges_were_scanned: 625
   min_issue_was_found: 485
   min_pull_was_found: 248
   repository: 840215648
-  types_were_scanned: 438
+  types_were_scanned: 637
   what: iterate
   where: github
 - _id: 2629843
@@ -147652,18 +147655,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
-  closures_were_checked: 0
+  assignees_were_scanned: 619
+  closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 23188570897
   issues_were_scanned: 1225
-  labels_were_scanned: 1790
+  labels_were_scanned: 1869
   latest_issue_was_found: 317
-  merges_were_scanned: 1469
-  min_issue_was_found: 1896
+  merges_were_scanned: 1634
+  min_issue_was_found: 1897
   min_pull_was_found: 869
   repository: 820463873
-  types_were_scanned: 1320
+  types_were_scanned: 1435
   what: iterate
   where: github
 - _id: 2629882
@@ -148309,18 +148312,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1637
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 23188298055
+  events_were_scanned: 23191290836
   issues_were_scanned: 1382
   labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1432
+  merges_were_scanned: 1672
   min_issue_was_found: 1731
   min_pull_was_found: 752
   repository: 802720676
-  types_were_scanned: 0
+  types_were_scanned: 740
   what: iterate
   where: github
 - _id: 2629939
@@ -148455,18 +148458,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 621
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 23181868059
+  events_were_scanned: 29878349787
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 1408
-  min_issue_was_found: 1105
+  merges_were_scanned: 0
+  min_issue_was_found: 1106
   min_pull_was_found: 813
   repository: 799113787
-  types_were_scanned: 895
+  types_were_scanned: 1084
   what: iterate
   where: github
 - _id: 2630023
@@ -148491,18 +148494,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2394
-  closures_were_checked: 0
+  assignees_were_scanned: 2551
+  closures_were_checked: 1747
   earliest_issue_was_found: 1
   events_were_scanned: 23188069746
   issues_were_scanned: 2725
-  labels_were_scanned: 2975
+  labels_were_scanned: 0
   latest_issue_was_found: 1073
-  merges_were_scanned: 3439
+  merges_were_scanned: 0
   min_issue_was_found: 3084
   min_pull_was_found: 1623
   repository: 799177290
-  types_were_scanned: 2694
+  types_were_scanned: 2835
   what: iterate
   where: github
 - _id: 2630036
@@ -148517,7 +148520,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 25
+  min_issue_was_found: 27
   min_pull_was_found: 38
   repository: 1081929119
   types_were_scanned: 0
@@ -148527,7 +148530,7 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 1459
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29867634737
@@ -148538,7 +148541,7 @@
   min_issue_was_found: 1430
   min_pull_was_found: 1211
   repository: 728758275
-  types_were_scanned: 0
+  types_were_scanned: 1258
   what: iterate
   where: github
 - _id: 2630038
@@ -672481,10 +672484,6 @@
   branch: eazyhood/isolate-inspector-output
   details: It's time to punish @eazyhood for the branch named as 'eazyhood/isolate-inspector-output',
     which is wrong in zerocracy/zerocracy-mcp-server#230, the penalty amount is -6.
-  greeting: |-
-    Hey, quick heads up — that branch name "`eazyhood/isolate-inspector-output`" doesn't quite follow our [naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), so you've picked up a **-6** points deduction. No big deal, just try naming your next branch after the ticket number you're working on — something like "`229`" would be perfect. Your running score is still looking solid at [+4286](https://zerocracy.github.io/judges-action/zerocracy-vitals.html), so keep it up, and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/) when you get a chance!
-
-    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/isolate-inspector-output`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`229`". Your running score is [+4286](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   href: https://github.com/zerocracy/zerocracy-mcp-server/issues/230/#issuecomment-7645297831
   is_human: 1
   issue: 230
@@ -672502,10 +672501,6 @@
   branch: eazyhood/milestone-was-set-http
   details: It's time to punish @eazyhood for the branch named as 'eazyhood/milestone-was-set-http',
     which is wrong in zerocracy/judges-action#3409, the penalty amount is -6.
-  greeting: |-
-    Thanks for the contribution! Just a heads-up: branch names like `eazyhood/milestone-was-set-http` aren't ideal — check out our [branch naming guidelines](https://www.yegor256.com/2014/04/15/github-guidelines.html). Next time, try naming your branch after the ticket number you're solving (e.g., `3408`). This cost you **-6 points**, but your running score is still going strong at [+4280](https://zerocracy.github.io/judges-action/zerocracy-vitals.html). Don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too!
-
-    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/milestone-was-set-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3408`". Your running score is [+4280](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   href: https://github.com/zerocracy/judges-action/issues/3409/#issuecomment-7645298511
   is_human: 1
   issue: 3409
@@ -672523,10 +672518,6 @@
   branch: eazyhood/review-event-counts-http
   details: It's time to punish @eazyhood for the branch named as 'eazyhood/review-event-counts-http',
     which is wrong in zerocracy/judges-action#3410, the penalty amount is -6.
-  greeting: |-
-    Hey, quick heads up — [branch naming](https://www.yegor256.com/2014/04/15/github-guidelines.html) policy got you this time with "`eazyhood/review-event-counts-http`", so that's **-6** points. The rule's pretty simple: branch names should just match the ticket number you're working on, so something like "`3409`" would've been perfect here. No big deal, your running score's still solid at [+4274](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — just keep it in mind next time, and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/) too!
-
-    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/review-event-counts-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3409`". Your running score is [+4274](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   href: https://github.com/zerocracy/judges-action/issues/3410/#issuecomment-7645298987
   is_human: 1
   issue: 3410
@@ -672544,10 +672535,6 @@
   branch: eazyhood/issue-was-closed-http
   details: It's time to punish @eazyhood for the branch named as 'eazyhood/issue-was-closed-http',
     which is wrong in zerocracy/judges-action#3411, the penalty amount is -6.
-  greeting: |-
-    Heads up: branch names like `eazyhood/issue-was-closed-http` aren't ideal — check out [our Git guidelines](https://www.yegor256.com/2014/04/15/github-guidelines.html) for naming tips. You've earned -6 points for this one. Next time, try naming your branch after the ticket number, e.g. `3410`. Your running score is [+4268](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too!
-
-    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/issue-was-closed-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3410`". Your running score is [+4268](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   href: https://github.com/zerocracy/judges-action/issues/3411/#issuecomment-7645299421
   is_human: 1
   issue: 3411
@@ -672565,10 +672552,6 @@
   branch: eazyhood/find-missing-issues-http
   details: It's time to punish @eazyhood for the branch named as 'eazyhood/find-missing-issues-http',
     which is wrong in zerocracy/judges-action#3412, the penalty amount is -6.
-  greeting: |-
-    Hey, quick heads up — the branch name "`eazyhood/find-missing-issues-http`" doesn't quite follow our [branch naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), so that's a **-6** points deduction. No big deal, just try naming your next branch after the ticket number you're working on, something like "`3411`" works great. Your running score is still looking solid at [+4262](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — keep it up, and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/) when you get a chance!
-
-    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/find-missing-issues-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3411`". Your running score is [+4262](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   href: https://github.com/zerocracy/judges-action/issues/3412/#issuecomment-7645299897
   is_human: 1
   issue: 3412
@@ -672586,10 +672569,6 @@
   branch: eazyhood/add-review-comments-http
   details: It's time to punish @eazyhood for the branch named as 'eazyhood/add-review-comments-http',
     which is wrong in zerocracy/judges-action#3413, the penalty amount is -6.
-  greeting: |-
-    Hey! Quick heads up — the branch name "`eazyhood/add-review-comments-http`" doesn't quite follow our [naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), so that's **-6** points this time. No worries though, easy fix going forward: just name your branch after the ticket number you're working on, like "`3412`". Your running score is still looking solid at [+4256](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — keep it up, and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/) when you get a chance!
-
-    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/add-review-comments-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3412`". Your running score is [+4256](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   href: https://github.com/zerocracy/judges-action/issues/3413/#issuecomment-7645300423
   is_human: 1
   issue: 3413
@@ -672607,10 +672586,6 @@
   comments: 0
   details: It's time to reward @eazyhood for the code contributed in zerocracy/pages-action#1708,
     the reward amount is 24.
-  greeting: |-
-    Nice work on this one — you hit the max of **24 points**! Looks like your hits-of-code landed in a sweet spot (big enough to earn bonus points, but not so big it tripped the deduction thresholds) and the review went smoothly without piling up extra comments. Seriously, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) this pace up — your running score is now [+4280](https://zerocracy.github.io/judges-action/zerocracy-vitals.html), and you can always peek at the details on your [Zerocracy account](https://www.zerocracy.com/).
-
-    <!-- Thanks for the contribution! You've earned +24 points. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4280](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 57
   href: https://github.com/zerocracy/pages-action/issues/1708/#issuecomment-7645300963
   is_human: 1
@@ -672632,10 +672607,6 @@
   comments: 0
   details: It's time to reward @eazyhood for the code contributed in zerocracy/pages-action#1710,
     the reward amount is 24.
-  greeting: |-
-    Thanks for the contribution! Based on our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html), you've earned the maximum possible reward of **+24** points — great job keeping your hits-of-code and review comments in check. Please [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is now [+4304](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +24 points. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4304](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 47
   href: https://github.com/zerocracy/pages-action/issues/1710/#issuecomment-7645301454
   is_human: 1
@@ -672657,10 +672628,6 @@
   comments: 0
   details: It's time to reward @eazyhood for the code contributed in zerocracy/pages-action#1714,
     the reward amount is 24.
-  greeting: |-
-    Hi, thanks for your contribution! Based on our team's policy, you've earned the base **+24** points for this code review contribution. Please [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) up the great work. Your running score is now [+4328](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); feel free to check your [Zerocracy account](https://www.zerocracy.com/) for more details.
-
-    <!-- Thanks for the contribution! You've earned +24 points. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4328](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 36
   href: https://github.com/zerocracy/pages-action/issues/1714/#issuecomment-7645302029
   is_human: 1
@@ -672682,10 +672649,6 @@
   comments: 0
   details: It's time to reward @eazyhood for the code contributed in zerocracy/pages-action#1718,
     the reward amount is 20.
-  greeting: |-
-    Thanks for the contribution! You've earned +20 points for this: +24 as a basis for the code review and reviews provided; -4 for too few (24) hits-of-code, as per our [policy](https://www.yegor256.com/2014/11/14/hits-of-code.html) which deducts 4 points for contributions under 30 hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4348](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (24) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4348](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 24
   href: https://github.com/zerocracy/pages-action/issues/1718/#issuecomment-7645302526
   is_human: 1
@@ -673508,6 +673471,7 @@
     Hey, quick heads up — [branch naming](https://www.yegor256.com/2014/04/15/github-guidelines.html) rules say names should follow the convention, and "`eazyhood/type-was-attached-http`" doesn't quite fit, so that's a **-6** points deduction. No big deal, just try naming your branch after the ticket number next time — something like "`3413`" would be perfect. Your running score is still looking good at [+4342](https://zerocracy.github.io/judges-action/zerocracy-vitals.html), and you can always peek at your [Zerocracy account](https://www.zerocracy.com/) for more details.
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/type-was-attached-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3413`". Your running score is [+4342](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/judges-action/issues/3414/#issuecomment-7645765879
   is_human: 1
   issue: 3414
   repository: 799177290
@@ -673528,6 +673492,7 @@
     Hi! It's [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/qos-transient-http`". Per policy, branch names that don't follow the convention incur a **-6** points deduction. Next time, name your branch after the ticket number you're solving — for example, "`3414`" would be ideal. Your running score is [+4336](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too. Keep up the good work!
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/qos-transient-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3414`". Your running score is [+4336](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/judges-action/issues/3415/#issuecomment-7645766308
   is_human: 1
   issue: 3415
   repository: 799177290
@@ -673548,6 +673513,7 @@
     Heads up: branch names like "`eazyhood/unmask-repos-http`" aren't ideal — see our [branch naming guidelines](https://www.yegor256.com/2014/04/15/github-guidelines.html). A better name would simply be the ticket number, e.g. "`3415`". This cost you **-6 points**, bringing your running score to [+4330](https://zerocracy.github.io/judges-action/zerocracy-vitals.html). Check your [Zerocracy account](https://www.zerocracy.com/) for more details.
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/unmask-repos-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3415`". Your running score is [+4330](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/judges-action/issues/3416/#issuecomment-7645766739
   is_human: 1
   issue: 3416
   repository: 799177290
@@ -673568,6 +673534,7 @@
     Hey! Quick heads up — the branch name "`eazyhood/find-all-issues-http`" doesn't quite follow our [naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), so that's a **-6** points ding. No worries though, easy fix next time: just name your branch after the ticket number you're working on, something like "`3416`" works perfectly. Your running score's still looking solid at [+4324](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — swing by your [Zerocracy account](https://www.zerocracy.com/) when you get a chance to check it out!
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/find-all-issues-http`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`3416`". Your running score is [+4324](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/judges-action/issues/3417/#issuecomment-7645767135
   is_human: 1
   issue: 3417
   repository: 799177290
@@ -673588,6 +673555,7 @@
     Hi there! Your branch name "`eazyhood/release-server-error-stream`" doesn't follow our [naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), which requires branches to be named after the ticket number they resolve (e.g., "`231`"). Per policy, this results in a **-6** point deduction. Your running score is now [+4318](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — check your [Zerocracy account](https://www.zerocracy.com/) for details. Please keep this convention in mind for future branches!
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/release-server-error-stream`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`231`". Your running score is [+4318](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/zerocracy-mcp-server/issues/232/#issuecomment-7645767683
   is_human: 1
   issue: 232
   repository: 974194993
@@ -673608,6 +673576,7 @@
     Hey, just a heads up — the branch name "`eazyhood/commit-pull-associations`" doesn't quite follow our [naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), so that's a **-6** points deduction this time. No worries though, easy fix for next time: just name your branch after the ticket number you're working on, like "`2229`". Your running score is still looking solid at [+4312](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — check your [Zerocracy account](https://www.zerocracy.com/) for the details!
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/commit-pull-associations`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`2229`". Your running score is [+4312](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/fbe/issues/2230/#issuecomment-7645768228
   is_human: 1
   issue: 2230
   repository: 820463873
@@ -673628,6 +673597,7 @@
     Heads up: branch names like `eazyhood/merged-search-state` aren't [recommended](https://www.yegor256.com/2014/04/15/github-guidelines.html) — please use the ticket number instead, e.g. `2228`. This cost you -6 points, bringing your running score to [+4306](https://zerocracy.github.io/judges-action/zerocracy-vitals.html). Check your [Zerocracy account](https://www.zerocracy.com/) for details.
 
     <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/merged-search-state`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`2228`". Your running score is [+4306](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/fbe/issues/2229/#issuecomment-7645768643
   is_human: 1
   issue: 2229
   repository: 820463873
@@ -673649,8 +673619,10 @@
 
     <!-- Thanks for the contribution! You've earned +24 points for this: +24 as a basis; +5 for the 70 hits-of-code that you wrote; -5 to not go over the cap. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4330](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 70
+  href: https://github.com/zerocracy/pages-action/issues/1720/#issuecomment-7645769187
   is_human: 1
   issue: 1720
+  receipt: receipt-#112034
   repository: 802720676
   review_comments: 0
   seconds: 307941
@@ -673672,8 +673644,10 @@
 
     <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (6) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+4350](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 6
+  href: https://github.com/zerocracy/judges-action/issues/3387/#issuecomment-7645769669
   is_human: 1
   issue: 3387
+  receipt: receipt-#112032
   repository: 799177290
   review_comments: 0
   seconds: 290493
@@ -673701,8 +673675,10 @@
     don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
     \ -->"
   hoc: 158
+  href: https://github.com/zerocracy/judges-action/issues/3376/#issuecomment-7645770161
   is_human: 1
   issue: 3376
+  receipt: receipt-#112033
   repository: 799177290
   review_comments: 0
   seconds: 311889
@@ -673724,6 +673700,7 @@
 
     <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (4) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6104](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 4
+  href: https://github.com/zerocracy/fbe/issues/2125/#issuecomment-7645770627
   is_human: 1
   issue: 2125
   repository: 820463873
@@ -673753,6 +673730,7 @@
     don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
     \ -->"
   hoc: 2
+  href: https://github.com/zerocracy/fbe/issues/2048/#issuecomment-7645771019
   is_human: 1
   issue: 2048
   repository: 820463873
@@ -673778,21 +673756,6 @@
   when: 2026-12-12 04:39:40.000000000 Z
   where: github
   who: 209367218
-- _id: 2661926
-  _job: 48936798727
-  _time: 2026-12-12 05:33:53.311519000 Z
-  _version: 0.19.16/0.61.1/0.17.23
-  branch: '76'
-  details: The pull request zerocracy/sales-deck#77 has been opened by @eazyhood.
-  event_id: 23185716981
-  event_type: PullRequestEvent
-  is_human: 1
-  issue: 77
-  repository: 1090089359
-  what: pull-was-opened
-  when: 2026-12-12 04:12:25.000000000 Z
-  where: github
-  who: 209367218
 - _id: 2661927
   _job: 48936798727
   _time: 2026-12-12 05:33:58.704828043 Z
@@ -673814,6 +673777,7 @@
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/zerocracy-mcp-server#241 has been earlier opened by
     @eazyhood.
+  is_human: 1
   issue: 241
   repository: 974194993
   what: issue-was-opened
@@ -673826,6 +673790,7 @@
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/zerocracy-mcp-server#239 has been earlier opened by
     @eazyhood.
+  is_human: 1
   issue: 239
   repository: 974194993
   what: issue-was-opened
@@ -673837,6 +673802,7 @@
   _time: 2026-12-12 05:44:38.599870941 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#752 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 752
   repository: 840215648
   what: issue-was-opened
@@ -673848,6 +673814,7 @@
   _time: 2026-12-12 05:44:41.481824614 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/baza.rb#750 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 750
   repository: 840215648
   what: issue-was-opened
@@ -673859,6 +673826,7 @@
   _time: 2026-12-12 05:45:57.470495348 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/fbe#2251 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 2251
   repository: 820463873
   what: issue-was-opened
@@ -673870,6 +673838,7 @@
   _time: 2026-12-12 05:45:58.102675574 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/fbe#2249 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 2249
   repository: 820463873
   what: issue-was-opened
@@ -673881,6 +673850,7 @@
   _time: 2026-12-12 05:45:58.614917199 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/fbe#2247 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 2247
   repository: 820463873
   what: issue-was-opened
@@ -673892,6 +673862,7 @@
   _time: 2026-12-12 05:45:59.091238856 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/fbe#2245 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 2245
   repository: 820463873
   what: issue-was-opened
@@ -673903,6 +673874,7 @@
   _time: 2026-12-12 05:48:48.087574285 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/swarm-template#366 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 366
   repository: 849726475
   what: issue-was-opened
@@ -673914,6 +673886,7 @@
   _time: 2026-12-12 05:49:06.314177530 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#174 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 174
   repository: 1246623470
   what: issue-was-opened
@@ -673925,6 +673898,7 @@
   _time: 2026-12-12 05:49:06.822970792 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#171 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 171
   repository: 1246623470
   what: issue-was-opened
@@ -673936,6 +673910,7 @@
   _time: 2026-12-12 05:49:07.326009744 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#170 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 170
   repository: 1246623470
   what: issue-was-opened
@@ -673947,6 +673922,7 @@
   _time: 2026-12-12 05:49:07.828887146 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#167 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 167
   repository: 1246623470
   what: issue-was-opened
@@ -673958,6 +673934,7 @@
   _time: 2026-12-12 05:49:08.279945480 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#164 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 164
   repository: 1246623470
   what: issue-was-opened
@@ -673969,6 +673946,7 @@
   _time: 2026-12-12 05:49:08.764797431 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#163 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 163
   repository: 1246623470
   what: issue-was-opened
@@ -673980,6 +673958,7 @@
   _time: 2026-12-12 05:49:09.245779493 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#162 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 162
   repository: 1246623470
   what: issue-was-opened
@@ -673991,9 +673970,512 @@
   _time: 2026-12-12 05:49:09.738771326 Z
   _version: 0.19.16/0.61.1/0.17.23
   details: The issue zerocracy/pgtk#159 has been earlier opened by @eazyhood.
+  is_human: 1
   issue: 159
   repository: 1246623470
   what: issue-was-opened
   when: 2026-12-12 05:04:16.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661945
+  _job: 117557
+  _time: 2026-12-12 05:52:12.394326332 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/uncached-table-samples
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/uncached-table-samples',
+    which is wrong in zerocracy/pgtk#115, the penalty amount is -6.
+  greeting: |-
+    It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/uncached-table-samples`". As our [work policy](https://www.yegor256.com/2014/04/15/github-guidelines.html) states, branch names that don't obey the convention result in a **-6** points penalty, which you've now earned. Next time, better give your branch the same name as the number of the ticket you're solving; in this case, a perfect name, for example, would be "`114`". Your running score is [+4364](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/uncached-table-samples`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`114`". Your running score is [+4364](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 115
+  repository: 1246623470
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:12.396503026 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in zerocracy/pgtk#115
+- _id: 2661946
+  _job: 117557
+  _time: 2026-12-12 05:52:16.689307681 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/refresh-materialized-view
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/refresh-materialized-view',
+    which is wrong in zerocracy/pgtk#114, the penalty amount is -6.
+  greeting: |-
+    Hi! Your branch name "`eazyhood/refresh-materialized-view`" doesn't follow our [naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), which asks for branches to be named after the ticket number they resolve (e.g., "`113`"). Per policy, this results in a **-6** point deduction, bringing your running score to [+4358](https://zerocracy.github.io/judges-action/zerocracy-vitals.html). Please rename future branches accordingly, and feel free to check your [Zerocracy account](https://www.zerocracy.com/) for more details.
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/refresh-materialized-view`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`113`". Your running score is [+4358](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 114
+  repository: 1246623470
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:16.701884926 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in zerocracy/pgtk#114
+- _id: 2661947
+  _job: 117557
+  _time: 2026-12-12 05:52:20.766579538 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/stash-literal-write-words
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/stash-literal-write-words',
+    which is wrong in zerocracy/pgtk#113, the penalty amount is -6.
+  greeting: |-
+    It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/stash-literal-write-words`". Per our work policy, any branch name that doesn't obey the convention results in a deduction of **-6** points, which has now been applied to your score. Next time, better give your branch the same name as the number of the ticket you're solving — for example, "`112`" would be a perfect name. Your running score is [+4352](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/stash-literal-write-words`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`112`". Your running score is [+4352](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 113
+  repository: 1246623470
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:20.768725423 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in zerocracy/pgtk#113
+- _id: 2661948
+  _job: 117557
+  _time: 2026-12-12 05:52:24.514220960 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/liquibase-database-url
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/liquibase-database-url',
+    which is wrong in zerocracy/pgtk#112, the penalty amount is -6.
+  greeting: |-
+    It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/liquibase-database-url`". As stated in our work policy, branches that don't obey the naming convention incur a penalty, so you've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`111`". Your running score is [+4346](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/liquibase-database-url`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`111`". Your running score is [+4346](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 112
+  repository: 1246623470
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:24.516321419 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in zerocracy/pgtk#112
+- _id: 2661949
+  _job: 117557
+  _time: 2026-12-12 05:52:28.075213544 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/liquicheck-changelog-context
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/liquicheck-changelog-context',
+    which is wrong in zerocracy/pgtk#111, the penalty amount is -6.
+  greeting: |-
+    It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/liquicheck-changelog-context`". Per our work policy, branches that don't follow the naming convention incur a penalty, calculated as a flat **-6** points deduction, which has now been applied to your score. Next time, name your branch after the ticket number you're solving; a perfect name here would have been "`110`". Your running score is [+4340](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/liquicheck-changelog-context`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`110`". Your running score is [+4340](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 111
+  repository: 1246623470
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:28.077356147 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in zerocracy/pgtk#111
+- _id: 2661950
+  _job: 117557
+  _time: 2026-12-12 05:52:32.058244399 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/empty-durable-range
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/empty-durable-range',
+    which is wrong in zerocracy/baza.rb#729, the penalty amount is -6.
+  greeting: |-
+    Heads up: branch names like `eazyhood/empty-durable-range` aren't [recommended](https://www.yegor256.com/2014/04/15/github-guidelines.html) — try using the ticket number instead, e.g. `728`. This cost you -6 points, but your running score is still going strong at [+4334](https://zerocracy.github.io/judges-action/zerocracy-vitals.html). Check your [Zerocracy account](https://www.zerocracy.com/) for more details!
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/empty-durable-range`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`728`". Your running score is [+4334](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 729
+  repository: 840215648
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:32.060321702 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in zerocracy/baza.rb#729
+- _id: 2661951
+  _job: 117557
+  _time: 2026-12-12 05:52:35.940766803 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -6
+  branch: eazyhood/restore-test-pack-environment
+  details: It's time to punish @eazyhood for the branch named as 'eazyhood/restore-test-pack-environment',
+    which is wrong in yegor256/judges#1443, the penalty amount is -6.
+  greeting: |-
+    Hey! Quick heads up — naming a branch "`eazyhood/restore-test-pack-environment`" isn't quite following our [branch naming convention](https://www.yegor256.com/2014/04/15/github-guidelines.html), so that's a **-6** points deduction. Next time, just use the ticket number as the branch name, e.g. "`1442`" — much simpler! Your running score is still solid at [+4328](https://zerocracy.github.io/judges-action/zerocracy-vitals.html), so no worries, just keep it in mind going forward. Check your [Zerocracy account](https://www.zerocracy.com/) for more details.
+
+    <!-- It is [not a good idea](https://www.yegor256.com/2014/04/15/github-guidelines.html) to name Git branches the way you named this one: "`eazyhood/restore-test-pack-environment`". You've earned -6 points. Next time, better give your branch the same name as the number of the ticket that you are solving. In this case, a perfect name, for example, would be "`1442`". Your running score is [+4328](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 1443
+  repository: 799113787
+  what: bad-branch-name-was-punished
+  when: 2026-12-12 05:52:35.942877985 Z
+  where: github
+  who: 209367218
+  why: Wrongly named a branch in yegor256/judges#1443
+- _id: 2661952
+  _job: 117557
+  _time: 2026-12-12 05:52:42.317791781 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 0
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/fbe#2045,
+    the reward amount is 12.
+  greeting: |-
+    Thanks for the contribution! You've earned **+12** points for this, calculated per our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html): **+24** as a basis; **-8** for the lack of code review (no reviews were provided); **-4** for too few (21) hits-of-code, which is below the **30** hits-of-code threshold. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6128](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (21) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6128](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 21
+  is_human: 1
+  issue: 2045
+  repository: 820463873
+  review_comments: 0
+  seconds: 1573923
+  what: code-contribution-was-rewarded
+  when: 2026-12-12 05:52:42.323175259 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/fbe#2045
+- _id: 2661953
+  _job: 117557
+  _time: 2026-12-12 05:52:47.065832928 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 1
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/fbe#2040,
+    the reward amount is 12.
+  greeting: |-
+    Thanks for your contribution! According to our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html), you've earned **+12** points: **+24** as the base award, **-8** since the policy requires a deduction when there was no code review, and **-4** because the policy penalizes contributions under **30** hits-of-code (yours had just **4**). These rules exist to encourage thorough reviews and more substantial contributions, so please [keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html). Your running score is now [+6140](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (4) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6140](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 4
+  is_human: 1
+  issue: 2040
+  repository: 820463873
+  review_comments: 0
+  seconds: 2125239
+  what: code-contribution-was-rewarded
+  when: 2026-12-12 05:52:47.073846923 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/fbe#2040
+- _id: 2661954
+  _job: 117557
+  _time: 2026-12-12 05:52:59.024074227 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 1
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/baza.rb#668,
+    the reward amount is 12.
+  greeting: |-
+    Thanks for the contribution! You've earned **+12** points for this, calculated per our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html): **+24** as a basis; **-8** since no code review was provided; **-4** since you contributed only **10** hits-of-code, which is below the **30** threshold. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6152](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+
+    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (10) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6152](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 10
+  is_human: 1
+  issue: 668
+  repository: 840215648
+  review_comments: 0
+  seconds: 636595
+  what: code-contribution-was-rewarded
+  when: 2026-12-12 05:52:59.029874655 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/baza.rb#668
+- _id: 2661955
+  _job: 117557
+  _time: 2026-12-12 05:53:02.987287878 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 1
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1472,
+    the reward amount is 12.
+  greeting: "Thanks for the contribution! \U0001F389 You've earned **+12 points**:
+    +24 as a basis, -8 for the lack of code review, and -4 for too few (4) hits-of-code.
+    Please [keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html).
+    Your running score is now [+6164](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too!\n\n<!--
+    Thanks for the contribution! You've earned +12 points for this: +24 as a basis;
+    -8 for the lack of code review; -4 for too few (4) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
+    them coming. Your running score is [+6164](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  hoc: 4
+  is_human: 1
+  issue: 1472
+  repository: 728758275
+  review_comments: 0
+  seconds: 633679
+  what: code-contribution-was-rewarded
+  when: 2026-12-12 05:53:02.992979200 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/baza#1472
+- _id: 2661956
+  _job: 117557
+  _time: 2026-12-12 05:53:06.918891572 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 0
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/pgtk#36,
+    the reward amount is 12.
+  greeting: "Thanks for the contribution! You've earned **+12 points**: +24 as a base,
+    -8 for missing code review, and -4 for only 2 hits-of-code. Please [keep them
+    coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) \U0001F680.
+    Your running score is now [+6176](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too!\n\n<!--
+    Thanks for the contribution! You've earned +12 points for this: +24 as a basis;
+    -8 for the lack of code review; -4 for too few (2) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
+    them coming. Your running score is [+6176](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  hoc: 2
+  is_human: 1
+  issue: 36
+  repository: 1246623470
+  review_comments: 0
+  seconds: 627840
+  what: code-contribution-was-rewarded
+  when: 2026-12-12 05:53:06.924575899 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/pgtk#36
+- _id: 2661957
+  _job: 48939249023
+  _time: 2026-12-12 06:05:55.267948459 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/eslint-monorepo
+  comments: 3
+  comments_appreciated: 1
+  comments_by_author: 0
+  comments_by_reviewers: 3
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, yegor256/judges#1444 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 36
+  is_human: 0
+  issue: 1444
+  repository: 799113787
+  review: 2026-12-12 02:54:36.000000000 Z
+  succeeded_builds: 8
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-12 03:06:17.000000000 Z
+  where: github
+  who: 8086956
+- _id: 2661958
+  _job: 48939249023
+  _time: 2026-12-12 06:07:45.184610530 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2243'
+  details: The missing pull zerocracy/fbe#2244 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2244
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-12 05:06:23.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661959
+  _job: 48939249023
+  _time: 2026-12-12 06:07:46.486517128 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2245'
+  details: The missing pull zerocracy/fbe#2246 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2246
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-12 05:11:54.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661960
+  _job: 48939249023
+  _time: 2026-12-12 06:07:47.821744797 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2247'
+  details: The missing pull zerocracy/fbe#2248 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2248
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-12 05:16:51.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661961
+  _job: 48939249023
+  _time: 2026-12-12 06:07:49.352509693 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '2249'
+  details: The missing pull zerocracy/fbe#2250 has been opened by @eazyhood.
+  is_human: 1
+  issue: 2250
+  repository: 820463873
+  what: pull-was-opened
+  when: 2026-12-12 05:25:38.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661962
+  _job: 48939249023
+  _time: 2026-12-12 06:07:52.006241854 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '750'
+  details: The missing pull zerocracy/baza.rb#751 has been opened by @eazyhood.
+  is_human: 1
+  issue: 751
+  repository: 840215648
+  what: pull-was-opened
+  when: 2026-12-12 05:19:53.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661963
+  _job: 48939249023
+  _time: 2026-12-12 06:07:53.679480340 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '237'
+  details: The missing pull zerocracy/zerocracy-mcp-server#238 has been opened by
+    @eazyhood.
+  is_human: 1
+  issue: 238
+  repository: 974194993
+  what: pull-was-opened
+  when: 2026-12-12 05:08:50.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661964
+  _job: 48939249023
+  _time: 2026-12-12 06:07:54.952114772 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '239'
+  details: The missing pull zerocracy/zerocracy-mcp-server#240 has been opened by
+    @eazyhood.
+  is_human: 1
+  issue: 240
+  repository: 974194993
+  what: pull-was-opened
+  when: 2026-12-12 05:20:14.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661965
+  _job: 48939249023
+  _time: 2026-12-12 06:07:57.254183989 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '157'
+  details: The missing pull zerocracy/pgtk#158 has been opened by @eazyhood.
+  is_human: 1
+  issue: 158
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:03:25.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661966
+  _job: 48939249023
+  _time: 2026-12-12 06:07:58.662702238 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '159'
+  details: The missing pull zerocracy/pgtk#160 has been opened by @eazyhood.
+  is_human: 1
+  issue: 160
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:06:59.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661967
+  _job: 48939249023
+  _time: 2026-12-12 06:08:00.003089072 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '155'
+  details: The missing pull zerocracy/pgtk#161 has been opened by @eazyhood.
+  is_human: 1
+  issue: 161
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:08:37.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661968
+  _job: 48939249023
+  _time: 2026-12-12 06:08:01.270720457 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '162'
+  details: The missing pull zerocracy/pgtk#165 has been opened by @eazyhood.
+  is_human: 1
+  issue: 165
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:13:41.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661969
+  _job: 48939249023
+  _time: 2026-12-12 06:08:02.735460756 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '164'
+  details: The missing pull zerocracy/pgtk#166 has been opened by @eazyhood.
+  is_human: 1
+  issue: 166
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:14:32.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661970
+  _job: 48939249023
+  _time: 2026-12-12 06:08:04.116911265 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '163'
+  details: The missing pull zerocracy/pgtk#168 has been opened by @eazyhood.
+  is_human: 1
+  issue: 168
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:16:35.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661971
+  _job: 48939249023
+  _time: 2026-12-12 06:08:05.458594803 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '167'
+  details: The missing pull zerocracy/pgtk#169 has been opened by @eazyhood.
+  is_human: 1
+  issue: 169
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:18:40.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661972
+  _job: 48939249023
+  _time: 2026-12-12 06:08:06.757855680 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '171'
+  details: The missing pull zerocracy/pgtk#172 has been opened by @eazyhood.
+  is_human: 1
+  issue: 172
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:26:16.000000000 Z
+  where: github
+  who: 209367218
+- _id: 2661973
+  _job: 48939249023
+  _time: 2026-12-12 06:08:08.087938937 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '170'
+  details: The missing pull zerocracy/pgtk#173 has been opened by @eazyhood.
+  is_human: 1
+  issue: 173
+  repository: 1246623470
+  what: pull-was-opened
+  when: 2026-12-12 05:27:01.000000000 Z
   where: github
   who: 209367218
