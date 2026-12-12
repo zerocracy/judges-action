@@ -66,7 +66,7 @@ def some_build_success_rate(fact)
       duration << secs
     end
     failed.each do |wid, broke|
-      recovery = Jp.recovered(repo, wid, fact.when)
+      recovery = Jp.recovered(repo, wid, fact.when, failed_at: broke)
       next if recovery.nil?
       ttrs << (recovery - broke)
     end
