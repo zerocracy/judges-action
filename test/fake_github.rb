@@ -65,15 +65,18 @@ class Jp::FakeGithub
   end
 
   def answer(socket, method, path)
-    status, body = reply(@routes.fetch("#{method} #{path}", 404))
+    status, body, extra = reply(@routes.fetch("#{method} #{path}", 404))
     text = body.to_json
+    headers = {
+      'Content-Type' => 'application/json',
+      'Content-Length' => text.bytesize,
+      'X-RateLimit-Remaining' => 999,
+      'Connection' => 'close'
+    }.merge(extra || {})
     socket.print(
       [
         "HTTP/1.1 #{status} #{status == 200 ? 'OK' : 'Error'}",
-        'Content-Type: application/json',
-        "Content-Length: #{text.bytesize}",
-        'X-RateLimit-Remaining: 999',
-        'Connection: close',
+        *headers.map { |name, value| "#{name}: #{value}" },
         '',
         text
       ].join("\r\n")
