@@ -18,7 +18,7 @@ class TestQualityOfService < Jp::Test
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
     routes['GET /user/42'] = { id: 42, login: 'torvalds' }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo', open_issues: 0 }
+    routes['GET /repos/foo/foo'] = build_repository.merge(open_issues: 0)
     routes[runs(period)] = { workflow_runs: [{ id: 1, run_started_at: Time.now - rand(10_000) }] }
     routes['GET /repos/foo/foo/actions/runs/1/timing'] = {}
     routes['GET /repos/foo/foo/releases?per_page=100'] = [{ id: 1, published_at: Time.now.to_s }]
@@ -62,7 +62,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = [
       {
@@ -379,7 +379,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     workflow_routes(
       routes,
       [
@@ -469,8 +469,7 @@ class TestQualityOfService < Jp::Test
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     timed = []
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
@@ -479,7 +478,7 @@ class TestQualityOfService < Jp::Test
             run_started_at: Time.parse('2024-08-07T10:00:00Z')
           },
           {
-            id: 43, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 43, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T11:00:00Z')
           }
         ]
@@ -509,7 +508,7 @@ class TestQualityOfService < Jp::Test
       Array.new(60) do |index|
         {
           id: index + 1,
-          status: 'completed',
+          head_branch: 'master', status: 'completed',
           conclusion: conclusions[index % conclusions.length],
           workflow_id: 101,
           run_started_at: started - 3_600
@@ -517,17 +516,16 @@ class TestQualityOfService < Jp::Test
       end
     runs.push(
       {
-        id: 61, status: 'completed', conclusion: 'failure',
+        id: 61, head_branch: 'master', status: 'completed', conclusion: 'failure',
         workflow_id: 101, run_started_at: started
       },
       {
-        id: 62, status: 'completed', conclusion: 'success',
+        id: 62, head_branch: 'master', status: 'completed', conclusion: 'success',
         workflow_id: 101, run_started_at: started + 3_600
       }
     )
     timed = []
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| { workflow_runs: runs } }
     octo.define_singleton_method(:workflow_run_usage) do |_, id|
       timed << id
@@ -583,13 +581,18 @@ class TestQualityOfService < Jp::Test
     seed = Random.new_seed
     secs = Random.new(seed).rand(1..3_600)
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 3_600 }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started + 3_600
+          }
         ]
       }
     end
@@ -610,13 +613,18 @@ class TestQualityOfService < Jp::Test
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 3_600 }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started + 3_600
+          }
         ]
       }
     end
@@ -639,13 +647,18 @@ class TestQualityOfService < Jp::Test
     seed = Random.new_seed
     secs = Random.new(seed).rand(1..3_600)
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 3_600 }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started + 3_600
+          }
         ]
       }
     end
@@ -666,13 +679,12 @@ class TestQualityOfService < Jp::Test
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     seed = Random.new_seed
     ms = Random.new(seed).rand(1..999)
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
           {
-            id: 1, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T10:00:00Z')
           }
         ]
@@ -695,13 +707,18 @@ class TestQualityOfService < Jp::Test
     random = Random.new(seed)
     durations = { 1 => random.rand(500..999), 2 => random.rand(1..499) }
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started
+          }
         ]
       }
     end
@@ -722,14 +739,25 @@ class TestQualityOfService < Jp::Test
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     started = Time.parse('2024-08-07T10:00:00Z')
     runs = [
-      { id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started },
-      { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 100 },
-      { id: 3, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started + 3_000 },
-      { id: 4, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 5_000 }
+      {
+        id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+        run_started_at: started
+      },
+      {
+        id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+        run_started_at: started + 100
+      },
+      {
+        id: 3, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+        run_started_at: started + 3_000
+      },
+      {
+        id: 4, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+        run_started_at: started + 5_000
+      }
     ]
     durations = { 1 => 200_000, 2 => 100_750, 3 => 300_000, 4 => 100_000 }
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| { workflow_runs: runs } }
     octo.define_singleton_method(:workflow_run_usage) { |_, id| { run_duration_ms: durations[id] } }
     fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
@@ -747,10 +775,14 @@ class TestQualityOfService < Jp::Test
     started = Time.parse('2024-08-07T10:00:00Z')
     stop = Time.parse('2024-08-09T21:00:00Z')
     recovery = Time.parse('2024-08-10T12:00:00Z')
-    runs = [{ id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started }]
+    runs = [
+      {
+        id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+        run_started_at: started
+      }
+    ]
     calls = []
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| { workflow_runs: runs } }
     octo.define_singleton_method(:workflow_run_usage) { |*| { run_duration_ms: 300_250 } }
     octo.define_singleton_method(:with_disable_auto_paginate) { |&block| block.call(self) }
@@ -772,7 +804,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     workflow_routes(
       routes,
       [
@@ -876,7 +908,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     workflow_routes(
       routes,
       [
@@ -951,7 +983,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_some_hocs_and_files
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] = {
@@ -1038,7 +1070,7 @@ class TestQualityOfService < Jp::Test
   def test_some_review_time_with_comments_reviews
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] = {
@@ -1322,7 +1354,7 @@ class TestQualityOfService < Jp::Test
   def test_some_review_time_survives_not_found_pr
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] = {
@@ -1401,7 +1433,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_some_triage_time
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] =
@@ -1517,7 +1549,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] =
@@ -1573,7 +1605,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] =
@@ -1625,7 +1657,7 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_uses_default_threshold
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] =
@@ -1689,7 +1721,7 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_mixes_kept_and_filtered
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     routes[search("repo:foo/foo type:issue closed:#{period}")] =
@@ -1755,7 +1787,7 @@ class TestQualityOfService < Jp::Test
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     workflow_routes(
       routes,
       [
@@ -1886,7 +1918,7 @@ class TestQualityOfService < Jp::Test
   def test_fill_up_abandoned_facts_with_absent_since
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     workflow_routes(
       routes,
       [
@@ -1996,7 +2028,7 @@ class TestQualityOfService < Jp::Test
   def test_fill_up_abandoned_facts_absent_qos_days
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[search('repo:foo/foo type:issue created:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
@@ -2060,7 +2092,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_some_backlog_size
     period = '2025-08-21T21:00:00Z..2025-08-28T21:00:00Z'
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes[backlog('2025-08-22')] = {
       total_count: 1,
       items: [
@@ -2160,7 +2192,7 @@ class TestQualityOfService < Jp::Test
 
   def test_quality_of_service_fix_gap
     routes = {}
-    routes['GET /repos/foo/foo'] = { id: 42, full_name: 'foo/foo' }
+    routes['GET /repos/foo/foo'] = build_repository
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
     %w[
       2025-09-01T15:00:00Z..2025-09-05T15:00:00Z
@@ -2372,6 +2404,17 @@ class TestQualityOfService < Jp::Test
 
   private
 
+  def build_repository
+    { id: 42, full_name: 'foo/foo', default_branch: 'master' }
+  end
+
+  def build_client
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo.define_singleton_method(:repository) { |*| { default_branch: 'master' } }
+    octo
+  end
+
   def rejected_build(status, usage:)
     $global = {}
     $options = Judges::Options.new({ 'repositories' => 'foo/foo' })
@@ -2381,17 +2424,17 @@ class TestQualityOfService < Jp::Test
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     fact = Struct.new(:since, :when).new(Time.utc(2024, 8, 2, 21), Time.utc(2024, 8, 9, 21))
     list = runs('2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')
-    routes = { 'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' } }
+    routes = { 'GET /repos/foo/foo' => build_repository }
     rejected = list
     if usage
       routes[list] = {
         workflow_runs: [
           {
-            id: 1, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: '2024-08-07T10:00:00Z'
           },
           {
-            id: 2, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: '2024-08-07T11:00:00Z'
           }
         ]
