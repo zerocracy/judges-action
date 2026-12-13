@@ -242,7 +242,12 @@ end
 
 def Jp.suggests?(body)
   fence = nil
+  comment = false
   body.to_s.each_line do |line|
+    if comment || (!fence && line.match?(/\A {0,3}<!--/))
+      comment = !line.include?('-->')
+      next
+    end
     match = line.chomp.match(/\A {0,3}(`{3,}|~{3,})(.*)\z/)
     next if match.nil?
     marker = match[1]
