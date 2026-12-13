@@ -7,23 +7,26 @@ require 'fbe/octo'
 require 'fbe/unmask_repos'
 require_relative '../../lib/recovered'
 require_relative '../../lib/workflow_duration'
+require_relative '../../lib/workflow_sample'
 require 'octokit'
 
 def some_build_success_rate(fact)
   success = []
+  complete = true
   duration = []
   ttrs = []
   failed = {}
   conclusions = %w[success failure]
+  finished = ->(json) { json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }
   pulls = %w[pull_request pull_request_target]
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
     begin
       repository = Fbe.octo.repository(repo)
       return {} if Fbe.octo.off_quota?
-      workflows = Fbe.octo.repository_workflow_runs(
-        repo, created: "#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}"
-      )[:workflow_runs]
+      first = fact.since.getutc.floor
+      last = fact.when.getutc.floor
+      listing = Fbe.octo.repository_workflow_runs(repo, created: "#{first.iso8601}..#{last.iso8601}")
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Workflow runs not found for #{repo}: #{e.message}")
       next
@@ -34,14 +37,28 @@ def some_build_success_rate(fact)
       )
       next
     end
-    eligible = workflows.select { |json| json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }
+    eligible = listing[:workflow_runs].select(&finished)
+    eligible.uniq! { |run| run[:id] }
     sample = eligible.first(60)
-    defaults =
-      eligible.select do |json|
-        next false unless repository[:default_branch] && json[:head_branch] == repository[:default_branch]
+    branch = repository[:default_branch]
+    own =
+      lambda do |json|
+        next false unless branch && json[:head_branch] == branch
         source = json[:head_repository]
         source ? source[:id] == repository[:id] : !pulls.include?(json[:event])
-      end.first(60)
+      end
+    defaults = eligible.select(&own).first(60)
+    if branch && defaults.size < 60 && (listing[:total_count] || 0) > 1_000
+      defaults = Jp.supplement(repo, branch, first, last, defaults) { |run| finished.call(run) && own.call(run) }
+      return {} if defaults.nil?
+      if defaults == :truncated
+        complete = false
+        defaults = []
+      else
+        originals = sample.to_h { |run| [run[:id], run] }
+        defaults.map! { |run| originals.fetch(run[:id], run) }
+      end
+    end
     runs =
       (sample | defaults).filter_map do |json|
         return {} if Fbe.octo.off_quota?
@@ -82,9 +99,7 @@ def some_build_success_rate(fact)
     end
     failed.clear
   end
-  {
-    some_build_success_rate: success,
-    some_build_duration: duration,
-    some_build_mttr: ttrs
-  }
+  metrics = { some_build_duration: duration, some_build_mttr: ttrs }
+  metrics[:some_build_success_rate] = success if complete
+  metrics
 end
