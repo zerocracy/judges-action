@@ -2,11 +2,12 @@
 - added: 8
   cycles: 1
   deleted: 8
+  error: end of file reached
   inserted: 8
-  seconds: 1108.106150636
+  seconds: 1158.09065242
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-13 03:20:02.928844309 Z
+  when: 2026-12-13 04:55:13.257602198 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -17857,6 +17858,7 @@
   is_human: 0
   issue: 545
   repository: 798641472
+  tombstone: 2026-12-13 04:02:05.889814357 Z
   what: pull-was-opened
   when: 2026-04-01 01:30:44.000000000 Z
   where: github
@@ -17872,6 +17874,7 @@
   is_human: 0
   issue: 406
   repository: 799113787
+  tombstone: 2026-12-13 04:02:05.773510273 Z
   what: pull-was-opened
   when: 2026-04-01 01:14:44.000000000 Z
   where: github
@@ -17887,6 +17890,7 @@
   is_human: 0
   issue: 559
   repository: 802720676
+  tombstone: 2026-12-13 04:02:05.836080676 Z
   what: pull-was-opened
   when: 2026-04-01 01:31:34.000000000 Z
   where: github
@@ -17907,6 +17911,7 @@
   issue: 559
   repository: 802720676
   review_comments: 0
+  tombstone: 2026-12-13 04:02:05.838536938 Z
   what: pull-was-reviewed
   when: 2026-04-01 03:23:59.000000000 Z
   where: github
@@ -17927,6 +17932,7 @@
   issue: 406
   repository: 799113787
   review_comments: 0
+  tombstone: 2026-12-13 04:02:05.776225881 Z
   what: pull-was-reviewed
   when: 2026-04-01 03:49:08.000000000 Z
   where: github
@@ -17953,6 +17959,7 @@
   review_comments: 0
   succeeded_builds: 12
   suggestions: 0
+  tombstone: 2026-12-13 04:02:05.779171823 Z
   what: pull-was-merged
   when: &189 2026-04-01 04:06:22.000000000 Z
   where: github
@@ -17979,6 +17986,7 @@
   review_comments: 0
   succeeded_builds: 15
   suggestions: 0
+  tombstone: 2026-12-13 04:02:05.841048459 Z
   what: pull-was-merged
   when: &190 2026-04-01 03:35:48.000000000 Z
   where: github
@@ -18005,6 +18013,7 @@
   review_comments: 0
   succeeded_builds: 12
   suggestions: 0
+  tombstone: 2026-12-13 04:02:05.892090958 Z
   what: pull-was-merged
   when: &191 2026-04-01 03:36:19.000000000 Z
   where: github
@@ -18017,6 +18026,7 @@
   comments: 3
   details: The pull request yegor256/judges#406 with 2 HoC created by @renovate[bot]
     was reviewed by @yegor256 after 2h34m and 0 comments.
+  done: 2026-12-13 04:02:05.730474087 Z
   hoc: 2
   is_human: 1
   issue: 406
@@ -18035,6 +18045,7 @@
   comments: 3
   details: The pull request zerocracy/pages-action#559 with 2 HoC created by @renovate[bot]
     was reviewed by @yegor256 after 1h52m and 0 comments.
+  done: 2026-12-13 04:02:05.789804123 Z
   hoc: 2
   is_human: 1
   issue: 559
@@ -18053,6 +18064,7 @@
   comments: 3
   details: The pull request yegor256/factbase#545 with 2 HoC created by @renovate[bot]
     was reviewed by @yegor256 after 1h54m and 0 comments.
+  done: 2026-12-13 04:02:05.847746800 Z
   hoc: 2
   is_human: 1
   issue: 545
@@ -18077,6 +18089,7 @@
   repository: 799113787
   review_comments: 0
   seconds: 10298
+  tombstone: 2026-12-13 04:02:05.783830767 Z
   what: code-was-contributed
   when: *189
   where: github
@@ -18095,6 +18108,7 @@
   repository: 802720676
   review_comments: 0
   seconds: 7454
+  tombstone: 2026-12-13 04:02:05.843306796 Z
   what: code-was-contributed
   when: *190
   where: github
@@ -18113,6 +18127,7 @@
   repository: 798641472
   review_comments: 0
   seconds: 7535
+  tombstone: 2026-12-13 04:02:05.894337842 Z
   what: code-was-contributed
   when: *191
   where: github
@@ -18132,6 +18147,7 @@
   repository: 799113787
   review_comments: 0
   seconds: 9263
+  tombstone: 2026-12-13 04:02:05.786855231 Z
   what: code-review-was-rewarded
   when: 2026-04-01 05:30:44.646077856 Z
   where: github
@@ -18152,6 +18168,7 @@
   repository: 802720676
   review_comments: 0
   seconds: 6743
+  tombstone: 2026-12-13 04:02:05.845410651 Z
   what: code-review-was-rewarded
   when: 2026-04-01 05:30:49.989012780 Z
   where: github
@@ -18172,6 +18189,7 @@
   repository: 798641472
   review_comments: 0
   seconds: 6872
+  tombstone: 2026-12-13 04:02:05.896724372 Z
   what: code-review-was-rewarded
   when: 2026-04-01 05:30:56.403115070 Z
   where: github
@@ -55000,8 +55018,8 @@
   events_were_scanned: 29917035707
   labels_were_scanned: 0
   latest_issue_was_found: 1
-  merges_were_scanned: 81
-  min_issue_was_found: 60
+  merges_were_scanned: 0
+  min_issue_was_found: 62
   min_pull_was_found: 23
   repository: 1246623470
   types_were_scanned: 0
@@ -137978,7 +137996,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 55
+  min_issue_was_found: 59
   min_pull_was_found: 36
   repository: 1090089359
   types_were_scanned: 0
@@ -138956,7 +138974,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 20
   merges_were_scanned: 0
-  min_issue_was_found: 119
+  min_issue_was_found: 120
   min_pull_was_found: 162
   repository: 974194993
   types_were_scanned: 0
@@ -145443,7 +145461,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 229
+  min_issue_was_found: 230
   min_pull_was_found: 236
   repository: 849726475
   types_were_scanned: 0
@@ -145677,7 +145695,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 141
   merges_were_scanned: 0
-  min_issue_was_found: 68
+  min_issue_was_found: 80
   min_pull_was_found: 186
   repository: 805238060
   types_were_scanned: 0
@@ -145695,7 +145713,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 78
+  min_issue_was_found: 79
   min_pull_was_found: 94
   repository: 1084843345
   types_were_scanned: 0
@@ -145705,36 +145723,36 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1708
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29963665284
   issues_were_scanned: 1396
-  labels_were_scanned: 1584
+  labels_were_scanned: 0
   latest_issue_was_found: 315
-  merges_were_scanned: 0
+  merges_were_scanned: 1691
   min_issue_was_found: 1843
   min_pull_was_found: 861
   repository: 798641472
-  types_were_scanned: 1816
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 449
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29977621249
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 625
+  merges_were_scanned: 0
   min_issue_was_found: 491
   min_pull_was_found: 248
   repository: 840215648
-  types_were_scanned: 637
+  types_were_scanned: 438
   what: iterate
   where: github
 - _id: 2629843
@@ -145744,12 +145762,12 @@
   assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 29977109877
+  events_were_scanned: 29983542177
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 0
+  min_issue_was_found: 161
   min_pull_was_found: 156
   repository: 857659265
   types_were_scanned: 0
@@ -146135,18 +146153,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1581
+  assignees_were_scanned: 2150
   closures_were_checked: 955
   earliest_issue_was_found: 1
-  events_were_scanned: 29953730667
+  events_were_scanned: 29980340700
   issues_were_scanned: 1225
-  labels_were_scanned: 2152
+  labels_were_scanned: 1790
   latest_issue_was_found: 317
-  merges_were_scanned: 1356
+  merges_were_scanned: 1634
   min_issue_was_found: 1898
   min_pull_was_found: 869
   repository: 820463873
-  types_were_scanned: 1584
+  types_were_scanned: 1788
   what: iterate
   where: github
 - _id: 2629882
@@ -146792,18 +146810,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 867
+  assignees_were_scanned: 1143
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 29978702091
+  events_were_scanned: 29982928854
   issues_were_scanned: 1382
   labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1202
-  min_issue_was_found: 1736
+  merges_were_scanned: 1690
+  min_issue_was_found: 1738
   min_pull_was_found: 752
   repository: 802720676
-  types_were_scanned: 1697
+  types_were_scanned: 740
   what: iterate
   where: github
 - _id: 2629939
@@ -146938,18 +146956,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1109
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 29972445244
+  events_were_scanned: 29983980834
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 0
-  min_issue_was_found: 1110
+  merges_were_scanned: 976
+  min_issue_was_found: 1111
   min_pull_was_found: 813
   repository: 799113787
-  types_were_scanned: 1273
+  types_were_scanned: 607
   what: iterate
   where: github
 - _id: 2630023
@@ -146974,18 +146992,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
-  closures_were_checked: 2458
+  assignees_were_scanned: 1669
+  closures_were_checked: 1747
   earliest_issue_was_found: 1
-  events_were_scanned: 29973845583
+  events_were_scanned: 29986085461
   issues_were_scanned: 2725
-  labels_were_scanned: 2975
+  labels_were_scanned: 1702
   latest_issue_was_found: 1073
-  merges_were_scanned: 3318
-  min_issue_was_found: 3108
+  merges_were_scanned: 0
+  min_issue_was_found: 3142
   min_pull_was_found: 1623
   repository: 799177290
-  types_were_scanned: 2875
+  types_were_scanned: 3213
   what: iterate
   where: github
 - _id: 2630036
@@ -147021,7 +147039,7 @@
   min_issue_was_found: 1465
   min_pull_was_found: 1211
   repository: 728758275
-  types_were_scanned: 1264
+  types_were_scanned: 1266
   what: iterate
   where: github
 - _id: 2630038
@@ -675179,6 +675197,24 @@
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-13 00:52:41.000000000 Z
+  when: &8587 2026-12-13 00:52:41.000000000 Z
+  where: github
+  who: 29139614
+- _id: 2662135
+  _job: 117757
+  _time: 2026-12-13 03:21:07.134370126 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 4
+  details: The pull request zerocracy/pages-action#1758 with 2 HoC created by @renovate[bot]
+    was merged by @renovate[bot] after 13h48m of being in review and 4 comments.
+  hoc: 2
+  is_human: 0
+  issue: 1758
+  merger: 29139614
+  repository: 802720676
+  review_comments: 0
+  seconds: 49721
+  what: code-was-contributed
+  when: *8587
   where: github
   who: 29139614
