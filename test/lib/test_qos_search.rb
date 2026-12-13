@@ -121,6 +121,23 @@ class TestQosSearch < Jp::Test
     assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
   end
 
+  def test_latches_when_the_quota_response_is_not_json
+    request = stub_request(:get, 'https://api.github.com/rate_limit').to_return(
+      body: 'temporarily unavailable', headers: { 'Content-Type' => 'text/plain' }
+    )
+    2.times { assert_nil(Jp.qosearch('repo:foo/foo type:issue')) }
+    assert_requested(request, times: 1)
+    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
+  end
+
+  def test_skips_search_when_quota_json_is_truncated
+    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
+      body: '{"resources":', headers: { 'Content-Type' => 'application/json' }
+    )
+    assert_nil(Jp.qosearch('repo:foo/foo type:issue'))
+    assert_not_requested(:get, %r{https://api\.github\.com/search/issues})
+  end
+
   def test_skips_search_when_search_quota_missing
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
