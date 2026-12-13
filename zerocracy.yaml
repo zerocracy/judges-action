@@ -1,15 +1,13 @@
 ---
 - added: 8
-  cycles: 2
+  cycles: 1
   deleted: 8
-  error:
-  - deadlock; recursive locking
-  - 'Judge find-all-issues stopped by timeout after 4m27s: execution expired'
+  error: 'Judge find-all-issues stopped by timeout after 10m10s: execution expired'
   inserted: 8
-  seconds: 1205.360426631
+  seconds: 1236.989397889
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-13 17:21:26.789119937 Z
+  when: 2026-12-13 17:51:48.594330991 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -17977,6 +17975,7 @@
   issue: 560
   repository: 802720676
   review_comments: 0
+  tombstone: 2026-12-13 17:24:10.383727810 Z
   what: pull-was-reviewed
   when: 2026-04-01 17:12:07.000000000 Z
   where: github
@@ -17992,6 +17991,7 @@
   is_human: 0
   issue: 560
   repository: 802720676
+  tombstone: 2026-12-13 17:24:10.386041638 Z
   what: pull-was-opened
   when: 2026-04-01 14:49:22.000000000 Z
   where: github
@@ -18018,6 +18018,7 @@
   review_comments: 0
   succeeded_builds: 15
   suggestions: 0
+  tombstone: 2026-12-13 17:24:10.388260163 Z
   what: pull-was-merged
   when: &189 2026-04-01 17:32:16.000000000 Z
   where: github
@@ -18043,6 +18044,7 @@
   comments: 3
   details: The pull request zerocracy/pages-action#560 with 2 HoC created by @renovate[bot]
     was reviewed by @yegor256 after 2h22m and 0 comments.
+  done: 2026-12-13 17:24:10.341517078 Z
   hoc: 2
   is_human: 1
   issue: 560
@@ -18098,6 +18100,7 @@
   repository: 802720676
   review_comments: 0
   seconds: 8563
+  tombstone: 2026-12-13 17:24:10.390397106 Z
   what: code-review-was-rewarded
   when: 2026-04-01 18:52:33.609660541 Z
   where: github
@@ -18138,6 +18141,7 @@
   repository: 802720676
   review_comments: 0
   seconds: 9774
+  tombstone: 2026-12-13 17:24:10.392499268 Z
   what: code-was-contributed
   when: *189
   where: github
@@ -54408,7 +54412,7 @@
   events_were_scanned: 23301320153
   labels_were_scanned: 0
   latest_issue_was_found: 1
-  merges_were_scanned: 148
+  merges_were_scanned: 0
   min_issue_was_found: 120
   min_pull_was_found: 25
   repository: 1246623470
@@ -137386,7 +137390,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 65
+  min_issue_was_found: 68
   min_pull_was_found: 42
   repository: 1090089359
   types_were_scanned: 0
@@ -138356,18 +138360,18 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 222
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23299754911
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 20
-  merges_were_scanned: 240
+  merges_were_scanned: 0
   min_issue_was_found: 128
   min_pull_was_found: 163
   repository: 974194993
-  types_were_scanned: 217
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629220
@@ -145115,36 +145119,36 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1884
-  closures_were_checked: 1439
+  assignees_were_scanned: 2143
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23301093378
   issues_were_scanned: 1396
-  labels_were_scanned: 1899
+  labels_were_scanned: 0
   latest_issue_was_found: 315
-  merges_were_scanned: 2042
+  merges_were_scanned: 2116
   min_issue_was_found: 1852
   min_pull_was_found: 862
   repository: 798641472
-  types_were_scanned: 938
+  types_were_scanned: 1070
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 651
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23300919715
   issues_were_scanned: 0
-  labels_were_scanned: 736
+  labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 735
+  merges_were_scanned: 0
   min_issue_was_found: 497
   min_pull_was_found: 249
   repository: 840215648
-  types_were_scanned: 0
+  types_were_scanned: 438
   what: iterate
   where: github
 - _id: 2629843
@@ -145545,18 +145549,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1178
-  closures_were_checked: 0
+  assignees_were_scanned: 1255
+  closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 23301065127
   issues_were_scanned: 1225
-  labels_were_scanned: 1869
+  labels_were_scanned: 2152
   latest_issue_was_found: 317
-  merges_were_scanned: 951
+  merges_were_scanned: 1273
   min_issue_was_found: 1902
   min_pull_was_found: 870
   repository: 820463873
-  types_were_scanned: 1763
+  types_were_scanned: 1827
   what: iterate
   where: github
 - _id: 2629882
@@ -146202,18 +146206,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1250
+  assignees_were_scanned: 1390
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23300913521
   issues_were_scanned: 1382
-  labels_were_scanned: 1766
+  labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 0
+  merges_were_scanned: 1202
   min_issue_was_found: 1743
   min_pull_was_found: 753
   repository: 802720676
-  types_were_scanned: 1482
+  types_were_scanned: 1670
   what: iterate
   where: github
 - _id: 2629939
@@ -146348,18 +146352,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 854
+  assignees_were_scanned: 919
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23301409743
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 771
+  merges_were_scanned: 976
   min_issue_was_found: 1178
   min_pull_was_found: 814
   repository: 799113787
-  types_were_scanned: 649
+  types_were_scanned: 811
   what: iterate
   where: github
 - _id: 2630023
@@ -146384,18 +146388,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2190
-  closures_were_checked: 1966
+  assignees_were_scanned: 2394
+  closures_were_checked: 2458
   earliest_issue_was_found: 1
   events_were_scanned: 30042906410
   issues_were_scanned: 2725
-  labels_were_scanned: 0
+  labels_were_scanned: 1702
   latest_issue_was_found: 1073
-  merges_were_scanned: 3141
+  merges_were_scanned: 3318
   min_issue_was_found: 3213
   min_pull_was_found: 1624
   repository: 799177290
-  types_were_scanned: 3002
+  types_were_scanned: 3275
   what: iterate
   where: github
 - _id: 2630036
@@ -146410,7 +146414,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 21
+  min_issue_was_found: 22
   min_pull_was_found: 39
   repository: 1081929119
   types_were_scanned: 0
@@ -146420,7 +146424,7 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 1466
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 29916014235
@@ -146431,7 +146435,7 @@
   min_issue_was_found: 0
   min_pull_was_found: 1212
   repository: 728758275
-  types_were_scanned: 0
+  types_were_scanned: 1266
   what: iterate
   where: github
 - _id: 2630038
@@ -660856,27 +660860,6 @@
   when: 2026-12-11 14:49:53.000000000 Z
   where: github
   who: 263808434
-- _id: 2661304
-  _job: 117043
-  _time: 2026-12-11 16:23:49.988780934 Z
-  _version: 0.19.16/0.61.1/0.17.23
-  analyzers: 18
-  text: |-
-    The average reward per task (16.3 points) is staying still.
-    The average punishment per task (7.0 points) is decreasing (R=-0.21).
-    The average number of builds per week (8255.8) is increasing (R=0.55).
-    The average number of commits per week (147.8) is increasing (R=0.54).
-    The average bugs accepted per month (324.0) is increasing (R=0.48).
-    The average monthly punishment (305 points) is increasing (R=0.17).
-    The average monthly wage (18.0 points) is increasing (R=0.56).
-    The average issue cycle time (2w2d) is increasing (R=0.28).
-    The average pull cycle time (1w4d) is increasing (R=0.20).
-    The average number of releases per month (0.5) is decreasing (R=-0.34).
-    The average monthly turnover (18.0 developers) is increasing (R=0.23).
-    The average weekly cost of HoC (1.12 points) is decreasing (R=0.41).
-    The average monthly zents/points ratio (0.83) is decreasing (R=-0.20).
-  what: assessment
-  when: 2026-12-11 16:23:50.022779956 Z
 - _id: 2661305
   _job: 117043
   _time: 2026-12-11 16:24:14.370465363 Z
@@ -677324,7 +677307,7 @@
   succeeded_builds: 7
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-13 07:27:37.000000000 Z
+  when: &8592 2026-12-13 07:27:37.000000000 Z
   where: github
   who: 29139614
 - _id: 2662317
@@ -677350,7 +677333,7 @@
   succeeded_builds: 7
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-13 08:39:16.000000000 Z
+  when: &8593 2026-12-13 08:39:16.000000000 Z
   where: github
   who: 29139614
 - _id: 2662318
@@ -677784,3 +677767,62 @@
   total_stars: 118
   what: dimensions-of-terrain
   when: 2026-12-13 17:03:10.918971556 Z
+- _id: 2662352
+  _job: 117990
+  _time: 2026-12-13 17:22:33.894870053 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  analyzers: 18
+  text: |-
+    The average reward per task (16.2 points) is staying still.
+    The average punishment per task (7.0 points) is decreasing (R=-0.43).
+    The average number of builds per week (8255.8) is increasing (R=0.55).
+    The average number of commits per week (147.8) is increasing (R=0.54).
+    The average bugs accepted per month (360.0) is increasing (R=0.43).
+    The average monthly punishment (420 points) is increasing (R=0.43).
+    The average monthly wage (18.0 points) is increasing (R=0.67).
+    The average issue cycle time (2w2d) is increasing (R=0.28).
+    The average pull cycle time (1w4d) is increasing (R=0.18).
+    The average number of releases per month (0.5) is decreasing (R=-0.34).
+    The average monthly turnover (19.0 developers) is decreasing (R=-0.14).
+    The average weekly cost of HoC (1.13 points) is decreasing (R=0.40).
+    The average monthly zents/points ratio (0.81) is staying still.
+  what: assessment
+  when: 2026-12-13 17:22:33.918636639 Z
+- _id: 2662353
+  _job: 117990
+  _time: 2026-12-13 17:22:41.074186273 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 3
+  details: The pull request zerocracy/zerocracy-mcp-server#244 with 11 HoC created
+    by @renovate[bot] was merged by @renovate[bot] after 6h of being in review and
+    3 comments.
+  hoc: 11
+  is_human: 0
+  issue: 244
+  merger: 29139614
+  repository: 974194993
+  review_comments: 0
+  seconds: 21655
+  what: code-was-contributed
+  when: *8592
+  where: github
+  who: 29139614
+- _id: 2662354
+  _job: 117990
+  _time: 2026-12-13 17:22:42.173327479 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 3
+  details: The pull request zerocracy/zerocracy-mcp-server#245 with 11 HoC created
+    by @renovate[bot] was merged by @renovate[bot] after 7h12m of being in review
+    and 3 comments.
+  hoc: 11
+  is_human: 0
+  issue: 245
+  merger: 29139614
+  repository: 974194993
+  review_comments: 0
+  seconds: 25946
+  what: code-was-contributed
+  when: *8593
+  where: github
+  who: 29139614
