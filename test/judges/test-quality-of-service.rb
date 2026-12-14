@@ -24,7 +24,7 @@ class TestQualityOfService < Jp::Test
       }
     )
     stub_request(:get, 'https://api.github.com/repos/foo/foo').to_return(
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0 }.to_json, headers: {
+      body: { id: 42, full_name: 'foo/foo', default_branch: 'master', open_issues: 0 }.to_json, headers: {
         'Content-Type': 'application/json',
         'X-RateLimit-Remaining' => '999'
       }
@@ -169,7 +169,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -396,6 +396,30 @@ class TestQualityOfService < Jp::Test
     end
   end
 
+  def test_release_window_quota_after_one_comparison_leaves_both_metrics_for_retry
+    $loog = Loog::NULL
+    load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { false }
+    octo.define_singleton_method(:releases) do |_repo|
+      [3, 2, 1].map { |v| { tag_name: "v#{v}", published_at: Time.utc(2025, 1, v) } }
+    end
+    available = 1
+    octo.define_singleton_method(:compare) do |_repo, _first, _last|
+      raise(Fbe::OffQuota, 'core quota exhausted') if available.zero?
+      available -= 1
+      { files: [{ changes: 7 }], total_commits: 2 }
+    end
+    fact = Struct.new(:since, :when).new(Time.utc(2025, 1, 2), Time.utc(2025, 1, 4))
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        assert_empty(some_release_hoc_size(fact))
+        available = 2
+        assert_equal({ some_release_hoc_size: [7, 7], some_release_commits_size: [2, 2] }, some_release_hoc_size(fact))
+      end
+    end
+  end
+
   def test_some_release_hoc_size_stops_at_first_release_older_than_window
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
@@ -504,7 +528,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_workflow_runs(
       [
         {
@@ -609,8 +633,7 @@ class TestQualityOfService < Jp::Test
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     timed = []
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
@@ -619,7 +642,7 @@ class TestQualityOfService < Jp::Test
             run_started_at: Time.parse('2024-08-07T10:00:00Z')
           },
           {
-            id: 43, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 43, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T11:00:00Z')
           }
         ]
@@ -649,7 +672,7 @@ class TestQualityOfService < Jp::Test
       Array.new(60) do |index|
         {
           id: index + 1,
-          status: 'completed',
+          head_branch: 'master', status: 'completed',
           conclusion: conclusions[index % conclusions.length],
           workflow_id: 101,
           run_started_at: started - 3_600
@@ -657,17 +680,16 @@ class TestQualityOfService < Jp::Test
       end
     runs.push(
       {
-        id: 61, status: 'completed', conclusion: 'failure',
+        id: 61, head_branch: 'master', status: 'completed', conclusion: 'failure',
         workflow_id: 101, run_started_at: started
       },
       {
-        id: 62, status: 'completed', conclusion: 'success',
+        id: 62, head_branch: 'master', status: 'completed', conclusion: 'success',
         workflow_id: 101, run_started_at: started + 3_600
       }
     )
     timed = []
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| { workflow_runs: runs } }
     octo.define_singleton_method(:workflow_run_usage) do |_, id|
       timed << id
@@ -698,8 +720,7 @@ class TestQualityOfService < Jp::Test
   def test_skips_repo_on_not_found_workflow_runs
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| raise(Octokit::NotFound) }
     fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
     Fbe.stub(:octo, octo) do
@@ -713,8 +734,7 @@ class TestQualityOfService < Jp::Test
   def test_skips_repo_on_forbidden_workflow_runs
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| raise(Octokit::Forbidden) }
     fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
     Fbe.stub(:octo, octo) do
@@ -728,17 +748,16 @@ class TestQualityOfService < Jp::Test
   def test_skips_run_on_not_found_workflow_run_usage
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
           {
-            id: 1, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T10:00:00Z')
           },
           {
-            id: 2, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T11:00:00Z')
           }
         ]
@@ -760,17 +779,16 @@ class TestQualityOfService < Jp::Test
   def test_skips_run_on_forbidden_workflow_run_usage
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
           {
-            id: 1, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T10:00:00Z')
           },
           {
-            id: 2, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T11:00:00Z')
           }
         ]
@@ -795,13 +813,18 @@ class TestQualityOfService < Jp::Test
     seed = Random.new_seed
     secs = Random.new(seed).rand(1..3_600)
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 3_600 }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started + 3_600
+          }
         ]
       }
     end
@@ -822,13 +845,18 @@ class TestQualityOfService < Jp::Test
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 3_600 }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started + 3_600
+          }
         ]
       }
     end
@@ -851,13 +879,18 @@ class TestQualityOfService < Jp::Test
     seed = Random.new_seed
     secs = Random.new(seed).rand(1..3_600)
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 3_600 }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started + 3_600
+          }
         ]
       }
     end
@@ -878,13 +911,12 @@ class TestQualityOfService < Jp::Test
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     seed = Random.new_seed
     ms = Random.new(seed).rand(1..999)
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
           {
-            id: 1, status: 'completed', conclusion: 'success', workflow_id: 101,
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
             run_started_at: Time.parse('2024-08-07T10:00:00Z')
           }
         ]
@@ -907,13 +939,18 @@ class TestQualityOfService < Jp::Test
     random = Random.new(seed)
     durations = { 1 => random.rand(500..999), 2 => random.rand(1..499) }
     started = Time.parse('2024-08-07T10:00:00Z')
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) do |*|
       {
         workflow_runs: [
-          { id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started },
-          { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started }
+          {
+            id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+            run_started_at: started
+          },
+          {
+            id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+            run_started_at: started
+          }
         ]
       }
     end
@@ -934,21 +971,32 @@ class TestQualityOfService < Jp::Test
     load(File.join(__dir__, '../../judges/quality-of-service/some_build_success_rate.rb'))
     started = Time.parse('2024-08-07T10:00:00Z')
     runs = [
-      { id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started },
-      { id: 2, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 1_000 },
-      { id: 3, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started + 3_000 },
-      { id: 4, status: 'completed', conclusion: 'success', workflow_id: 101, run_started_at: started + 5_000 }
+      {
+        id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+        run_started_at: started
+      },
+      {
+        id: 2, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+        run_started_at: started + 100
+      },
+      {
+        id: 3, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+        run_started_at: started + 3_000
+      },
+      {
+        id: 4, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 101,
+        run_started_at: started + 5_000
+      }
     ]
-    durations = { 1 => 200, 2 => 100, 3 => 300, 4 => 100 }
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    durations = { 1 => 200_000, 2 => 100_750, 3 => 300_000, 4 => 100_000 }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| { workflow_runs: runs } }
-    octo.define_singleton_method(:workflow_run_usage) { |_, id| { run_duration_ms: durations[id] * 1_000 } }
+    octo.define_singleton_method(:workflow_run_usage) { |_, id| { run_duration_ms: durations[id] } }
     fact = Struct.new(:since, :when).new(Time.parse('2024-08-02T21:00:00Z'), Time.parse('2024-08-09T21:00:00Z'))
     Fbe.stub(:octo, octo) do
       Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
         metrics = some_build_success_rate(fact)
-        assert_equal([900, 1800], metrics[:some_build_mttr])
+        assert_equal([0.75, 1800], metrics[:some_build_mttr])
       end
     end
   end
@@ -959,12 +1007,16 @@ class TestQualityOfService < Jp::Test
     started = Time.parse('2024-08-07T10:00:00Z')
     stop = Time.parse('2024-08-09T21:00:00Z')
     recovery = Time.parse('2024-08-10T12:00:00Z')
-    runs = [{ id: 1, status: 'completed', conclusion: 'failure', workflow_id: 101, run_started_at: started }]
+    runs = [
+      {
+        id: 1, head_branch: 'master', status: 'completed', conclusion: 'failure', workflow_id: 101,
+        run_started_at: started
+      }
+    ]
     calls = []
-    octo = Object.new
-    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo = build_client
     octo.define_singleton_method(:repository_workflow_runs) { |*| { workflow_runs: runs } }
-    octo.define_singleton_method(:workflow_run_usage) { |*| { run_duration_ms: 300_000 } }
+    octo.define_singleton_method(:workflow_run_usage) { |*| { run_duration_ms: 300_250 } }
     octo.define_singleton_method(:with_disable_auto_paginate) { |&block| block.call(self) }
     octo.define_singleton_method(:workflow_runs) do |repo, wid, **kwargs|
       calls << { repo: repo, wid: wid, created: kwargs[:created], status: kwargs[:status] }
@@ -975,7 +1027,7 @@ class TestQualityOfService < Jp::Test
       Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
         metrics = some_build_success_rate(fact)
         assert_equal([{ repo: 'foo/foo', wid: 101, created: ">#{stop.utc.iso8601}", status: 'success' }], calls)
-        assert_equal([266_100], metrics[:some_build_mttr])
+        assert_equal([266_099.75], metrics[:some_build_mttr])
       end
     end
   end
@@ -985,7 +1037,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_workflow_runs(
       [
         {
@@ -1105,7 +1157,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_workflow_runs(
       [
         {
@@ -1195,7 +1247,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_some_hocs_and_files
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -1361,7 +1413,7 @@ class TestQualityOfService < Jp::Test
   def test_some_review_time_with_comments_reviews
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -1411,18 +1463,18 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            created_at: Time.parse('2024-08-20 22:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-01 22:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 51, number: 14, title: 'Awesome 14',
-            created_at: Time.parse('2024-08-23 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-04 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 52, number: 16, title: 'Awesome 16',
-            created_at: Time.parse('2024-08-25 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-06 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           }
         ]
       }
@@ -1456,7 +1508,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-22 10:00:00 UTC')
+          submitted_at: Time.parse('2024-08-03 10:00:00 UTC')
         },
         {
           id: 22_449_326,
@@ -1464,7 +1516,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-21 22:00:00 UTC')
+          submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
         }
       ]
     )
@@ -1477,7 +1529,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 15:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
         },
         {
           id: 22_449_330,
@@ -1492,7 +1544,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 17:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 17:30:00 UTC')
         },
         {
           id: 22_449_335,
@@ -1500,7 +1552,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 18:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 18:30:00 UTC')
         },
         {
           id: 22_449_336,
@@ -1508,7 +1560,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'rultor', id: 526_303, type: 'Bot' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 19:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 19:30:00 UTC')
         },
         {
           id: 22_449_337,
@@ -1516,7 +1568,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 20:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 20:30:00 UTC')
         },
         {
           id: 22_449_338,
@@ -1524,7 +1576,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 21:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 21:30:00 UTC')
         },
         {
           id: 22_449_339,
@@ -1532,7 +1584,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-23 22:30:00 UTC')
+          submitted_at: Time.parse('2024-08-04 22:30:00 UTC')
         }
       ]
     )
@@ -1548,8 +1600,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           body: 'Some comment 1',
-          created_at: Time.parse('2024-09-05 10:31:06 UTC'),
-          updated_at: Time.parse('2024-09-05 10:33:04 UTC'),
+          created_at: Time.parse('2024-08-08 10:31:06 UTC'),
+          updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
           author_association: 'MEMBER'
         },
         {
@@ -1560,8 +1612,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 2',
-          created_at: Time.parse('2024-09-05 11:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 11:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 11:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1572,8 +1624,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 3',
-          created_at: Time.parse('2024-09-05 15:55:07 UTC'),
-          updated_at: Time.parse('2024-09-05 15:55:07 UTC'),
+          created_at: Time.parse('2024-08-08 15:55:07 UTC'),
+          updated_at: Time.parse('2024-08-08 15:55:07 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1584,8 +1636,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 4',
-          created_at: Time.parse('2024-09-05 16:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 16:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 16:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 16:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1596,8 +1648,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 5',
-          created_at: Time.parse('2024-09-05 17:55:07 UTC'),
-          updated_at: Time.parse('2024-09-05 17:55:07 UTC'),
+          created_at: Time.parse('2024-08-08 17:55:07 UTC'),
+          updated_at: Time.parse('2024-08-08 17:55:07 UTC'),
           author_association: 'CONTRIBUTOR'
         }
       ]
@@ -1614,8 +1666,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'yegor256', id: 526_301, type: 'User' },
           body: 'Some comment 1',
-          created_at: Time.parse('2024-09-05 10:31:06 UTC'),
-          updated_at: Time.parse('2024-09-05 10:33:04 UTC'),
+          created_at: Time.parse('2024-08-08 10:31:06 UTC'),
+          updated_at: Time.parse('2024-08-08 10:33:04 UTC'),
           author_association: 'MEMBER'
         },
         {
@@ -1626,8 +1678,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 2',
-          created_at: Time.parse('2024-09-05 11:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 11:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 11:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 11:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1638,8 +1690,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 3',
-          created_at: Time.parse('2024-09-05 12:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 12:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 12:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 12:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1650,8 +1702,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 4',
-          created_at: Time.parse('2024-09-05 13:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 13:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 13:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 13:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         },
         {
@@ -1662,8 +1714,8 @@ class TestQualityOfService < Jp::Test
           commit_id: '11e3a0dd2d1',
           user: { login: 'Yegorov', id: 123_234_123, type: 'User' },
           body: 'Some comment 5',
-          created_at: Time.parse('2024-09-05 14:40:00 UTC'),
-          updated_at: Time.parse('2024-09-05 14:41:05 UTC'),
+          created_at: Time.parse('2024-08-08 14:40:00 UTC'),
+          updated_at: Time.parse('2024-08-08 14:41:05 UTC'),
           author_association: 'CONTRIBUTOR'
         }
       ]
@@ -1685,16 +1737,17 @@ class TestQualityOfService < Jp::Test
       assert_equal(Time.parse('2024-08-02 21:00:00 UTC'), f.since)
       assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
       assert_equal([505_800, 356_400], f['some_review_time'])
+      assert_equal([86_400, 12_600], f['some_time_to_first_review'])
       assert_equal([5, 0, 5], f['some_review_size'])
-      assert_equal([2, 3, 0], f['some_reviewers_per_pull'])
-      assert_equal([3, 8, 0], f['some_reviews_per_pull'])
+      assert_equal([1, 3, 0], f['some_reviewers_per_pull'])
+      assert_equal([2, 7, 0], f['some_reviews_per_pull'])
     end
   end
 
   def test_some_review_time_survives_not_found_pr
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -1744,18 +1797,18 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            created_at: Time.parse('2024-08-20 22:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-01 22:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 51, number: 14, title: 'Awesome 14',
-            created_at: Time.parse('2024-08-23 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-04 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           },
           {
             id: 52, number: 16, title: 'Awesome 16',
-            created_at: Time.parse('2024-08-25 12:00:00 UTC'),
-            pull_request: { merged_at: Time.parse('2024-08-27 18:30:00 UTC') }
+            created_at: Time.parse('2024-08-06 12:00:00 UTC'),
+            pull_request: { merged_at: Time.parse('2024-08-08 18:30:00 UTC') }
           }
         ]
       }
@@ -1781,7 +1834,7 @@ class TestQualityOfService < Jp::Test
           user: { login: 'yegor257', id: 526_302, type: 'User' },
           state: 'CHANGES_REQUESTED',
           author_association: 'CONTRIBUTOR',
-          submitted_at: Time.parse('2024-08-21 22:00:00 UTC')
+          submitted_at: Time.parse('2024-08-02 22:00:00 UTC')
         }
       ]
     )
@@ -1817,7 +1870,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_some_triage_time
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -1922,6 +1975,10 @@ class TestQualityOfService < Jp::Test
     insert_label_was_attached_fact(
       fb, where: 'gitlab', repository: 42, issue: 40, when: Time.parse('2024-08-04 11:10:00 UTC'), label: 'bug'
     )
+    fb.with(
+      what: 'label-was-attached', where: 'github', repository: 42, issue: 40, label: 'bug',
+      when: Time.parse('2024-08-04 11:10:00 UTC'), tombstone: 'yes'
+    )
     insert_label_was_attached_fact(
       fb, where: 'github', repository: 40, issue: 40, when: Time.parse('2024-08-04 11:10:00 UTC'), label: 'bug'
     )
@@ -1959,7 +2016,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -2045,7 +2102,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -2126,7 +2183,7 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_uses_default_threshold
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -2219,7 +2276,7 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_mixes_kept_and_filtered
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
       body: { total_count: 0, workflow_runs: [] }
@@ -2315,7 +2372,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_workflow_runs(
       [
         {
@@ -2471,7 +2528,7 @@ class TestQualityOfService < Jp::Test
   def test_fill_up_abandoned_facts_with_absent_since
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_workflow_runs(
       [
         {
@@ -2522,7 +2579,7 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
           }
         ]
       }
@@ -2610,7 +2667,7 @@ class TestQualityOfService < Jp::Test
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/search/issues?per_page=100&' \
       'q=repo:foo/foo%20type:issue%20created:2024-08-02T21:00:00Z..2024-08-30T21:00:00Z',
@@ -2686,7 +2743,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_some_backlog_size
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github(
       'https://api.github.com/search/issues?advanced_search=true&per_page=100&' \
       'q=repo:foo/foo%20type:issue%20created:*..2025-08-22%20(closed:%3E=2025-08-22%20OR%20state:open)',
@@ -2841,7 +2898,7 @@ class TestQualityOfService < Jp::Test
   def test_quality_of_service_fix_gap
     WebMock.disable_net_connect!
     rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_build_repository
     stub_github('https://api.github.com/repos/foo/foo/releases?per_page=100', body: [])
     %w[
       2025-09-01T15:00:00Z..2025-09-05T15:00:00Z
@@ -3076,6 +3133,19 @@ class TestQualityOfService < Jp::Test
 
   private
 
+  def stub_build_repository
+    stub_github(
+      'https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo', default_branch: 'master' }
+    )
+  end
+
+  def build_client
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo.define_singleton_method(:repository) { |*| { default_branch: 'master' } }
+    octo
+  end
+
   def stub_workflow_runs(workflow_runs)
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
@@ -3229,7 +3299,7 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
           }
         ]
       }
@@ -3242,7 +3312,7 @@ class TestQualityOfService < Jp::Test
         items: [
           {
             id: 50, number: 12, title: 'Awesome 12',
-            pull_request: { merged_at: Time.parse('2024-08-23 18:30:00 UTC') }
+            pull_request: { merged_at: Time.parse('2024-08-04 18:30:00 UTC') }
           }
         ]
       }
@@ -3256,7 +3326,7 @@ class TestQualityOfService < Jp::Test
       body: [
         {
           id: 22_449_329, body: 'Some text 1', state: 'CHANGES_REQUESTED',
-          author_association: 'CONTRIBUTOR', submitted_at: Time.parse('2024-08-23 15:30:00 UTC')
+          author_association: 'CONTRIBUTOR', submitted_at: Time.parse('2024-08-04 15:30:00 UTC')
         }
       ]
     )

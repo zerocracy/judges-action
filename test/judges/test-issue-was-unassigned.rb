@@ -9,6 +9,24 @@ require_relative '../test__helper'
 class TestIssueWasUnassigned < Jp::Test
   using SmartFactbase
 
+  def test_skips_an_assignment_without_a_time_and_processes_the_next_issue
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'user1' })
+    event = { id: 1, event: 'unassigned', assignee: { id: 421 }, created_at: '2025-10-02T00:00:00Z' }
+    first = stub_github('https://api.github.com/repos/foo/foo/issues/44/events?per_page=100', body: [event])
+    stub_github('https://api.github.com/repos/foo/foo/issues/45/events?per_page=100', body: [event])
+    fb = Factbase.new
+    fields = { what: 'issue-was-assigned', where: 'github', repository: 42, who: 421 }
+    fb.with(**fields, issue: 44).with(**fields, issue: 45, when: Time.utc(2025, 10, 1))
+    load_it('issue-was-unassigned', fb)
+    assert_not_requested(first)
+    assert_nil(fb.pick(issue: 44)['unassigned'])
+    assert_equal(Time.utc(2025, 10, 2), fb.pick(issue: 45).unassigned)
+  end
+
   def test_stops_watching_a_closed_issue
     WebMock.disable_net_connect!
     rate_limit_up
@@ -58,7 +76,10 @@ class TestIssueWasUnassigned < Jp::Test
       }
     )
     fb = Factbase.new
-    fb.with(_id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421)
+    fb.with(
+      _id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421,
+      when: Time.utc(2025, 10, 1)
+    )
     load_it('issue-was-unassigned', fb)
     assert_equal(1, fb.picks(what: 'issue-was-assigned').size)
     assert_nil(fb.pick(what: 'issue-was-assigned')['unassigned'])
@@ -86,7 +107,10 @@ class TestIssueWasUnassigned < Jp::Test
       ]
     )
     fb = Factbase.new
-    fb.with(_id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421)
+    fb.with(
+      _id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421,
+      when: Time.utc(2025, 10, 1)
+    )
     load_it('issue-was-unassigned', fb)
     assert_equal(1, fb.picks(what: 'issue-was-assigned').size)
     assert_nil(fb.pick(what: 'issue-was-assigned')['unassigned'])
@@ -166,7 +190,10 @@ class TestIssueWasUnassigned < Jp::Test
       body: { message: 'Resource not accessible by integration' }
     )
     fb = Factbase.new
-    fb.with(_id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421)
+    fb.with(
+      _id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421,
+      when: Time.utc(2025, 10, 1)
+    )
     load_it('issue-was-unassigned', fb)
     f = fb.query('(eq issue 44)').each.first
     refute_nil(f)
@@ -181,7 +208,10 @@ class TestIssueWasUnassigned < Jp::Test
     rate_limit_up
     stub_github('https://api.github.com/repositories/42', status: 404, body: { message: 'Not Found' })
     fb = Factbase.new
-    fb.with(_id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421)
+    fb.with(
+      _id: 1, what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421,
+      when: Time.utc(2025, 10, 1)
+    )
     load_it('issue-was-unassigned', fb)
     assert(
       fb.one?(what: 'issue-was-assigned', repository: 42, stale: 'repository', who: 421),

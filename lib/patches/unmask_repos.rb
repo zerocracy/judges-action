@@ -18,6 +18,7 @@ module Fbe
         global:, options:, loog:, epoch:, kickoff:, quota_aware:, lifetime_aware:, timeout_aware:
       )
       repos = []
+      listings = {}
       octo = Fbe.octo(loog:, global:, options:)
       masks = (options.repositories || '').split(',')
       masks.reject { |m| m.start_with?('-') }.each do |mask|
@@ -27,7 +28,7 @@ module Fbe
         end
         re = Fbe.mask_to_regex(mask)
         org = mask.split('/')[0]
-        list =
+        list = listings[org.downcase] ||=
           begin
             begin
               octo.organization_repositories(org, type: 'all')

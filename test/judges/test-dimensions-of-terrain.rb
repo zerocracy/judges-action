@@ -952,6 +952,7 @@ class TestDimensionsOfTerrain < Jp::Test
       ], truncated: true
       }
     )
+    stub_github('https://api.github.com/repos/foo/big/git/trees/a', body: { sha: 'a', tree: [], truncated: true })
     stub_github('https://api.github.com/repos/foo/big/contributors?per_page=100', body: [])
     stub_github(
       'https://api.github.com/search/commits?per_page=100&q=repo:foo/big%20author-date:%3E2024-08-30',

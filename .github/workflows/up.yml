@@ -7,8 +7,9 @@ name: up
   push:
     branches:
       - master
-    tags:
-      - '*'
+  release:
+    types:
+      - published
 permissions:
   contents: write
   pull-requests: write
@@ -19,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: master
           persist-credentials: false
       - uses: ./.github/actions/update-version
         with:

@@ -37,7 +37,7 @@ Fbe.conclude do
         (eq issue $issue)
         (eq repository $repository)
         (eq where $where)
-        (eq what '#{$judge}'))))"
+        (or (eq what '#{$judge}') (eq what 'pull-was-opened')))))"
   follow 'where repository issue'
   draw do |n, f|
     repo =
@@ -67,6 +67,7 @@ Fbe.conclude do
         )
         throw(:rollback)
       end
+    throw(:rollback) if json[:pull_request]
     n.what = $judge
     n.when = json[:created_at]
     Jp.author(n, json.dig(:user, :id))
