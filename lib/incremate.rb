@@ -18,7 +18,7 @@ def Jp.incremate(
   max_per_fact: nil,
   epoch: $epoch || Time.now, kickoff: $kickoff || Time.now
 )
-  return if max_per_fact&.zero?
+  return if max_per_fact && !max_per_fact.positive?
   evaluated = 0
   files = Dir.glob("#{prefix}_*.rb", base: dir)
   cursor = "_incremate_#{prefix}_cursor"
