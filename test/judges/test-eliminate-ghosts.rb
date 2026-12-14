@@ -4,10 +4,43 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require 'fbe/fb'
 require_relative '../test__helper'
 
 class TestEliminateGhosts < Jp::Test
   using SmartFactbase
+
+  def test_does_not_rescan_the_transaction_for_each_stale_user
+    WebMock.disable_net_connect!
+    rate_limit_up
+    fb = Factbase.new
+    25.times do |i|
+      fb.with(where: 'github', who: i + 1, stale: 'who')
+      fb.with(where: 'github', who: i + 1, stale: 'repository')
+    end
+    fb.with(where: 'gitlab', who: 1, stale: 'repository')
+    calls = []
+    original = fb.method(:txn)
+    counted =
+      lambda do |&block|
+        original.call do |tx|
+          query = tx.method(:query)
+          observed =
+            lambda do |term|
+              calls << term
+              query.call(term)
+            end
+          tx.stub(:query, observed) { block.call(tx) }
+        end
+      end
+    Fbe.stub(:fb, fb) do
+      fb.stub(:txn, counted) { load_it('eliminate-ghosts', fb) }
+    end
+    assert_equal(50, fb.picks(where: 'github', stale: 'who').size)
+    assert_equal(['repository'], fb.pick(where: 'gitlab')['stale'])
+    assert_equal(%w[repository who], fb.picks(where: 'github', who: 1).last['stale'])
+    assert_operator(calls.size, :<=, 2)
+  end
 
   def test_delete_who_if_user_not_found
     WebMock.disable_net_connect!
