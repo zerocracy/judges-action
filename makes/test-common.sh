@@ -36,7 +36,7 @@ run_entry_script() {
 # Usage: factbase_exists <name> [error_message]
 factbase_exists() {
     local name=$1
-    test -e "${name}.fb" || die "Expected factbase file '${name}.fb' was not created" "${2:-}"
+    test -f "${name}.fb" || die "Expected factbase file '${name}.fb' was not created" "${2:-}"
 }
 
 # Check that a pattern exists in the log
@@ -86,7 +86,7 @@ log_not_contains() {
 # Usage: file_exists <filename> [error_message]
 file_exists() {
     local file=$1
-    test -e "${file}" || die "Expected file '$file' was not created" "${2:-}"
+    test -f "${file}" || die "Expected file '$file' was not created" "${2:-}"
 }
 
 # Exit with formatted error message
