@@ -18,10 +18,17 @@ def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $lo
     next (finish if finish >= failed_at) if total == 1
     next if total > 1000
     pages = (total + 99) / 100
-    (1..pages).flat_map do |page|
-      break [] if Fbe.octo.off_quota?
-      octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)[:workflow_runs]
-    end.filter_map { |run| run[:updated_at] if run[:updated_at] >= failed_at }.min
+    runs =
+      (1..pages).flat_map do |page|
+        break [] if Fbe.octo.off_quota?
+        batch = octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)
+        break [] if batch[:total_count] && batch[:total_count] != total
+        batch[:workflow_runs] || []
+      end
+    next unless runs.size == total
+    ids = runs.filter_map { |run| run[:id] }
+    next unless ids.uniq.size == ids.size
+    runs.filter_map { |run| run[:updated_at] if run[:updated_at] >= failed_at }.min
   end
 rescue Octokit::NotFound, Octokit::Deprecated => e
   loog.info("No later runs of workflow ##{workflow} in #{repo}: #{e.message}")
