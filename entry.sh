@@ -305,7 +305,9 @@ fi
 echo "The total number of cycles to run is ${cycles}"
 
 pairs=$(mktemp)
-trash+=("${pairs}")
+churn_dir=$(mktemp -d)
+churn="${churn_dir}/churn.txt"
+trash+=("${pairs}" "${churn_dir}")
 declare -a flags=()
 for opt in "${options[@]}"; do
     if [[ "${opt}" == --option=github_token=* ]]; then
@@ -327,7 +329,7 @@ ${JUDGES} "${gopts[@]}" --hello update \
     --lib "${SELF}/lib" \
     --max-cycles "${cycles}" \
     --statistics \
-    --churn=churn.txt \
+    "--churn=${churn}" \
     "--options-file=${pairs}" \
     "${flags[@]}" \
     "${ALL_JUDGES}" \
@@ -364,7 +366,7 @@ else
         --timeout=0 \
         "--owner=${owner}" \
         "--meta=workflow_url:${owner}${GITHUB_RUN_ATTEMPT:+/attempts/${GITHUB_RUN_ATTEMPT}}" \
-        "--meta=churn:$(cat churn.txt)" \
+        "--meta=churn:$(cat "${churn}")" \
         "--meta=vitals_url:${VITALS_URL}" \
         "--meta=duration:$(($(uptime_seconds) - start))" \
         "--meta=action_version:${action_version}" \
@@ -372,7 +374,7 @@ else
         "${name}" "${fb}"
 fi
 
-churn_val=$(cat churn.txt 2>/dev/null || echo '0i/0d/0a')
+churn_val=$(cat "${churn}" 2>/dev/null || echo '0i/0d/0a')
 fb_size=$(ruby -e "require 'factbase'; f=Factbase.new; f.import(File.binread(ARGV[0])); puts f.size" "$fb" 2>/dev/null || echo '0')
 
 echo "judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
