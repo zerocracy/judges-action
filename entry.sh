@@ -378,8 +378,12 @@ fb_size=$(ruby -e "require 'factbase'; f=Factbase.new; f.import(File.binread(ARG
 echo "judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
 
 if [ -n "${GITHUB_STEP_SUMMARY}" ]; then
+    summary_has_text=false
+    if [ -s "${GITHUB_STEP_SUMMARY}" ]; then
+        summary_has_text=true
+    fi
     {
-        if [ -s "${GITHUB_STEP_SUMMARY}" ]; then
+        if [ "${summary_has_text}" = true ]; then
             printf '\n\n'
         fi
         echo "## zerocracy run"
