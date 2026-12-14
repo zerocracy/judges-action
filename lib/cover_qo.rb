@@ -8,11 +8,15 @@ require 'fbe/if_absent'
 require_relative 'jp'
 require_relative 'today'
 
+def Jp.qowindows(judge)
+  "(and (eq what '#{judge}') (absent stale) (absent tombstone) (exists since) (exists when) (gt when since))"
+end
+
 def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
   today ||= Jp.today
   slice = days * 24 * 60 * 60
   return unless slice.positive?
-  facts = Fbe.fb.query("(and (eq what '#{judge}') (exists since) (exists when) (gt when since))").each.sort_by(&:since)
+  facts = Fbe.fb.query(Jp.qowindows(judge)).each.sort_by(&:since)
   last = facts.map(&:when).max
   if last.nil?
     Fbe.fb.insert.then do |n|
