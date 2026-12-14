@@ -49,6 +49,9 @@ def some_release_hoc_size(fact)
         end
       hocs << compare[:files].sum { |file| file[:changes] }
       commits << compare[:total_commits]
+    rescue Octokit::Conflict => e
+      $loog.warn("Cannot compare #{repo}@#{first[:tag_name]}..#{last[:tag_name]} yet: #{e.message}")
+      return {}
     end
   end
   {
