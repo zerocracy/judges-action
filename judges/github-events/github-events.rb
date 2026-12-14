@@ -57,7 +57,13 @@ Fbe.iterate do
 
   def self.contributors(fact, repo, since, compared)
     list = Set.new
-    if since
+    base = compared&.[](:base_commit)
+    if since || (
+      base && %w[ahead identical].include?(compared[:status]) &&
+        compared[:commits].is_a?(Array) && compared[:commits].size == compared[:total_commits]
+    )
+      root = base&.dig(:author, :id)
+      list << root if !since && root
       (compared || {}).fetch(:commits, []).each do |commit|
         author = commit.dig(:author, :id)
         list << author if author
