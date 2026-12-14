@@ -1021,6 +1021,48 @@ class TestGithubEvents < Jp::Test
     assert_requested(:get, 'https://api.github.com/repos/zerocracy/fbe/compare/0.0.1...0.0.5?per_page=100', times: 1)
   end
 
+  def test_forbidden_predecessor_does_not_turn_a_release_into_the_first_one
+    WebMock.disable_net_connect!
+    rate_limit_up
+    fb = Factbase.new
+    previous = fb.insert
+    previous.where = 'github'
+    previous.repository = 42
+    previous.what = 'release-published'
+    previous.release = 12
+    previous.when = Time.utc(2025, 3, 1)
+    stub_event(
+      {
+        id: '105', type: 'ReleaseEvent', created_at: Time.utc(2025, 3, 2),
+        actor: { id: 7 }, repo: { id: 42, name: 'foo/foo' },
+        payload: { action: 'published', release: { id: 13, tag_name: 'v2', name: 'second' } }
+      }
+    )
+    base = 'https://api.github.com/repos/foo/foo'
+    stub_github('https://api.github.com/user/7', body: { id: 7, login: 'author' })
+    stub_github("#{base}/releases/12", status: 403, body: { message: 'Forbidden' })
+    stub_github("#{base}/commits?per_page=1", body: [{ sha: 'abc123' }])
+    stub_github("#{base}/contributors?per_page=100", body: [{ id: 8 }])
+    stub_github(
+      "#{base}/compare/abc123...v2?per_page=100",
+      body: { total_commits: 31, commits: [], files: [{ changes: 99 }] }
+    )
+    load_it('github-events', fb)
+    assert_equal(0, fb.query('(eq release 13)').count)
+    stub_github("#{base}/releases/12", body: { id: 12, tag_name: 'v1' })
+    stub_github(
+      "#{base}/compare/v1...v2?per_page=100",
+      body: { total_commits: 1, commits: [{ sha: 'cde123', author: { id: 9 } }], files: [{ changes: 7 }] }
+    )
+    load_it('github-events', fb)
+    assert_equal(1, fb.query('(eq release 13)').count)
+    current = fb.query('(eq release 13)').each.first
+    assert_equal(1, current.commits)
+    assert_equal(7, current.hoc)
+    assert_equal([9], current['contributors'])
+    assert_not_requested(:get, "#{base}/commits?per_page=1")
+  end
+
   def test_release_contributors_no_tag_with_id
     WebMock.disable_net_connect!
     rate_limit_up
