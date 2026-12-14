@@ -48,12 +48,14 @@ Fbe.consider(
   ).each.map(&:issue)
   issues.sort!
   next if issues.empty?
-  must = (issues.min..issues.max).to_a
-  missing = must - issues
+  count = issues.last - issues.first + 1 - issues.size
+  missing = issues.each_cons(2).lazy.flat_map { |a, b| ((a + 1)...b).lazy }
+  buried = nil
   added = []
   checked = []
   missing.each do |i|
-    next if ts.has?('github', r.repository, i)
+    buried ||= ts.issues('github', r.repository).to_set
+    next if buried.include?(i)
     json =
       begin
         Fbe.octo.issue(repo, i)
@@ -113,18 +115,18 @@ Fbe.consider(
         end
       end
       f.details = "The missing #{type} #{Fbe.issue(f)} has been opened by #{Jp.mention(f)}."
-      $loog.info("The #{type} #{Fbe.issue(f)} is not tombstoned among #{ts.issues('github', r.repository).count}")
+      $loog.info("The #{type} #{Fbe.issue(f)} is not tombstoned among #{buried.size}")
       $loog.info("Missing #{type} #{Fbe.issue(f)} was found opened #{f.when.ago} ago")
     end
     added << i
     break if added.size > 16
   end
-  if missing.empty?
+  if count.zero?
     $loog.info("No missing issues in #{repo}")
   else
     $loog.info(
       [
-        "Checked #{checked.size} out of #{missing.count} missing issues",
+        "Checked #{checked.size} out of #{count} missing issues",
         "in #{repo}, #{added.count} facts added:",
         added.joined(max: 8)
       ].join(' ')
