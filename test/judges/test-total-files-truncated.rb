@@ -37,6 +37,27 @@ class TestTotalFilesTruncated < Jp::Test
     end
   end
 
+  def test_missing_listings_do_not_establish_a_zero_file_count
+    $options = Judges::Options.new({ 'repositories' => 'foo/one' })
+    $loog = Loog::NULL
+    load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_files.rb'))
+    paths = {
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /repos/foo/one' => { size: 100, default_branch: 'main' }
+    }
+    count =
+      lambda do |listing|
+        $global = {}
+        paths['GET /repos/foo/one/git/trees/main?recursive=true'] = listing
+        Jp::FakeGithub.new(paths).run do
+          Fbe.stub(:unmask_repos, proc { |&b| b.call('foo/one') }) { total_files(nil) }
+        end
+      end
+    assert_empty(count.call(sha: 'root', truncated: false))
+    assert_empty(count.call(sha: 'root', tree: nil))
+    assert_equal({ total_files: 0 }, count.call(sha: 'root', tree: []))
+  end
+
   def test_says_that_the_whole_total_is_dropped
     $judge = 'dimensions-of-terrain'
     $loog = Loog::Buffer.new
