@@ -75,6 +75,30 @@ class TestBuildDurationFromJobs < Jp::Test
     end
   end
 
+  def test_repeated_job_ids_cannot_fill_a_missing_slot_in_an_attempt
+    start = Time.utc(2026, 2, 5, 12)
+    run = { id: 8, run_started_at: start, run_attempt: 2 }
+    path = '/repos/org/project/actions/runs/8/attempts/2/jobs'
+    first = (1..100).map { |id| { id:, completed_at: (start + id).iso8601 } }
+    last = { id: 101, completed_at: (start + 120).iso8601 }
+    [[[first.last], nil], [[first.last, last], 120], [[last], 120]].each do |page, expected|
+      server = Jp::FakeGithub.new(
+        'GET /repos/org/project/actions/runs/8/timing' => 410,
+        "GET #{path}?per_page=100" => [
+          200, { total_count: 101, jobs: first }, { 'Link' => %(<#{path}?page=2&per_page=100>; rel="next") }
+        ],
+        "GET #{path}?page=2&per_page=100" => { total_count: 101, jobs: page }
+      )
+      server.run do
+        Fbe.stub(:octo, Octokit::Client.new(auto_paginate: true)) do
+          elapsed = Jp.duration('org/project', run)
+          expected ? assert_equal(expected, elapsed) : assert_nil(elapsed)
+        end
+      end
+      assert_includes(server.requests, "GET #{path}?page=2&per_page=100")
+    end
+  end
+
   def test_no_content_timing_uses_the_attempt_jobs
     assert_equal(17, duration_from_response(204))
   end
