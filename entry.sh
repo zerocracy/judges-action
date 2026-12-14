@@ -388,6 +388,6 @@ if [ -n "${GITHUB_STEP_SUMMARY}" ]; then
         echo "| Facts | ${fb_size} |"
         echo "| Duration | $(($(uptime_seconds) - start))s |"
         echo "| Owner | ${owner} |"
-        echo "| Vitals | [View](${VITALS_URL}) |"
+        echo "| Vitals | [View](<${VITALS_URL//|/%7C}>) |"
     } >> "${GITHUB_STEP_SUMMARY}" || echo "Failed to write the run report to ${GITHUB_STEP_SUMMARY} (non-critical)"
 fi
