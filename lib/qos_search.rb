@@ -5,6 +5,7 @@
 
 require 'faraday'
 require 'fbe/octo'
+require 'fbe/over'
 require_relative 'jp'
 
 Jp::SEARCH_WINDOW_SECONDS = 60
@@ -38,11 +39,13 @@ def Jp.qosearch(query, method: :search_issues, **)
   end
   if @scount[jg] >= Jp::SEARCH_WINDOW_BUDGET
     rest = Jp::SEARCH_WINDOW_SECONDS - (now - @swstart[jg])
+    return if Fbe.over?(epoch: ($epoch || now) - rest, kickoff: ($kickoff || now) - rest, quota_aware: false)
     $loog.info(
       "[#{jg}] Search API budget of #{Jp::SEARCH_WINDOW_BUDGET} calls " \
       "per #{Jp::SEARCH_WINDOW_SECONDS}s is spent, sleeping #{rest.ceil}s"
     )
     sleep(rest)
+    return if Fbe.over?(quota_aware: false)
     @swstart[jg] = Time.now
     @scount[jg] = 0
   end
