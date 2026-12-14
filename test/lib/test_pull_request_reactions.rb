@@ -10,6 +10,36 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestPullRequestReactions < Jp::Test
+  def test_repeated_comment_ids_do_not_inflate_metrics_or_reaction_lookups
+    $options = Judges::Options.new({})
+    $global = {}
+    $loog = Loog::NULL
+    review = { id: 51, user: { id: 10 } }
+    issue = { id: 51, user: { id: 11 } }
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } },
+      'GET /repos/foo/foo/pulls/6/comments?per_page=100' => [review, review, review.merge(id: 52)],
+      'GET /repos/foo/foo/issues/6/comments?per_page=100' => [issue, issue],
+      'GET /repos/foo/foo/issues/comments/51/reactions' => [{ user: { id: 12 }, content: 'heart' }],
+      'GET /repos/foo/foo/pulls/comments/51/reactions' => [{ user: { id: 12 }, content: '+1' }],
+      'GET /repos/foo/foo/pulls/comments/52/reactions' => []
+    )
+    yielded = []
+    info =
+      server.run do
+        Fbe.stub(:github_graph, nil) do
+          Jp.comments_info({ number: 6, user: { id: 11 } }, repo: 'foo/foo') { |items| yielded.concat(items) }
+        end
+      end
+    assert_equal(3, info[:comments])
+    assert_equal(2, info[:comments_to_code])
+    assert_equal(1, info[:comments_by_author])
+    assert_equal(2, info[:comments_by_reviewers])
+    assert_equal(2, info[:comments_appreciated])
+    assert_equal([51, 52], yielded.map { |item| item[:id] })
+    assert_equal(3, server.requests.count { |path| path.end_with?('/reactions') })
+  end
+
   def test_counts_only_the_positive_reactions
     $options = Judges::Options.new({})
     $global = {}
