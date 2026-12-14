@@ -23,6 +23,22 @@ class TestGithubEventAttributes < Jp::Test
     assert_equal('feature-branch', fb.pick(what: 'pull-was-closed').branch)
   end
 
+  def test_dates_an_approval_at_submission_time
+    fb = scan(
+      'PullRequestReviewEvent',
+      {
+        action: 'created', pull_request: { number: 44 },
+        review: { state: 'approved', submitted_at: '2025-09-30T11:59:58Z' }
+      },
+      'GET /repos/foo/foo/pulls/44' => pull
+    )
+    assert_equal(Time.utc(2025, 9, 30, 11, 59, 58), fb.pick(what: 'pull-was-reviewed').when)
+  end
+
+  def test_keeps_the_event_time_when_submission_time_is_missing
+    assert_equal(Time.utc(2025, 9, 30, 12), review.when)
+  end
+
   def test_records_the_commit_count_of_a_reviewed_pull
     assert_equal(5, review.commits, 'the review fact must keep the pull commit count')
   end
