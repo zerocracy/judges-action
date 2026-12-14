@@ -56,7 +56,15 @@ if [ -n "${INPUT_TOKEN}" ]; then
     echo "::add-mask::${INPUT_TOKEN}"
 fi
 
-if [ "${INPUT_VERBOSE}" == 'true' ]; then
+enabled() {
+    case "$1" in
+        true|True|TRUE) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+dry_run=$(printenv "INPUT_DRY-RUN" || true)
+if enabled "${INPUT_VERBOSE}"; then
     set -x
 fi
 
@@ -95,7 +103,7 @@ if [[ ! "${name}" =~ ^[a-z][a-z0-9-]{1,23}$ ]]; then
     exit 1
 fi
 
-if [ -z "${INPUT_TOKEN}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+if [ -z "${INPUT_TOKEN}" ] && ! enabled "${dry_run}"; then
     echo "The 'token' plugin parameter is not set."
     echo "We stop here, since all further operations will fail anyway."
     echo "By the way, if you want to run it in 'dry' mode,"
@@ -108,7 +116,7 @@ export GLI_DEBUG=true
 cd "${SELF}"
 
 declare -a gopts=(--echo)
-if [ "${INPUT_VERBOSE}" == 'true' ]; then
+if enabled "${INPUT_VERBOSE}"; then
     gopts+=('--verbose')
 else
     echo "Since 'verbose' is not set to 'true', you will not see detailed logs"
@@ -157,7 +165,7 @@ fi
 
 options+=("--option=action_version=${VERSION}")
 options+=("--option=vitals_url=${VITALS_URL}")
-if [ "$(printenv "INPUT_FAIL-FAST" || echo 'false')" == 'true' ]; then
+if enabled "$(printenv "INPUT_FAIL-FAST" || true)"; then
     options+=("--fail-fast");
     echo "Since 'fail-fast' is set to 'true', we will stop after the first failure"
 else
@@ -174,7 +182,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+if enabled "${dry_run}"; then
     ALL_JUDGES=$(mktemp -d)
     trash+=("${ALL_JUDGES}")
     options+=("--no-expect-judges")
@@ -241,7 +249,7 @@ if [ "${cache_min_age}" == "false" ]; then
 fi
 
 owner="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+if enabled "${dry_run}"; then
     echo "We are in 'dry' mode; skipping 'pull'"
 else
     ${JUDGES} "${gopts[@]}" pull \
@@ -259,7 +267,7 @@ if [ -n "${sqlite}" ]; then
     sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
     options+=("--option=sqlite_cache=${sqlite}");
     echo "Using SQLite for HTTP caching: ${sqlite}"
-    if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+    if ! enabled "${dry_run}"; then
         ${JUDGES} "${gopts[@]}" download \
             "--token=${INPUT_TOKEN}" \
             "--owner=${owner}" \
@@ -333,7 +341,7 @@ ${JUDGES} "${gopts[@]}" --hello update \
     "${ALL_JUDGES}" \
     "${fb}"
 
-if [ -e "${sqlite}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+if [ -e "${sqlite}" ] && ! enabled "${dry_run}"; then
     ${JUDGES} "${gopts[@]}" upload \
         "--token=${INPUT_TOKEN}" \
         "--owner=${owner}" \
@@ -356,7 +364,7 @@ else
     action_version=${VERSION}
 fi
 
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+if enabled "${dry_run}"; then
     echo "We are in 'dry' mode; skipping 'push'"
 else
     ${JUDGES} "${gopts[@]}" push \
