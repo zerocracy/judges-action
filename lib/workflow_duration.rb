@@ -11,7 +11,7 @@ def Jp.duration(repo, run)
   begin
     usage = Fbe.octo.workflow_run_usage(repo, run[:id])
     ms = usage[:run_duration_ms] if usage.respond_to?(:to_hash)
-    return ms.fdiv(1000) if ms
+    return ms.fdiv(1000) if ms.is_a?(Numeric) && ms.finite? && !ms.negative?
   rescue Octokit::NotFound, Octokit::Deprecated
     raise unless attempt
   end
