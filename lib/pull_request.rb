@@ -77,7 +77,7 @@ def Jp.comments_info(pr, repo: nil)
               GRAPHQL
             )&.to_h&.dig('repository', 'pullRequest', 'reviewThreads')
             break if data.nil? || data['nodes'].nil?
-            total += data['nodes'].count { |n| n['isResolved'] }
+            total += data['nodes'].count { |n| n && n['isResolved'] }
             break unless data.dig('pageInfo', 'hasNextPage')
             nxt = data.dig('pageInfo', 'endCursor')
             break if nxt.nil? || nxt == cursor
