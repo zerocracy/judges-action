@@ -24,10 +24,12 @@ def some_release_interval(fact)
         next
       end
     dates = []
+    seen = Set.new
     releases.each do |json|
       next if json[:published_at].nil?
       next if json[:published_at] > fact.when
       break if json[:published_at] < fact.since
+      next if json[:id] && !seen.add?(json[:id])
       dates << json[:published_at]
     end
     dates.sort!
