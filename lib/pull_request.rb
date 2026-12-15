@@ -219,7 +219,10 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
     end
   grouped = comments&.group_by { |comment| comment[:pull_request_review_id] }
   grouped = nil if grouped&.key?(nil)
+  seen = Set.new
+  counted = Set.new
   found.sum do |review|
+    next 0 if review[:id] && !seen.add?(review[:id])
     next 0 if review.dig(:user, :id) == author
     items =
       begin
@@ -235,6 +238,7 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
         []
       end
     items.count do |comment|
+      next false if comment[:id] && !counted.add?(comment[:id])
       comment.dig(:user, :id) != author && comment[:in_reply_to_id].nil? && Jp.suggests?(comment[:body])
     end
   end

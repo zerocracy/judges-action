@@ -10,6 +10,25 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestPullRequestSuggestions < Jp::Test
+  def test_counts_distinct_suggestions_when_reviews_and_comments_overlap
+    $options = Judges::Options.new({})
+    $global = {}
+    $loog = Loog::NULL
+    review = { id: 1, user: { id: 2 } }
+    suggestion = { id: 901, pull_request_review_id: 1, user: { id: 2 }, body: "```suggestion\nx = 1\n```" }
+    comments = [suggestion, suggestion.dup, suggestion.merge(id: 902)]
+    reviews = [review, review.dup]
+    assert_equal(2, Jp.count_suggestions('foo/foo', 77, 1, reviews, comments:))
+    count =
+      Jp::FakeGithub.new(
+        'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } },
+        'GET /repos/foo/foo/pulls/77/reviews/1/comments?per_page=100' => comments
+      ).run do
+        Jp.count_suggestions('foo/foo', 77, 1, reviews)
+      end
+    assert_equal(2, count)
+  end
+
   def test_counts_the_comment_that_suggests_a_change
     $options = Judges::Options.new({})
     $global = {}
