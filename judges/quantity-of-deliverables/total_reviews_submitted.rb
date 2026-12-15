@@ -25,6 +25,7 @@ def total_reviews_submitted(fact)
       cursor = json['next_cursor']
       raise(GraphQL::Client::Error, 'Pull request pagination did not advance') unless cursor && cursors.add?(cursor)
     end
+    queue.uniq!
     pages = Set.new
     until queue.empty?
       pulls = Fbe.github_graph.pull_request_reviews(owner, name, pulls: queue.shift(10))
