@@ -27,6 +27,22 @@ class TestIssueWasUnassigned < Jp::Test
     assert_equal(Time.utc(2025, 10, 2), fb.pick(issue: 45).unassigned)
   end
 
+  def test_watches_an_assignment_made_after_an_earlier_closure
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'user1' })
+    event = { id: 1, event: 'unassigned', assignee: { id: 421 }, created_at: '2025-10-03T00:00:00Z' }
+    request = stub_github('https://api.github.com/repos/foo/foo/issues/44/events?per_page=100', body: [event])
+    fb = Factbase.new
+    fields = { where: 'github', repository: 42, issue: 44 }
+    fb.with(**fields, what: 'issue-was-closed', when: Time.utc(2025, 10, 1))
+      .with(**fields, what: 'issue-was-assigned', who: 421, when: Time.utc(2025, 10, 2))
+    load_it('issue-was-unassigned', fb)
+    assert_requested(request, times: 1)
+    assert_equal(Time.utc(2025, 10, 3), fb.pick(what: 'issue-was-assigned').unassigned)
+  end
+
   def test_stops_watching_a_closed_issue
     WebMock.disable_net_connect!
     rate_limit_up

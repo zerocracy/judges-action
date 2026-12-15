@@ -25,6 +25,7 @@ Fbe.consider(
           (eq what 'issue-was-closed')
           (eq what 'pull-was-merged')
           (eq what 'pull-was-closed'))
+        (or (absent when) (gte when $when))
         (eq issue $issue)
         (eq repository $repository)
         (eq where $where)))
