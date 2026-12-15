@@ -32,6 +32,20 @@ class TestSameSecondAssignment < Jp::Test
     assert_nil(unassignment([['unassigned', 0], ['assigned', 0, 422]]))
   end
 
+  def test_keeps_one_fact_for_a_same_second_pair_across_repeated_scans
+    fb = Factbase.new
+    fb.with(what: 'issue-was-opened', where: 'github', repository: 42, issue: 44, who: 421, when: stamp - 3_600)
+    github([['unassigned', 0], ['assigned', 0]]).run do
+      3.times do
+        load_it('issue-was-assigned', fb, loog: Loog::NULL)
+        load_it('issue-was-unassigned', fb, loog: Loog::NULL)
+      end
+    end
+    facts = fb.picks(what: 'issue-was-assigned')
+    assert_equal(1, facts.size, 'every scan recorded the same assignment once again')
+    assert_equal([stamp], facts.first['unassigned'])
+  end
+
   private
 
   def stamp
@@ -39,20 +53,23 @@ class TestSameSecondAssignment < Jp::Test
   end
 
   def unassignment(events)
-    path = 'GET /repos/foo/foo/issues/44/events?per_page=100'
-    server = Jp::FakeGithub.new(
+    server = github(events)
+    fb = Factbase.new
+    fb.with(what: 'issue-was-assigned', where: 'github', repository: 42, issue: 44, who: 421, when: stamp)
+    server.run { load_it('issue-was-unassigned', fb, loog: Loog::NULL) }
+    assert_includes(server.requests, 'GET /repos/foo/foo/issues/44/events?per_page=100')
+    fb.pick(issue: 44)['unassigned']&.first
+  end
+
+  def github(events)
+    Jp::FakeGithub.new(
       'GET /rate_limit' => { rate: { remaining: 1000 }, resources: { search: { remaining: 30, limit: 30 } } },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /user/421' => { id: 421, login: 'user1' },
-      path => events.each_with_index.map do |(event, offset, who), index|
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => events.each_with_index.map do |(event, offset, who), index|
         { id: 400 + index, event:, assignee: { id: who || 421 }, created_at: (stamp + offset).iso8601 }
       end
     )
-    fb = Factbase.new
-    fb.with(what: 'issue-was-assigned', where: 'github', repository: 42, issue: 44, who: 421, when: stamp)
-    server.run { load_it('issue-was-unassigned', fb, loog: Loog::NULL) }
-    assert_includes(server.requests, path)
-    fb.pick(issue: 44)['unassigned']&.first
   end
 end
