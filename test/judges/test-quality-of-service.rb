@@ -2013,9 +2013,7 @@ class TestQualityOfService < Jp::Test
 
   def test_some_triage_time_filters_auto_labels
     WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
+    rate_limit_up
     stub_build_repository
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=100',
@@ -2093,7 +2091,7 @@ class TestQualityOfService < Jp::Test
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
       load_it('quality-of-service', fb)
       f = fb.query('(eq what "quality-of-service")').each.first
-      assert_nil(f['some_triage_time'])
+      assert_equal([7_200.0], f['some_triage_time'])
     end
   end
 
