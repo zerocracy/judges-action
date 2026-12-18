@@ -2,11 +2,12 @@
 - added: 8
   cycles: 1
   deleted: 8
+  error: deadlock; recursive locking
   inserted: 8
-  seconds: 1108.044428698
+  seconds: 1116.036924473
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-18 06:22:22.885234098 Z
+  when: 2026-12-18 07:50:47.829270980 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -52254,11 +52255,11 @@
   events_were_scanned: 23733369345
   labels_were_scanned: 210
   latest_issue_was_found: 1
-  merges_were_scanned: 81
+  merges_were_scanned: 0
   min_issue_was_found: 184
   min_pull_was_found: 28
   repository: 1246623470
-  types_were_scanned: 142
+  types_were_scanned: 54
   what: iterate
   where: github
 - _id: 2616566
@@ -135233,10 +135234,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 37
+  min_issue_was_found: 38
   min_pull_was_found: 43
   repository: 1090089359
-  types_were_scanned: 0
+  types_were_scanned: 74
   what: iterate
   where: github
 - _id: 2628882
@@ -136214,7 +136215,7 @@
   min_issue_was_found: 214
   min_pull_was_found: 164
   repository: 974194993
-  types_were_scanned: 128
+  types_were_scanned: 58
   what: iterate
   where: github
 - _id: 2629220
@@ -142701,10 +142702,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 213
+  min_issue_was_found: 223
   min_pull_was_found: 238
   repository: 849726475
-  types_were_scanned: 353
+  types_were_scanned: 256
   what: iterate
   where: github
 - _id: 2629820
@@ -142953,46 +142954,46 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 113
+  min_issue_was_found: 115
   min_pull_was_found: 98
   repository: 1084843345
-  types_were_scanned: 115
+  types_were_scanned: 48
   what: iterate
   where: github
 - _id: 2629840
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2054
+  assignees_were_scanned: 750
   closures_were_checked: 1439
   earliest_issue_was_found: 1
   events_were_scanned: 23909710645
   issues_were_scanned: 1396
-  labels_were_scanned: 0
+  labels_were_scanned: 1899
   latest_issue_was_found: 315
-  merges_were_scanned: 1980
+  merges_were_scanned: 2122
   min_issue_was_found: 1872
   min_pull_was_found: 863
   repository: 798641472
-  types_were_scanned: 1293
+  types_were_scanned: 1400
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 658
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23925024522
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 156
-  merges_were_scanned: 652
-  min_issue_was_found: 672
+  merges_were_scanned: 0
+  min_issue_was_found: 675
   min_pull_was_found: 250
   repository: 840215648
-  types_were_scanned: 732
+  types_were_scanned: 299
   what: iterate
   where: github
 - _id: 2629843
@@ -143002,12 +143003,12 @@
   assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 23918321669
+  events_were_scanned: 23936746821
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 182
+  min_issue_was_found: 0
   min_pull_was_found: 158
   repository: 857659265
   types_were_scanned: 0
@@ -143393,18 +143394,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 619
+  assignees_were_scanned: 861
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 30403638553
   issues_were_scanned: 1225
-  labels_were_scanned: 1790
+  labels_were_scanned: 2171
   latest_issue_was_found: 317
-  merges_were_scanned: 2100
+  merges_were_scanned: 2287
   min_issue_was_found: 2144
   min_pull_was_found: 871
   repository: 820463873
-  types_were_scanned: 683
+  types_were_scanned: 830
   what: iterate
   where: github
 - _id: 2629882
@@ -144050,18 +144051,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1216
+  assignees_were_scanned: 1557
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23899500350
   issues_were_scanned: 1382
   labels_were_scanned: 1778
   latest_issue_was_found: 386
-  merges_were_scanned: 1698
+  merges_were_scanned: 0
   min_issue_was_found: 1821
   min_pull_was_found: 754
   repository: 802720676
-  types_were_scanned: 1483
+  types_were_scanned: 1715
   what: iterate
   where: github
 - _id: 2629939
@@ -144196,18 +144197,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 685
+  assignees_were_scanned: 919
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 30484714315
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 0
-  min_issue_was_found: 1247
+  merges_were_scanned: 976
+  min_issue_was_found: 1249
   min_pull_was_found: 815
   repository: 799113787
-  types_were_scanned: 812
+  types_were_scanned: 902
   what: iterate
   where: github
 - _id: 2630023
@@ -144232,18 +144233,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 3377
-  closures_were_checked: 1966
+  assignees_were_scanned: 1476
+  closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 30499519788
+  events_were_scanned: 30511974477
   issues_were_scanned: 2725
-  labels_were_scanned: 2975
+  labels_were_scanned: 0
   latest_issue_was_found: 1073
-  merges_were_scanned: 3321
+  merges_were_scanned: 0
   min_issue_was_found: 3311
   min_pull_was_found: 1625
   repository: 799177290
-  types_were_scanned: 1390
+  types_were_scanned: 1655
   what: iterate
   where: github
 - _id: 2630036
@@ -144261,7 +144262,7 @@
   min_issue_was_found: 24
   min_pull_was_found: 41
   repository: 1081929119
-  types_were_scanned: 0
+  types_were_scanned: 63
   what: iterate
   where: github
 - _id: 2630037
@@ -144279,7 +144280,7 @@
   min_issue_was_found: 1252
   min_pull_was_found: 1214
   repository: 728758275
-  types_were_scanned: 1209
+  types_were_scanned: 835
   what: iterate
   where: github
 - _id: 2630038
@@ -698108,9 +698109,28 @@
   issue: 374
   repository: 849726475
   review: 2026-12-18 02:27:24.000000000 Z
+  review_comments: 0
   succeeded_builds: 7
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-18 05:45:55.000000000 Z
+  when: &8912 2026-12-18 05:45:55.000000000 Z
+  where: github
+  who: 29139614
+- _id: 2663718
+  _job: 119309
+  _time: 2026-12-18 07:00:43.526047415 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 4
+  details: The pull request zerocracy/swarm-template#374 with 2 HoC created by @renovate[bot]
+    was merged by @renovate[bot] after 6h32m of being in review and 4 comments.
+  hoc: 2
+  is_human: 0
+  issue: 374
+  merger: 29139614
+  repository: 849726475
+  review_comments: 0
+  seconds: 23542
+  what: code-was-contributed
+  when: *8912
   where: github
   who: 29139614
