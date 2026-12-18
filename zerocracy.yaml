@@ -2,14 +2,12 @@
 - added: 8
   cycles: 1
   deleted: 8
-  error:
-  - 'Failure in repository #820463873 at #1620: end of file reached'
-  - 'Judge find-all-issues stopped by timeout after 8m45s: execution expired'
+  error: deadlock; recursive locking
   inserted: 8
-  seconds: 1210.82459458
+  seconds: 1136.753601003
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-18 04:21:58.935759148 Z
+  when: 2026-12-18 04:50:29.347260057 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -52251,17 +52249,17 @@
   _job: 26289720596
   _time: 2026-05-22 13:13:35.591411775 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 137
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23733369345
-  labels_were_scanned: 210
+  labels_were_scanned: 0
   latest_issue_was_found: 1
-  merges_were_scanned: 0
+  merges_were_scanned: 81
   min_issue_was_found: 182
   min_pull_was_found: 28
   repository: 1246623470
-  types_were_scanned: 198
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2616566
@@ -136206,18 +136204,18 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 222
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 23918656484
+  events_were_scanned: 23925018732
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 20
-  merges_were_scanned: 0
+  merges_were_scanned: 249
   min_issue_was_found: 213
   min_pull_was_found: 164
   repository: 974194993
-  types_were_scanned: 217
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629220
@@ -142696,15 +142694,15 @@
   _job: 28942503745
   _time: 2026-07-08 12:32:05.116979411 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 351
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 23918629931
+  events_were_scanned: 23925021226
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 211
+  min_issue_was_found: 212
   min_pull_was_found: 238
   repository: 849726475
   types_were_scanned: 0
@@ -142948,7 +142946,7 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.341111974 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 111
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 30317765170
@@ -142966,36 +142964,36 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1233
-  closures_were_checked: 1439
+  assignees_were_scanned: 1406
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23909710645
   issues_were_scanned: 1396
-  labels_were_scanned: 1899
+  labels_were_scanned: 0
   latest_issue_was_found: 315
-  merges_were_scanned: 2122
+  merges_were_scanned: 0
   min_issue_was_found: 1871
   min_pull_was_found: 863
   repository: 798641472
-  types_were_scanned: 871
+  types_were_scanned: 1002
   what: iterate
   where: github
 - _id: 2629842
   _job: 28953721970
   _time: 2026-07-08 15:19:35.116182688 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 742
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 23918266791
+  events_were_scanned: 23925024522
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 744
   latest_issue_was_found: 156
-  merges_were_scanned: 0
+  merges_were_scanned: 652
   min_issue_was_found: 671
   min_pull_was_found: 250
   repository: 840215648
-  types_were_scanned: 637
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629843
@@ -143396,18 +143394,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1619
-  closures_were_checked: 0
+  assignees_were_scanned: 2051
+  closures_were_checked: 955
   earliest_issue_was_found: 1
   events_were_scanned: 30403638553
   issues_were_scanned: 1225
-  labels_were_scanned: 1869
+  labels_were_scanned: 2171
   latest_issue_was_found: 317
-  merges_were_scanned: 1475
+  merges_were_scanned: 1640
   min_issue_was_found: 2139
   min_pull_was_found: 871
   repository: 820463873
-  types_were_scanned: 2153
+  types_were_scanned: 2316
   what: iterate
   where: github
 - _id: 2629882
@@ -144053,18 +144051,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 640
+  assignees_were_scanned: 810
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 23899500350
   issues_were_scanned: 1382
-  labels_were_scanned: 1778
+  labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1826
+  merges_were_scanned: 0
   min_issue_was_found: 1821
   min_pull_was_found: 754
   repository: 802720676
-  types_were_scanned: 977
+  types_were_scanned: 1086
   what: iterate
   where: github
 - _id: 2629939
@@ -144199,18 +144197,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1240
+  assignees_were_scanned: 1457
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 30484714315
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 976
+  merges_were_scanned: 1131
   min_issue_was_found: 1247
   min_pull_was_found: 815
   repository: 799113787
-  types_were_scanned: 1465
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630023
@@ -144235,18 +144233,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2622
-  closures_were_checked: 1966
+  assignees_were_scanned: 2823
+  closures_were_checked: 2458
   earliest_issue_was_found: 1
-  events_were_scanned: 30484843735
+  events_were_scanned: 30499519788
   issues_were_scanned: 2725
-  labels_were_scanned: 2975
+  labels_were_scanned: 3506
   latest_issue_was_found: 1073
-  merges_were_scanned: 2771
+  merges_were_scanned: 2896
   min_issue_was_found: 3311
   min_pull_was_found: 1625
   repository: 799177290
-  types_were_scanned: 2994
+  types_were_scanned: 3239
   what: iterate
   where: github
 - _id: 2630036
@@ -144271,7 +144269,7 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1244
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 30417503933
@@ -144279,10 +144277,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 888
   merges_were_scanned: 0
-  min_issue_was_found: 1245
+  min_issue_was_found: 1246
   min_pull_was_found: 1214
   repository: 728758275
-  types_were_scanned: 1273
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630038
@@ -697971,6 +697969,7 @@
     points if there were less than **24** hits-of-code. Then, make sure the reward
     is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 25
+  href: https://github.com/zerocracy/zerocracy-mcp-server/issues/278/#issuecomment-7830092346
   is_human: 1
   issue: 278
   repository: 974194993
@@ -698008,6 +698007,7 @@
     points if there were less than **24** hits-of-code. Then, make sure the reward
     is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 6
+  href: https://github.com/zerocracy/zerocracy-mcp-server/issues/277/#issuecomment-7830092829
   is_human: 1
   issue: 277
   repository: 974194993
@@ -698045,6 +698045,7 @@
     points if there were less than **24** hits-of-code. Then, make sure the reward
     is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 2
+  href: https://github.com/zerocracy/swarm-template/issues/374/#issuecomment-7830093467
   is_human: 1
   issue: 374
   repository: 849726475
@@ -698082,6 +698083,7 @@
     points if there were less than **24** hits-of-code. Then, make sure the reward
     is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 2
+  href: https://github.com/zerocracy/baza.rb/issues/788/#issuecomment-7830094152
   is_human: 1
   issue: 788
   repository: 840215648
@@ -698110,6 +698112,7 @@
   is_human: 0
   issue: 787
   repository: 840215648
+  review_comments: 0
   succeeded_builds: 9
   suggestions: 0
   what: pull-was-merged
