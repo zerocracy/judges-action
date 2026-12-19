@@ -26,6 +26,7 @@ def some_issue_lifetime(fact)
         found[:items].map do |json|
           next if json[:closed_at].nil?
           next if json[:created_at].nil?
+          next if json[:closed_at] < json[:created_at]
           json[:closed_at] - json[:created_at]
         end
     end
