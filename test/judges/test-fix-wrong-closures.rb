@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require 'fbe/overwrite'
 require_relative '../test__helper'
 
 class TestFixWrongClosures < Jp::Test
