@@ -87,5 +87,10 @@ def Jp.incremate(
     fact._id = (Fbe.fb.query('(max _id)').one || 0) + 1
     @schedules[[dir, prefix, fact['_id']]] = schedule
   end
+  id = fact['_id'].first
+  unless Fbe.fb.query("(eq _id #{id})").each.take(2).one?
+    $loog.warn("Cannot persist #{cursor} because the metric fact has no unique ID (#{id})")
+    return
+  end
   Fbe.overwrite(fact, cursor, deferred)
 end
