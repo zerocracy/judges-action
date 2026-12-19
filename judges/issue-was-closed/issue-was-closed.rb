@@ -11,6 +11,7 @@ require 'fbe/who'
 require 'octokit'
 require 'tago'
 require_relative '../../lib/issue_was_lost'
+require_relative '../../lib/today'
 
 badges = %w[bug enhancement question]
 
@@ -87,7 +88,7 @@ Fbe.iterate do
         duplicate = true
         next
       end
-      nn.when = json[:closed_at] ? Time.parse(json[:closed_at].iso8601) : Time.now
+      nn.when = json[:closed_at] || Jp.today
       who = json.dig(:closed_by, :id)
       if who
         nn.who = who
