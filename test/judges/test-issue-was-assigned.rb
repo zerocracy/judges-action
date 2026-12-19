@@ -5,10 +5,32 @@
 
 require 'factbase'
 require 'fbe/octo'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestIssueWasAssigned < Jp::Test
   using SmartFactbase
+
+  def test_an_undated_assignment_does_not_block_the_next_event
+    fb = Factbase.new
+    fb.with(what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+    dated = Time.utc(2025, 10, 1)
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [
+        { id: 21, event: 'assigned', assignee: { id: 12 }, created_at: nil },
+        { id: 22, event: 'assigned', assignee: { id: 13 }, created_at: dated.iso8601 }
+      ],
+      'GET /user/13' => { id: 13, login: 'bob' }
+    )
+    server.run { load_it('issue-was-assigned', fb) }
+    assignments = fb.picks(what: 'issue-was-assigned', issue: 44)
+    assert_equal([13], assignments.map(&:who))
+    assert_equal(dated, assignments.first.when)
+    refute_includes(server.requests, 'GET /user/12')
+  end
 
   def test_reuses_repo_name_lookup_per_repo
     calls = Hash.new(0)
