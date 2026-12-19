@@ -12,6 +12,12 @@ require 'octokit'
 require_relative '../../lib/humans'
 require_relative '../../lib/issue_was_lost'
 
+comments =
+  lambda do |items|
+    seen = Set.new
+    Jp.human_comments(items).count { |item| item[:id].nil? || seen.add?(item[:id]) }
+  end
+
 Fbe.consider(
   "(and
     (or
@@ -122,7 +128,7 @@ Fbe.consider(
       n.author = pr.dig(:user, :id)
       count ||=
         begin
-          Jp.human_comments(Fbe.octo.issue_comments(repo, f.issue)).count
+          comments.call(Fbe.octo.issue_comments(repo, f.issue))
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("Issue comments not found for #{repo}##{f.issue}: #{e.message}")
           0
@@ -148,7 +154,7 @@ Fbe.consider(
       n.comments = count
       n.review_comments =
         begin
-          Jp.human_comments(Fbe.octo.pull_request_review_comments(repo, f.issue, review[:id])).count
+          comments.call(Fbe.octo.pull_request_review_comments(repo, f.issue, review[:id]))
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("Review comments not found for #{repo}##{f.issue}: #{e.message}")
           0
