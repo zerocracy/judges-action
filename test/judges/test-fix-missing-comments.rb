@@ -11,6 +11,32 @@ require_relative '../test__helper'
 class TestFixMissingComments < Jp::Test
   using SmartFactbase
 
+  def test_fills_missing_counts_without_appending_to_existing_measurements
+    fb = Factbase.new
+    fb.with(
+      what: 'pull-was-merged', repository: 42, issue: 44, where: 'github',
+      comments_by_author: 0, comments_to_code: 1, comments_appreciated: 0
+    )
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/pulls/44' => { number: 44, user: { id: 7 } },
+      'GET /repos/foo/foo/pulls/44/comments?per_page=100' => [{ id: 1, user: { id: 8, login: 'alice', type: 'User' } }],
+      'GET /repos/foo/foo/issues/44/comments?per_page=100' => [],
+      'GET /repos/foo/foo/pulls/comments/1/reactions' => []
+    )
+    server.run do
+      Fbe.stub(:github_graph, Fbe::Graph::Fake.new) { 2.times { load_it('fix-missing-comments', fb) } }
+    end
+    fact = fb.pick(issue: 44)
+    assert_equal([1], fact['comments'])
+    assert_equal([1], fact['comments_by_reviewers'])
+    assert_equal([1], fact['comments_to_code'])
+    assert_equal([0], fact['comments_by_author'])
+    assert_equal([0], fact['comments_appreciated'])
+    assert_equal(1, server.requests.count('GET /repos/foo/foo/pulls/44'))
+  end
+
   def test_rescues_forbidden_on_pull_lookup
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-merged', repository: 42, issue: 44, where: 'github')
