@@ -220,6 +220,7 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
   grouped = comments&.group_by { |comment| comment[:pull_request_review_id] }
   grouped = nil if grouped&.key?(nil)
   found.sum do |review|
+    next 0 if review[:state] == 'PENDING'
     next 0 if review.dig(:user, :id) == author
     items =
       begin
