@@ -15,6 +15,9 @@ Fbe.consider(
   "(and
     (eq what 'issue-was-assigned')
     (exists when)
+    (exists repository)
+    (exists issue)
+    (exists who)
     (absent unassigned)
     (absent stale)
     (absent tombstone)
