@@ -19,6 +19,10 @@ rescue StandardError => e
         "Failed to serialize context: #{je.message}"
       end
   end
-  loog.error("Additional context for '#{e.class}: #{e.message}':\n#{info}")
+  begin
+    loog.error("Additional context for '#{e.class}: #{e.message}':\n#{info}")
+  rescue IOError, SystemCallError
+    nil
+  end
   raise
 end
