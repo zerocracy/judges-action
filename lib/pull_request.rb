@@ -107,10 +107,23 @@ def Jp.appreciated?(reaction, comment)
   Jp::APPRECIATIONS.include?(reaction[:content].to_s)
 end
 
+def Jp.reactions
+  return yield(Fbe.octo) unless Fbe.octo.auto_paginate
+  Fbe.octo.with_disable_auto_paginate do |octo|
+    all = yield(octo).dup
+    pages = Set.new
+    while (link = octo.last_response.rels[:next]) && pages.add?(link.href)
+      all.concat(Fbe.octo.get(link.href))
+    end
+    seen = Set.new
+    all.select { |item| item[:id].nil? || seen.add?(item[:id]) }
+  end
+end
+
 def Jp.count_appreciated_comments(pr, issue_comments, code_comments, repo: nil)
   repo = pr.dig(:base, :repo, :full_name) if repo.nil?
   issue_comments.sum do |comment|
-    Fbe.octo.issue_comment_reactions(repo, comment[:id])
+    Jp.reactions { |octo| octo.issue_comment_reactions(repo, comment[:id]) }
       .count { |reaction| Jp.appreciated?(reaction, comment) }
   rescue Octokit::NotFound, Octokit::Deprecated => e
     $loog.info("Issue comment ##{comment[:id]} reactions don't exist in #{repo}: #{e.message}")
@@ -122,7 +135,7 @@ def Jp.count_appreciated_comments(pr, issue_comments, code_comments, repo: nil)
     )
     0
   end + code_comments.sum do |comment|
-    Fbe.octo.pull_request_review_comment_reactions(repo, comment[:id])
+    Jp.reactions { |octo| octo.pull_request_review_comment_reactions(repo, comment[:id]) }
       .count { |reaction| Jp.appreciated?(reaction, comment) }
   rescue Octokit::NotFound, Octokit::Deprecated => e
     $loog.info("Code comment ##{comment[:id]} reactions don't exist in #{repo}: #{e.message}")
