@@ -20,7 +20,9 @@ def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $lo
     pages = (total + 99) / 100
     (1..pages).flat_map do |page|
       break [] if Fbe.octo.off_quota?
-      octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)[:workflow_runs]
+      runs = octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)[:workflow_runs]
+      break [] if runs.nil? || runs.any? { |run| run[:updated_at].nil? }
+      runs
     end.filter_map { |run| run[:updated_at] if run[:updated_at] >= failed_at }.min
   end
 rescue Octokit::NotFound, Octokit::Deprecated => e
