@@ -23,6 +23,28 @@ class TestFakeGithub < Jp::Test
     end
   end
 
+  def test_no_content_has_no_length_or_body_and_head_keeps_only_the_get_length
+    body = { name: 'café' }
+    Jp::FakeGithub.new('GET /empty' => 204, 'GET /cached' => [304, body], 'HEAD /repos/foo/bar' => body).run do |url|
+      uri = URI(url)
+      ['GET /empty', 'GET /cached', 'HEAD /repos/foo/bar'].each do |request|
+        raw =
+          TCPSocket.open(uri.host, uri.port) do |socket|
+            socket.write("#{request} HTTP/1.1\r\nHost: #{uri.host}\r\n\r\n")
+            socket.read
+          end
+        headers, content = raw.split("\r\n\r\n", 2)
+        assert_empty(content, request)
+        if request == 'GET /empty'
+          assert_includes(headers, '204')
+          refute_includes(headers, 'Content-Length:')
+        else
+          assert_includes(headers, "Content-Length: #{body.to_json.bytesize}")
+        end
+      end
+    end
+  end
+
   def test_serves_array_body
     seed = Random.new_seed
     number = Random.new(seed).rand(1_000_000)
