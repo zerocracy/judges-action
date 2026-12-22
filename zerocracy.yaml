@@ -2,11 +2,16 @@
 - added: 8
   cycles: 1
   deleted: 8
+  error:
+  - 'Failure in repository #798641472 at #631: GET https://api.github.com/repos/yegor256/factbase/issues/631/timeline?per_page=100:
+    503 - No server is currently available to service your request. Sorry about that.
+    Please try resubmitting your request and contact us if the problem persists.'
+  - 'Judge find-all-issues stopped by timeout after 5m55s: execution expired'
   inserted: 8
-  seconds: 1119.029146885
+  seconds: 1221.386302603
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-22 14:49:57.972521402 Z
+  when: 2026-12-22 16:51:54.615415744 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -18010,6 +18015,7 @@
   is_human: 1
   issue: 1196
   repository: 728758275
+  tombstone: 2026-12-22 16:23:03.957475142 Z
   what: pull-was-opened
   when: 2026-04-10 15:02:21.000000000 Z
   where: github
@@ -50696,17 +50702,17 @@
   _job: 26289720596
   _time: 2026-05-22 13:13:35.591411775 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 198
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 24411484266
-  labels_were_scanned: 0
+  labels_were_scanned: 119
   latest_issue_was_found: 1
-  merges_were_scanned: 148
-  min_issue_was_found: 50
+  merges_were_scanned: 150
+  min_issue_was_found: 52
   min_pull_was_found: 28
   repository: 1246623470
-  types_were_scanned: 220
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2616566
@@ -133682,10 +133688,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 39
+  min_issue_was_found: 40
   min_pull_was_found: 43
   repository: 1090089359
-  types_were_scanned: 59
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2628882
@@ -134651,18 +134657,18 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 227
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 24400374013
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 239
   latest_issue_was_found: 20
-  merges_were_scanned: 0
+  merges_were_scanned: 251
   min_issue_was_found: 41
   min_pull_was_found: 164
   repository: 974194993
-  types_were_scanned: 43
+  types_were_scanned: 217
   what: iterate
   where: github
 - _id: 2629220
@@ -141144,13 +141150,13 @@
   earliest_issue_was_found: 1
   events_were_scanned: 30875847297
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 355
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 212
+  min_issue_was_found: 213
   min_pull_was_found: 238
   repository: 849726475
-  types_were_scanned: 229
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629820
@@ -141384,7 +141390,7 @@
   min_issue_was_found: 25
   min_pull_was_found: 188
   repository: 805238060
-  types_were_scanned: 68
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629837
@@ -141396,31 +141402,31 @@
   earliest_issue_was_found: 1
   events_were_scanned: 24005375803
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 65
   latest_issue_was_found: 1
   merges_were_scanned: 0
   min_issue_was_found: 111
   min_pull_was_found: 98
   repository: 1084843345
-  types_were_scanned: 38
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629840
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2143
-  closures_were_checked: 1439
+  assignees_were_scanned: 901
+  closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 24419887083
+  events_were_scanned: 24423943813
   issues_were_scanned: 1396
-  labels_were_scanned: 1584
+  labels_were_scanned: 630
   latest_issue_was_found: 315
-  merges_were_scanned: 1325
+  merges_were_scanned: 2059
   min_issue_was_found: 1948
   min_pull_was_found: 863
   repository: 798641472
-  types_were_scanned: 1498
+  types_were_scanned: 1820
   what: iterate
   where: github
 - _id: 2629842
@@ -141432,13 +141438,13 @@
   earliest_issue_was_found: 1
   events_were_scanned: 24400383607
   issues_were_scanned: 0
-  labels_were_scanned: 755
+  labels_were_scanned: 0
   latest_issue_was_found: 156
   merges_were_scanned: 758
-  min_issue_was_found: 765
+  min_issue_was_found: 767
   min_pull_was_found: 250
   repository: 840215648
-  types_were_scanned: 457
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629843
@@ -141839,18 +141845,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1178
-  closures_were_checked: 0
+  assignees_were_scanned: 1581
+  closures_were_checked: 955
   earliest_issue_was_found: 1
-  events_were_scanned: 24419890842
+  events_were_scanned: 24423940810
   issues_were_scanned: 1225
-  labels_were_scanned: 2358
+  labels_were_scanned: 1816
   latest_issue_was_found: 317
-  merges_were_scanned: 1361
-  min_issue_was_found: 2272
+  merges_were_scanned: 1712
+  min_issue_was_found: 2274
   min_pull_was_found: 871
   repository: 820463873
-  types_were_scanned: 1251
+  types_were_scanned: 1586
   what: iterate
   where: github
 - _id: 2629882
@@ -142496,18 +142502,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 986
+  assignees_were_scanned: 1390
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 30950992416
   issues_were_scanned: 1382
-  labels_were_scanned: 0
+  labels_were_scanned: 691
   latest_issue_was_found: 386
-  merges_were_scanned: 1704
+  merges_were_scanned: 1202
   min_issue_was_found: 1709
   min_pull_was_found: 754
   repository: 802720676
-  types_were_scanned: 884
+  types_were_scanned: 1156
   what: iterate
   where: github
 - _id: 2629939
@@ -142642,18 +142648,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 621
+  assignees_were_scanned: 919
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 24419921892
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 1449
   latest_issue_was_found: 299
-  merges_were_scanned: 1188
-  min_issue_was_found: 1381
+  merges_were_scanned: 771
+  min_issue_was_found: 1387
   min_pull_was_found: 815
   repository: 799113787
-  types_were_scanned: 858
+  types_were_scanned: 1211
   what: iterate
   where: github
 - _id: 2630023
@@ -142678,18 +142684,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2122
-  closures_were_checked: 1966
+  assignees_were_scanned: 2551
+  closures_were_checked: 1747
   earliest_issue_was_found: 1
-  events_were_scanned: 24421156793
+  events_were_scanned: 30967573904
   issues_were_scanned: 2725
-  labels_were_scanned: 0
+  labels_were_scanned: 3363
   latest_issue_was_found: 1073
-  merges_were_scanned: 3480
+  merges_were_scanned: 2466
   min_issue_was_found: 3430
   min_pull_was_found: 1625
   repository: 799177290
-  types_were_scanned: 1839
+  types_were_scanned: 2140
   what: iterate
   where: github
 - _id: 2630036
@@ -142707,25 +142713,25 @@
   min_issue_was_found: 21
   min_pull_was_found: 41
   repository: 1081929119
-  types_were_scanned: 42
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630037
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1497
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 24419912426
+  events_were_scanned: 24428172451
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 888
   merges_were_scanned: 0
-  min_issue_was_found: 1462
+  min_issue_was_found: 1463
   min_pull_was_found: 1214
   repository: 728758275
-  types_were_scanned: 683
+  types_were_scanned: 1287
   what: iterate
   where: github
 - _id: 2630038
@@ -144342,6 +144348,7 @@
   review_comments: 4
   succeeded_builds: 0
   suggestions: 1
+  tombstone: 2026-12-22 16:23:03.967604765 Z
   what: pull-was-merged
   when: &1607 2026-05-05 10:28:46.000000000 Z
   where: github
@@ -148101,6 +148108,7 @@
   repository: 728758275
   review_comments: 4
   seconds: 2143585
+  tombstone: 2026-12-22 16:23:03.969340733 Z
   what: code-was-contributed
   when: *1607
   where: github
@@ -157222,6 +157230,7 @@
   comments: 11
   details: The pull request zerocracy/baza#1196 with 182 HoC created by @yegorov0725
     was reviewed by @yegor256 after 0h39m and 1 comments.
+  done: 2026-12-22 16:23:03.914156493 Z
   hoc: 182
   is_human: 1
   issue: 1196
@@ -708059,11 +708068,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1480,
     the reward amount is 12.
-  greeting: 'Thanks for the contribution! You''ve earned +12 points for this: +24
-    as a basis; -8 for the lack of code review; -4 for too few (2) hits-of-code. Please,
-    [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming.
-    Your running score is [+7141](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don''t forget to check your [Zerocracy account](https://www.zerocracy.com/) too). '
   hoc: 2
   href: https://github.com/zerocracy/baza/issues/1480/#issuecomment-7954461997
   is_human: 1
@@ -708084,15 +708088,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1479,
     the reward amount is 16.
-  greeting: "Thanks for the contribution! \U0001F389 You've earned **+16 points**:
-    +24 as a basis, -8 for the lack of code review. [Keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)!
-    Your running score is now [+7157](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
-    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.\n\n<!--
-    Thanks for the contribution! You've earned +16 points for this: +24 as a basis;
-    -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    them coming. Your running score is [+7157](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ -->"
   hoc: 36
   href: https://github.com/zerocracy/baza/issues/1479/#issuecomment-7954462987
   is_human: 1
@@ -708113,20 +708108,6 @@
   comments: 1
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1471,
     the reward amount is 12.
-  greeting: "Hey, nice work on this one! \U0001F389 You've bagged **+12 points**:
-    that's **+24** as the starting basis, minus **8** since there wasn't any code
-    review this time, and another **-4** for keeping the contribution a bit light
-    at just **2** hits-of-code (policy asks for at least 30 to avoid that cut). Small
-    contributions and reviews both count toward your score, so maybe aim a bit bigger
-    and loop in a reviewer next time to boost those points! Keep [the momentum going](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    — your running score now sits at [+7169](https://zerocracy.github.io/judges-action/zerocracy-vitals.html),
-    and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/)
-    too.\n\n<!-- Thanks for the contribution! You've earned +12 points for this: +24
-    as a basis; -8 for the lack of code review; -4 for too few (2) hits-of-code. Please,
-    [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming.
-    Your running score is [+7169](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ -->"
   hoc: 2
   href: https://github.com/zerocracy/baza/issues/1471/#issuecomment-7954463982
   is_human: 1
@@ -708147,17 +708128,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1448,
     the reward amount is 24.
-  greeting: "Thanks for your contribution! \U0001F389 You've earned **+24 points**:
-    +24 as a basis, +8 for 117 hits-of-code, -8 for lack of code review, and -1 to
-    stay within the cap. [Keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)!
-    Your running score is now [+7193](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
-    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.\n\n<!--
-    Thanks for the contribution! You've earned +24 points for this: +24 as a basis;
-    +8 for the 117 hits-of-code that you wrote; -8 for the lack of code review; -1
-    to not go over the cap. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    them coming. Your running score is [+7193](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ -->"
   hoc: 117
   href: https://github.com/zerocracy/baza/issues/1448/#issuecomment-7954464999
   is_human: 1
@@ -708178,10 +708148,6 @@
   comments: 1
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1458,
     the reward amount is 12.
-  greeting: |-
-    Thanks for the contribution! You've earned **+12** points for this, calculated per our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html): **+24** as a basis; **-8** for the lack of code review (no reviews were provided); **-4** for contributing fewer than 30 hits-of-code (you had 10). Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7205](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (10) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7205](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 10
   href: https://github.com/zerocracy/baza/issues/1458/#issuecomment-7954465988
   is_human: 1
@@ -708202,24 +708168,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code review in yegor256/factbase#2152,
     the reward amount is 6.
-  greeting: "Thanks for the review! You've earned +6 points for this: +18 as a basis;
-    -8 for absolutely no comments posted; -4 for too few (22) hits-of-code.  Calculation
-    inputs: 22 hits-of-code; 0 review comments; self-review: no. Your running score
-    is [+7211](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't
-    forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  \n\n<details>\n<summary>Reward
-    policy</summary>\n\nAn author of every code review receives a bonus. Here is how
-    it's calculated: First, assume that _hoc_ is the total number of hits-of-code
-    in the contribution. Then, assume that _comments_ is the total number of comments
-    made by all reviewers. Then, assume that _self_ is 1 if the review was made for
-    their own code contribution, otherwise zero, and award **18** points. Then, deduct
-    **12** points if they reviewed their own contribution. Then, add **0.015** points
-    for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html),
-    but not more than **16** points. Then, deduct **5** points if there were less
-    than **9** comments made during review. Then, deduct **8** points if there were
-    absolutely no comments made during review. Then, add **0.375** points for each
-    comment during the review, but not more than **8** points. Then, deduct **4**
-    points if there were less than **24** hits-of-code. Then, make sure the reward
-    is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 22
   href: https://github.com/yegor256/factbase/issues/2152/#issuecomment-7954467150
   is_human: 1
@@ -708240,24 +708188,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code review in yegor256/judges#1464,
     the reward amount is 6.
-  greeting: "Thanks for the review! You've earned +6 points for this: +18 as a basis;
-    -8 for absolutely no comments posted; -4 for too few (19) hits-of-code.  Calculation
-    inputs: 19 hits-of-code; 0 review comments; self-review: no. Your running score
-    is [+7217](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't
-    forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  \n\n<details>\n<summary>Reward
-    policy</summary>\n\nAn author of every code review receives a bonus. Here is how
-    it's calculated: First, assume that _hoc_ is the total number of hits-of-code
-    in the contribution. Then, assume that _comments_ is the total number of comments
-    made by all reviewers. Then, assume that _self_ is 1 if the review was made for
-    their own code contribution, otherwise zero, and award **18** points. Then, deduct
-    **12** points if they reviewed their own contribution. Then, add **0.015** points
-    for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html),
-    but not more than **16** points. Then, deduct **5** points if there were less
-    than **9** comments made during review. Then, deduct **8** points if there were
-    absolutely no comments made during review. Then, add **0.375** points for each
-    comment during the review, but not more than **8** points. Then, deduct **4**
-    points if there were less than **24** hits-of-code. Then, make sure the reward
-    is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 19
   href: https://github.com/yegor256/judges/issues/1464/#issuecomment-7954468336
   is_human: 1
@@ -708278,24 +708208,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code review in yegor256/judges#1466,
     the reward amount is 6.
-  greeting: "Thanks for the review! You've earned +6 points for this: +18 as a basis;
-    -8 for absolutely no comments posted; -4 for too few (15) hits-of-code.  Calculation
-    inputs: 15 hits-of-code; 0 review comments; self-review: no. Your running score
-    is [+7223](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't
-    forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  \n\n<details>\n<summary>Reward
-    policy</summary>\n\nAn author of every code review receives a bonus. Here is how
-    it's calculated: First, assume that _hoc_ is the total number of hits-of-code
-    in the contribution. Then, assume that _comments_ is the total number of comments
-    made by all reviewers. Then, assume that _self_ is 1 if the review was made for
-    their own code contribution, otherwise zero, and award **18** points. Then, deduct
-    **12** points if they reviewed their own contribution. Then, add **0.015** points
-    for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html),
-    but not more than **16** points. Then, deduct **5** points if there were less
-    than **9** comments made during review. Then, deduct **8** points if there were
-    absolutely no comments made during review. Then, add **0.375** points for each
-    comment during the review, but not more than **8** points. Then, deduct **4**
-    points if there were less than **24** hits-of-code. Then, make sure the reward
-    is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 15
   href: https://github.com/yegor256/judges/issues/1466/#issuecomment-7954469356
   is_human: 1
@@ -708316,23 +708228,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code review in yegor256/judges#1470,
     the reward amount is 10.
-  greeting: "Thanks for the review! You've earned +10 points for this: +18 as a basis;
-    -8 for absolutely no comments posted.  Calculation inputs: 43 hits-of-code; 0
-    review comments; self-review: no. Your running score is [+7233](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ \n\n<details>\n<summary>Reward policy</summary>\n\nAn author of every code review
-    receives a bonus. Here is how it's calculated: First, assume that _hoc_ is the
-    total number of hits-of-code in the contribution. Then, assume that _comments_
-    is the total number of comments made by all reviewers. Then, assume that _self_
-    is 1 if the review was made for their own code contribution, otherwise zero, and
-    award **18** points. Then, deduct **12** points if they reviewed their own contribution.
-    Then, add **0.015** points for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html),
-    but not more than **16** points. Then, deduct **5** points if there were less
-    than **9** comments made during review. Then, deduct **8** points if there were
-    absolutely no comments made during review. Then, add **0.375** points for each
-    comment during the review, but not more than **8** points. Then, deduct **4**
-    points if there were less than **24** hits-of-code. Then, make sure the reward
-    is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 43
   href: https://github.com/yegor256/judges/issues/1470/#issuecomment-7954470357
   is_human: 1
@@ -708353,24 +708248,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code review in zerocracy/fbe#2081,
     the reward amount is 6.
-  greeting: "Thanks for the review! You've earned +6 points for this: +18 as a basis;
-    -8 for absolutely no comments posted; -4 for too few (19) hits-of-code.  Calculation
-    inputs: 19 hits-of-code; 0 review comments; self-review: no. Your running score
-    is [+7239](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't
-    forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  \n\n<details>\n<summary>Reward
-    policy</summary>\n\nAn author of every code review receives a bonus. Here is how
-    it's calculated: First, assume that _hoc_ is the total number of hits-of-code
-    in the contribution. Then, assume that _comments_ is the total number of comments
-    made by all reviewers. Then, assume that _self_ is 1 if the review was made for
-    their own code contribution, otherwise zero, and award **18** points. Then, deduct
-    **12** points if they reviewed their own contribution. Then, add **0.015** points
-    for each [hit-of-code](https://www.yegor256.com/2014/11/14/hits-of-code.html),
-    but not more than **16** points. Then, deduct **5** points if there were less
-    than **9** comments made during review. Then, deduct **8** points if there were
-    absolutely no comments made during review. Then, add **0.375** points for each
-    comment during the review, but not more than **8** points. Then, deduct **4**
-    points if there were less than **24** hits-of-code. Then, make sure the reward
-    is not larger than **24** points and not smaller than **4** points.\n\n</details>"
   hoc: 19
   href: https://github.com/zerocracy/fbe/issues/2081/#issuecomment-7954471553
   is_human: 1
@@ -708406,7 +708283,7 @@
   succeeded_builds: 0
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-22 13:19:49.000000000 Z
+  when: &9049 2026-12-22 13:19:49.000000000 Z
   where: github
   who: 526301
 - _id: 2664424
@@ -708432,7 +708309,7 @@
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-22 13:11:42.000000000 Z
+  when: &9050 2026-12-22 13:11:42.000000000 Z
   where: github
   who: 526301
 - _id: 2664425
@@ -708461,11 +708338,8 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1454,
     the reward amount is 16.
-  greeting: |-
-    Thanks for the contribution! You've earned **+16** points for this: +24 as a basis, -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming, and consider requesting a review next time to maximize your score. Your running score is [+7255](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +16 points for this: +24 as a basis; -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7255](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 39
+  href: https://github.com/zerocracy/baza/issues/1454/#issuecomment-7955470433
   is_human: 1
   issue: 1454
   repository: 728758275
@@ -708484,13 +708358,11 @@
   comments: 1
   details: It's time to reward @eazyhood for the code contributed in yegor256/factbase#2042,
     the reward amount is 20.
-  greeting: |-
-    Nice work on this one! You've bagged **+20 points**: starting from the base **+24**, minus **-4** since you came in a bit light on code this time (just **19** hits-of-code, and anything under **30** triggers that deduction). Still a solid score overall — [keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) and try to push past that 30 hoc mark next time to avoid the penalty. Your running total is now [+6140](https://zerocracy.github.io/judges-action/zerocracy-vitals.html) — and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/) too!
-
-    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (19) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6140](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 19
+  href: https://github.com/yegor256/factbase/issues/2042/#issuecomment-7955471688
   is_human: 1
   issue: 2042
+  receipt: receipt-#113734
   repository: 798641472
   review_comments: 0
   seconds: 3431136
@@ -708507,12 +708379,8 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1456,
     the reward amount is 22.
-  greeting: 'Thanks for the contribution! You''ve earned +22 points for this: +24
-    as a basis; +6 for the 80 hits-of-code that you wrote; -8 for the lack of code
-    review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    them coming. Your running score is [+7277](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don''t forget to check your [Zerocracy account](https://www.zerocracy.com/) too). '
   hoc: 80
+  href: https://github.com/zerocracy/baza/issues/1456/#issuecomment-7955472830
   is_human: 1
   issue: 1456
   repository: 728758275
@@ -708531,11 +708399,8 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/fbe#2096,
     the reward amount is 16.
-  greeting: |-
-    Thanks for the contribution! You've earned +16 points: +24 as a basis, -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming, and consider requesting a review next time. Your running score is [+7293](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +16 points for this: +24 as a basis; -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7293](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 35
+  href: https://github.com/zerocracy/fbe/issues/2096/#issuecomment-7955474252
   is_human: 1
   issue: 2096
   repository: 820463873
@@ -708666,10 +708531,11 @@
   issue: 3393
   repository: 799177290
   review: 2026-12-13 20:49:19.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-22 09:38:53.000000000 Z
+  when: &9051 2026-12-22 09:38:53.000000000 Z
   where: github
   who: 526301
 - _id: 2664438
@@ -708691,10 +708557,11 @@
   issue: 3396
   repository: 799177290
   review: 2026-12-14 04:27:35.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-22 09:47:06.000000000 Z
+  when: &9052 2026-12-22 09:47:06.000000000 Z
   where: github
   who: 526301
 - _id: 2664439
@@ -708716,10 +708583,11 @@
   issue: 1506
   repository: 728758275
   review: 2026-12-22 13:26:17.000000000 Z
+  review_comments: 0
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-22 13:39:08.000000000 Z
+  when: &9053 2026-12-22 13:39:08.000000000 Z
   where: github
   who: 526301
 - _id: 2664440
@@ -708735,3 +708603,337 @@
   when: 2026-12-22 13:13:44.000000000 Z
   where: github
   who: 526301
+- _id: 2664441
+  _job: 120190
+  _time: 2026-12-22 14:51:15.265262288 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request zerocracy/pgtk#12 with 22 HoC created by @blaketsk was
+    merged by @yegor256 after 3w5d of being in review and 1 comments.
+  hoc: 22
+  is_human: 1
+  issue: 12
+  merger: 526301
+  repository: 1246623470
+  review_comments: 0
+  seconds: 2318537
+  what: code-was-contributed
+  when: *9049
+  where: github
+  who: 7603286
+- _id: 2664442
+  _job: 120190
+  _time: 2026-12-22 14:51:16.362210160 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/baza#1502 with 27 HoC created by @yegor256 was
+    merged by @yegor256 after 34m40s of being in review and 0 comments.
+  hoc: 27
+  is_human: 1
+  issue: 1502
+  merger: 526301
+  repository: 728758275
+  review_comments: 0
+  seconds: 2080
+  what: code-was-contributed
+  when: *9050
+  where: github
+  who: 526301
+- _id: 2664443
+  _job: 120190
+  _time: 2026-12-22 14:51:25.926625417 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 0
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1498,
+    the reward amount is 12.
+  hoc: 150
+  href: https://github.com/zerocracy/baza/issues/1498/#issuecomment-7956515198
+  is_human: 1
+  issue: 1498
+  repository: 728758275
+  review_comments: 0
+  seconds: 468
+  what: code-contribution-was-rewarded
+  when: 2026-12-22 14:51:25.933761657 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/baza#1498
+- _id: 2664444
+  _job: 120203
+  _time: 2026-12-22 15:21:45.113775226 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 2
+  details: The pull request zerocracy/judges-action#3393 with 25 HoC created by @eazyhood
+    was merged by @yegor256 after 1w3d of being in review and 2 comments.
+  hoc: 25
+  is_human: 1
+  issue: 3393
+  merger: 526301
+  repository: 799177290
+  review_comments: 0
+  seconds: 918173
+  what: code-was-contributed
+  when: *9051
+  where: github
+  who: 209367218
+- _id: 2664445
+  _job: 120203
+  _time: 2026-12-22 15:21:46.155554319 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 2
+  details: The pull request zerocracy/judges-action#3396 with 22 HoC created by @eazyhood
+    was merged by @yegor256 after 1w3d of being in review and 2 comments.
+  hoc: 22
+  is_human: 1
+  issue: 3396
+  merger: 526301
+  repository: 799177290
+  review_comments: 0
+  seconds: 918379
+  what: code-was-contributed
+  when: *9052
+  where: github
+  who: 209367218
+- _id: 2664446
+  _job: 120203
+  _time: 2026-12-22 15:21:46.625528006 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/baza#1506 with 36 HoC created by @yegor256 was
+    merged by @yegor256 after 12m59s of being in review and 0 comments.
+  hoc: 36
+  is_human: 1
+  issue: 1506
+  merger: 526301
+  repository: 728758275
+  review_comments: 0
+  seconds: 779
+  what: code-was-contributed
+  when: *9053
+  where: github
+  who: 526301
+- _id: 2664447
+  _job: 120203
+  _time: 2026-12-22 15:21:54.675704379 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 0
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1502,
+    the reward amount is 12.
+  greeting: |-
+    Thanks for the contribution! You've earned +12 points for this, as calculated by our [bonus policy](https://www.yegor256.com/2014/11/14/hits-of-code.html): +24 as a basis; -8 since the `reviews` count was zero, meaning no code review took place; -4 because your `hoc` of 27 is below the 30-hits-of-code threshold. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7295](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (27) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7295](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 27
+  href: https://github.com/zerocracy/baza/issues/1502/#issuecomment-7958543712
+  is_human: 1
+  issue: 1502
+  repository: 728758275
+  review_comments: 0
+  seconds: 2080
+  what: code-contribution-was-rewarded
+  when: 2026-12-22 15:21:54.683657466 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/baza#1502
+- _id: 2664448
+  _job: 120203
+  _time: 2026-12-22 15:21:58.281848912 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 20
+  comments: 1
+  details: It's time to reward @blaketsk for the code contributed in zerocracy/pgtk#12,
+    the reward amount is 20.
+  greeting: "Thanks for the contribution! \U0001F389 You've earned **+20 points**:
+    +24 as a basis, -4 for a lower hits-of-code count (22). Keep up the momentum —
+    [here's why it matters](https://www.yegor256.com/2018/03/06/speed-vs-quality.html).
+    Your running score is now [+102](https://zerocracy.github.io/judges-action/zerocracy-vitals.html),
+    and don't forget to check your [Zerocracy account](https://www.zerocracy.com/)
+    for more details!\n\n<!-- Thanks for the contribution! You've earned +20 points
+    for this: +24 as a basis; -4 for too few (22) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
+    them coming. Your running score is [+102](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  hoc: 22
+  href: https://github.com/zerocracy/pgtk/issues/12/#issuecomment-7958545199
+  is_human: 1
+  issue: 12
+  receipt: receipt-#113742
+  repository: 1246623470
+  review_comments: 0
+  seconds: 2318537
+  what: code-contribution-was-rewarded
+  when: 2026-12-22 15:21:58.286337053 Z
+  where: github
+  who: 7603286
+  why: Contributed code in zerocracy/pgtk#12
+- _id: 2664449
+  _job: 51103294324
+  _time: 2026-12-22 16:01:56.666899589 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3456 has been reviewed by @yegor256
+    with 230 HoC and 0 comments.
+  event_id: 24427838026
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 230
+  is_human: 1
+  issue: 3456
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: &9054 2026-12-22 15:19:14.000000000 Z
+  where: github
+  who: 526301
+- _id: 2664450
+  _job: 51103294324
+  _time: 2026-12-22 16:01:59.576744515 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  commits: 2
+  details: The pull request zerocracy/judges-action#3424 has been reviewed by @yegor256
+    with 3128 HoC and 1 comments.
+  event_id: 24425625489
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 3128
+  is_human: 1
+  issue: 3424
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: &9055 2026-12-22 15:03:09.000000000 Z
+  where: github
+  who: 526301
+- _id: 2664451
+  _job: 120205
+  _time: 2026-12-22 16:21:11.608459764 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3456 with 230 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w2d and 0 comments.
+  hoc: 230
+  is_human: 1
+  issue: 3456
+  repository: 799177290
+  review_comments: 0
+  seconds: 777611
+  what: code-was-reviewed
+  when: *9054
+  where: github
+  who: 526301
+- _id: 2664452
+  _job: 120205
+  _time: 2026-12-22 16:21:12.989280279 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/judges-action#3424 with 3128 HoC created by
+    @eazyhood was reviewed by @yegor256 after 1w3d and 1 comments.
+  hoc: 3128
+  is_human: 1
+  issue: 3424
+  repository: 799177290
+  review_comments: 0
+  seconds: 932890
+  what: code-was-reviewed
+  when: *9055
+  where: github
+  who: 526301
+- _id: 2664453
+  _job: 120205
+  _time: 2026-12-22 16:21:33.695561618 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 20
+  comments: 2
+  details: It's time to reward @eazyhood for the code contributed in zerocracy/judges-action#3393,
+    the reward amount is 20.
+  greeting: "Thanks for the contribution! \U0001F389 You've earned **+20 points**:
+    +24 as a basis, -4 for a lower hits-of-code count (25). Please [keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html).
+    Your running score is now [+6160](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too!\n\n<!--
+    Thanks for the contribution! You've earned +20 points for this: +24 as a basis;
+    -4 for too few (25) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
+    them coming. Your running score is [+6160](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  hoc: 25
+  is_human: 1
+  issue: 3393
+  repository: 799177290
+  review_comments: 0
+  seconds: 918173
+  what: code-contribution-was-rewarded
+  when: 2026-12-22 16:21:33.699819227 Z
+  where: github
+  who: 209367218
+  why: Contributed code in zerocracy/judges-action#3393
+- _id: 2664454
+  _job: 120205
+  _time: 2026-12-22 16:21:36.834584323 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 20
+  comments: 2
+  details: It's time to reward @eazyhood for the code contributed in zerocracy/judges-action#3396,
+    the reward amount is 20.
+  greeting: |-
+    Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (22) hits-of-code, as per our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html) which deducts 4 points for contributions under 30 hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6180](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (22) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6180](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 22
+  is_human: 1
+  issue: 3396
+  repository: 799177290
+  review_comments: 0
+  seconds: 918379
+  what: code-contribution-was-rewarded
+  when: 2026-12-22 16:21:36.839945433 Z
+  where: github
+  who: 209367218
+  why: Contributed code in zerocracy/judges-action#3396
+- _id: 2664455
+  _job: 120205
+  _time: 2026-12-22 16:21:40.167134021 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 16
+  comments: 0
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1506,
+    the reward amount is 16.
+  greeting: "Thanks for the contribution! \U0001F389 You've earned **+16 points**:
+    +24 as a basis, -8 for missing code review. Keep [them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)!
+    Your running score is now [+7311](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.\n\n<!--
+    Thanks for the contribution! You've earned +16 points for this: +24 as a basis;
+    -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
+    them coming. Your running score is [+7311](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  hoc: 36
+  is_human: 1
+  issue: 1506
+  repository: 728758275
+  review_comments: 0
+  seconds: 779
+  what: code-contribution-was-rewarded
+  when: 2026-12-22 16:21:40.171332651 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/baza#1506
+- _id: 2664456
+  _job: 120205
+  _time: 2026-12-22 16:23:33.994673963 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  ac: 137272
+  cost_of_qod: 2.3482471255444626
+  ev: 92220
+  pv: 23258
+  qod: 39272
+  qod_per_day: 16.45033503262167
+  qod_per_sec: 0.000754934812981029
+  start: *1930
+  what: earned-value
+  when: 2026-12-22 16:23:33.994884483 Z
