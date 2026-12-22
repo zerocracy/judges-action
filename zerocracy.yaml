@@ -2,16 +2,12 @@
 - added: 8
   cycles: 1
   deleted: 8
-  error:
-  - 'Failure in repository #798641472 at #631: GET https://api.github.com/repos/yegor256/factbase/issues/631/timeline?per_page=100:
-    503 - No server is currently available to service your request. Sorry about that.
-    Please try resubmitting your request and contact us if the problem persists.'
-  - 'Judge find-all-issues stopped by timeout after 5m55s: execution expired'
+  error: 'Judge find-all-issues stopped by timeout after 7m47s: execution expired'
   inserted: 8
-  seconds: 1221.386302603
+  seconds: 1237.335959818
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-22 16:51:54.615415744 Z
+  when: 2026-12-22 18:22:12.508608393 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -18004,22 +18000,6 @@
   where: github
   who: 526301
   why: Pushed 3d0605c63 to the default branch 'master' in zerocracy/baza
-- _id: 2609244
-  _job: 24253141911
-  _time: 2026-04-10 16:30:51.395829388 Z
-  _version: 0.19.9/0.60.1/0.17.15
-  branch: '791'
-  details: The pull request zerocracy/baza#1196 has been opened by @yegorov0725.
-  event_id: 8290178032
-  event_type: PullRequestEvent
-  is_human: 1
-  issue: 1196
-  repository: 728758275
-  tombstone: 2026-12-22 16:23:03.957475142 Z
-  what: pull-was-opened
-  when: 2026-04-10 15:02:21.000000000 Z
-  where: github
-  who: 113470971
 - _id: 2609356
   _job: 24289794259
   _time: 2026-04-11 19:26:14.450699601 Z
@@ -50702,17 +50682,17 @@
   _job: 26289720596
   _time: 2026-05-22 13:13:35.591411775 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 198
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 24411484266
-  labels_were_scanned: 119
+  events_were_scanned: 24436371714
+  labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 150
   min_issue_was_found: 52
   min_pull_was_found: 28
   repository: 1246623470
-  types_were_scanned: 0
+  types_were_scanned: 198
   what: iterate
   where: github
 - _id: 2616566
@@ -133688,7 +133668,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 40
+  min_issue_was_found: 41
   min_pull_was_found: 43
   repository: 1090089359
   types_were_scanned: 0
@@ -134657,18 +134637,18 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 227
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 24400374013
   issues_were_scanned: 0
-  labels_were_scanned: 239
+  labels_were_scanned: 0
   latest_issue_was_found: 20
-  merges_were_scanned: 251
-  min_issue_was_found: 41
+  merges_were_scanned: 0
+  min_issue_was_found: 42
   min_pull_was_found: 164
   repository: 974194993
-  types_were_scanned: 217
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629220
@@ -138898,6 +138878,7 @@
   - 1184-1185
   - '1188'
   - '1190'
+  - '1196'
   repository: 728758275
   what: tombstone
   where: github
@@ -141150,7 +141131,7 @@
   earliest_issue_was_found: 1
   events_were_scanned: 30875847297
   issues_were_scanned: 0
-  labels_were_scanned: 355
+  labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
   min_issue_was_found: 213
@@ -141387,7 +141368,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 141
   merges_were_scanned: 0
-  min_issue_was_found: 25
+  min_issue_was_found: 30
   min_pull_was_found: 188
   repository: 805238060
   types_were_scanned: 0
@@ -141402,7 +141383,7 @@
   earliest_issue_was_found: 1
   events_were_scanned: 24005375803
   issues_were_scanned: 0
-  labels_were_scanned: 65
+  labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
   min_issue_was_found: 111
@@ -141415,18 +141396,18 @@
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 901
-  closures_were_checked: 0
+  assignees_were_scanned: 1328
+  closures_were_checked: 1439
   earliest_issue_was_found: 1
   events_were_scanned: 24423943813
   issues_were_scanned: 1396
-  labels_were_scanned: 630
+  labels_were_scanned: 0
   latest_issue_was_found: 315
-  merges_were_scanned: 2059
+  merges_were_scanned: 1325
   min_issue_was_found: 1948
   min_pull_was_found: 863
   repository: 798641472
-  types_were_scanned: 1820
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2629842
@@ -141438,13 +141419,13 @@
   earliest_issue_was_found: 1
   events_were_scanned: 24400383607
   issues_were_scanned: 0
-  labels_were_scanned: 0
+  labels_were_scanned: 755
   latest_issue_was_found: 156
   merges_were_scanned: 758
-  min_issue_was_found: 767
+  min_issue_was_found: 771
   min_pull_was_found: 250
   repository: 840215648
-  types_were_scanned: 0
+  types_were_scanned: 744
   what: iterate
   where: github
 - _id: 2629843
@@ -141459,7 +141440,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 0
+  min_issue_was_found: 3
   min_pull_was_found: 158
   repository: 857659265
   types_were_scanned: 0
@@ -141845,18 +141826,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1581
-  closures_were_checked: 955
+  assignees_were_scanned: 2312
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 24423940810
   issues_were_scanned: 1225
-  labels_were_scanned: 1816
+  labels_were_scanned: 0
   latest_issue_was_found: 317
-  merges_were_scanned: 1712
-  min_issue_was_found: 2274
+  merges_were_scanned: 2201
+  min_issue_was_found: 2276
   min_pull_was_found: 871
   repository: 820463873
-  types_were_scanned: 1586
+  types_were_scanned: 1832
   what: iterate
   where: github
 - _id: 2629882
@@ -142502,18 +142483,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1390
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 30950992416
+  events_were_scanned: 24440573153
   issues_were_scanned: 1382
-  labels_were_scanned: 691
+  labels_were_scanned: 1782
   latest_issue_was_found: 386
-  merges_were_scanned: 1202
+  merges_were_scanned: 1828
   min_issue_was_found: 1709
   min_pull_was_found: 754
   repository: 802720676
-  types_were_scanned: 1156
+  types_were_scanned: 1598
   what: iterate
   where: github
 - _id: 2629939
@@ -142648,18 +142629,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 919
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 24419921892
   issues_were_scanned: 0
-  labels_were_scanned: 1449
+  labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 771
-  min_issue_was_found: 1387
+  merges_were_scanned: 1188
+  min_issue_was_found: 1389
   min_pull_was_found: 815
   repository: 799113787
-  types_were_scanned: 1211
+  types_were_scanned: 607
   what: iterate
   where: github
 - _id: 2630023
@@ -142684,18 +142665,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2551
-  closures_were_checked: 1747
+  assignees_were_scanned: 3005
+  closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 30967573904
+  events_were_scanned: 24444581719
   issues_were_scanned: 2725
-  labels_were_scanned: 3363
+  labels_were_scanned: 1702
   latest_issue_was_found: 1073
-  merges_were_scanned: 2466
-  min_issue_was_found: 3430
+  merges_were_scanned: 2771
+  min_issue_was_found: 3436
   min_pull_was_found: 1625
   repository: 799177290
-  types_were_scanned: 2140
+  types_were_scanned: 2484
   what: iterate
   where: github
 - _id: 2630036
@@ -142710,7 +142691,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 2
   merges_were_scanned: 0
-  min_issue_was_found: 21
+  min_issue_was_found: 22
   min_pull_was_found: 41
   repository: 1081929119
   types_were_scanned: 0
@@ -142720,10 +142701,10 @@
   _job: 29025041680
   _time: 2026-07-09 14:25:56.841387700 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 1497
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 24428172451
+  events_were_scanned: 24440712071
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 888
@@ -142731,7 +142712,7 @@
   min_issue_was_found: 1463
   min_pull_was_found: 1214
   repository: 728758275
-  types_were_scanned: 1287
+  types_were_scanned: 0
   what: iterate
   where: github
 - _id: 2630038
@@ -157220,25 +157201,6 @@
   seconds: 21395717
   what: code-was-reviewed
   when: 2026-06-11 09:55:46.000000000 Z
-  where: github
-  who: 526301
-- _id: 2630837
-  _job: 29292535703
-  _time: 2026-07-13 23:36:31.143793001 Z
-  _version: 0.19.16/0.61.0/0.17.20
-  author: 113470971
-  comments: 11
-  details: The pull request zerocracy/baza#1196 with 182 HoC created by @yegorov0725
-    was reviewed by @yegor256 after 0h39m and 1 comments.
-  done: 2026-12-22 16:23:03.914156493 Z
-  hoc: 182
-  is_human: 1
-  issue: 1196
-  repository: 728758275
-  review_comments: 1
-  seconds: 2384
-  what: code-was-reviewed
-  when: 2026-04-10 15:42:05.000000000 Z
   where: github
   who: 526301
 - _id: 2630839
@@ -708721,10 +708683,6 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1502,
     the reward amount is 12.
-  greeting: |-
-    Thanks for the contribution! You've earned +12 points for this, as calculated by our [bonus policy](https://www.yegor256.com/2014/11/14/hits-of-code.html): +24 as a basis; -8 since the `reviews` count was zero, meaning no code review took place; -4 because your `hoc` of 27 is below the 30-hits-of-code threshold. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7295](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (27) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+7295](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 27
   href: https://github.com/zerocracy/baza/issues/1502/#issuecomment-7958543712
   is_human: 1
@@ -708745,16 +708703,6 @@
   comments: 1
   details: It's time to reward @blaketsk for the code contributed in zerocracy/pgtk#12,
     the reward amount is 20.
-  greeting: "Thanks for the contribution! \U0001F389 You've earned **+20 points**:
-    +24 as a basis, -4 for a lower hits-of-code count (22). Keep up the momentum —
-    [here's why it matters](https://www.yegor256.com/2018/03/06/speed-vs-quality.html).
-    Your running score is now [+102](https://zerocracy.github.io/judges-action/zerocracy-vitals.html),
-    and don't forget to check your [Zerocracy account](https://www.zerocracy.com/)
-    for more details!\n\n<!-- Thanks for the contribution! You've earned +20 points
-    for this: +24 as a basis; -4 for too few (22) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    them coming. Your running score is [+102](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ -->"
   hoc: 22
   href: https://github.com/zerocracy/pgtk/issues/12/#issuecomment-7958545199
   is_human: 1
@@ -708852,18 +708800,11 @@
   comments: 2
   details: It's time to reward @eazyhood for the code contributed in zerocracy/judges-action#3393,
     the reward amount is 20.
-  greeting: "Thanks for the contribution! \U0001F389 You've earned **+20 points**:
-    +24 as a basis, -4 for a lower hits-of-code count (25). Please [keep them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html).
-    Your running score is now [+6160](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
-    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too!\n\n<!--
-    Thanks for the contribution! You've earned +20 points for this: +24 as a basis;
-    -4 for too few (25) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    them coming. Your running score is [+6160](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ -->"
   hoc: 25
+  href: https://github.com/zerocracy/judges-action/issues/3393/#issuecomment-7959616733
   is_human: 1
   issue: 3393
+  receipt: receipt-#113750
   repository: 799177290
   review_comments: 0
   seconds: 918173
@@ -708880,13 +708821,11 @@
   comments: 2
   details: It's time to reward @eazyhood for the code contributed in zerocracy/judges-action#3396,
     the reward amount is 20.
-  greeting: |-
-    Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (22) hits-of-code, as per our [work policy](https://www.yegor256.com/2014/11/14/hits-of-code.html) which deducts 4 points for contributions under 30 hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6180](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
-
-    <!-- Thanks for the contribution! You've earned +20 points for this: +24 as a basis; -4 for too few (22) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6180](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
   hoc: 22
+  href: https://github.com/zerocracy/judges-action/issues/3396/#issuecomment-7959617822
   is_human: 1
   issue: 3396
+  receipt: receipt-#113749
   repository: 799177290
   review_comments: 0
   seconds: 918379
@@ -708903,16 +708842,8 @@
   comments: 0
   details: It's time to reward @yegor256 for the code contributed in zerocracy/baza#1506,
     the reward amount is 16.
-  greeting: "Thanks for the contribution! \U0001F389 You've earned **+16 points**:
-    +24 as a basis, -8 for missing code review. Keep [them coming](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)!
-    Your running score is now [+7311](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
-    — don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.\n\n<!--
-    Thanks for the contribution! You've earned +16 points for this: +24 as a basis;
-    -8 for the lack of code review. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html)
-    them coming. Your running score is [+7311](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
-    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
-    \ -->"
   hoc: 36
+  href: https://github.com/zerocracy/baza/issues/1506/#issuecomment-7959619283
   is_human: 1
   issue: 1506
   repository: 728758275
@@ -708937,3 +708868,171 @@
   start: *1930
   what: earned-value
   when: 2026-12-22 16:23:33.994884483 Z
+- _id: 2664457
+  _job: 120208
+  _time: 2026-12-22 16:53:32.679039744 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 24
+  comments: 1
+  details: It's time to reward @yegor256 for the code review in zerocracy/judges-action#3424,
+    the reward amount is 24.
+  hoc: 3128
+  href: https://github.com/zerocracy/judges-action/issues/3424/#issuecomment-7960591562
+  is_human: 1
+  issue: 3424
+  repository: 799177290
+  review_comments: 0
+  seconds: 932890
+  what: code-review-was-rewarded
+  when: 2026-12-22 16:53:32.746075453 Z
+  where: github
+  who: 526301
+  why: Reviewed code in zerocracy/judges-action#3424
+- _id: 2664458
+  _job: 120208
+  _time: 2026-12-22 16:53:33.444176059 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 10
+  comments: 0
+  details: It's time to reward @yegor256 for the code review in zerocracy/judges-action#3456,
+    the reward amount is 10.
+  hoc: 230
+  href: https://github.com/zerocracy/judges-action/issues/3456/#issuecomment-7960592719
+  is_human: 1
+  issue: 3456
+  repository: 799177290
+  review_comments: 0
+  seconds: 777611
+  what: code-review-was-rewarded
+  when: 2026-12-22 16:53:33.450409024 Z
+  where: github
+  who: 526301
+  why: Reviewed code in zerocracy/judges-action#3456
+- _id: 2664459
+  _job: 51116878101
+  _time: 2026-12-22 17:07:51.591830277 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3451.
+  is_human: 1
+  issue: 3451
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9056 2026-12-22 14:30:43.000000000 Z
+  where: github
+  who: 526301
+- _id: 2664460
+  _job: 51116878101
+  _time: 2026-12-22 17:07:54.144473831 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3453.
+  is_human: 1
+  issue: 3453
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9057 2026-12-22 14:33:25.000000000 Z
+  where: github
+  who: 526301
+- _id: 2664461
+  _job: 120214
+  _time: 2026-12-22 17:22:00.991426688 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3451 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3451
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9056
+  where: github
+  who: 526301
+- _id: 2664462
+  _job: 120214
+  _time: 2026-12-22 17:22:01.674431016 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3453 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3453
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9057
+  where: github
+  who: 526301
+- _id: 2664463
+  _job: 120216
+  _time: 2026-12-22 17:51:49.885607849 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3451,
+    the reward amount is 18.
+  greeting: |-
+    Thanks for reporting a new bug! Per our work policy, every accepted bug report earns a flat **+18** points, and you've just received yours. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6198](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6198](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 3451
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-22 17:51:49.887586298 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3451
+- _id: 2664464
+  _job: 120216
+  _time: 2026-12-22 17:51:54.096396178 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3453,
+    the reward amount is 18.
+  greeting: "\U0001F389 Thanks for reporting a new bug! You've earned **+18 points**.
+    Bug reports like yours help us keep the project in top shape — if you spot anything
+    else that [doesn't look right](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html),
+    [don't hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to
+    [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your running score is now [+6216](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — check your [Zerocracy account](https://www.zerocracy.com/) for more details.\n\n<!--
+    Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you
+    help our project improve its quality. If you find anything else in the repository
+    that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6216](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  is_human: 1
+  issue: 3453
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-22 17:51:54.098404402 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3453
+- _id: 2664465
+  _job: 51130189631
+  _time: 2026-12-22 18:05:31.739683826 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1736'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1737 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 30
+  is_human: 1
+  issue: 1737
+  repository: 802720676
+  review: 2026-12-13 17:56:57.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-22 16:44:43.000000000 Z
+  where: github
+  who: 526301
