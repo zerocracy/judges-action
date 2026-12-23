@@ -1604,7 +1604,6 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_threshold_configurable
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
     routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
@@ -1622,12 +1621,22 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
-      total_count: 1, incomplete_results: false,
+      total_count: 2, incomplete_results: false,
       items: [
         {
           id: 2_544_140_701,
           number: 51,
           title: 'Issue 51',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        },
+        {
+          id: 2_544_140_702,
+          number: 52,
+          title: 'Issue 52',
           user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
           labels: [
             { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
@@ -1647,10 +1656,13 @@ class TestQualityOfService < Jp::Test
     insert_label_was_attached_fact(
       fb, where: 'github', repository: 42, issue: 51, when: Time.parse('2024-08-04 13:00:00 UTC'), label: 'bug'
     )
+    insert_label_was_attached_fact(
+      fb, where: 'github', repository: 42, issue: 52, when: Time.parse('2024-08-04 14:00:00 UTC'), label: 'bug'
+    )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
       run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
-      assert_nil(f['some_triage_time'])
+      assert_equal([7_200.0], f['some_triage_time'])
     end
   end
 
