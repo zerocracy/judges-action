@@ -5,14 +5,14 @@
 
 require 'factbase'
 require 'fbe/fb'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestEliminateGhosts < Jp::Test
   using SmartFactbase
 
   def test_does_not_rescan_the_transaction_for_each_stale_user
-    WebMock.disable_net_connect!
-    rate_limit_up
+    routes = { 'GET /rate_limit' => { rate: { remaining: 222 } } }
     fb = Factbase.new
     25.times do |i|
       fb.with(where: 'github', who: i + 1, stale: 'who')
@@ -33,8 +33,10 @@ class TestEliminateGhosts < Jp::Test
           tx.stub(:query, observed) { block.call(tx) }
         end
       end
-    Fbe.stub(:fb, fb) do
-      fb.stub(:txn, counted) { load_it('eliminate-ghosts', fb) }
+    run_lookup(routes) do
+      Fbe.stub(:fb, fb) do
+        fb.stub(:txn, counted) { load_it('eliminate-ghosts', fb) }
+      end
     end
     assert_equal(50, fb.picks(where: 'github', stale: 'who').size)
     assert_equal(['repository'], fb.pick(where: 'gitlab')['stale'])
@@ -42,21 +44,22 @@ class TestEliminateGhosts < Jp::Test
     assert_operator(calls.size, :<=, 2)
   end
 
+  def run_lookup(routes, &)
+    server = Jp::FakeGithub.new(routes)
+    server.run(&)
+    assert_empty(server.requests - routes.keys)
+    server.requests
+  end
+  private :run_lookup
+
   def test_delete_who_if_user_not_found
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/user/526301',
-      body: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false }
-    )
-    stub_github(
-      'https://api.github.com/user/526302',
-      body: { login: 'yegor257', id: 526_302, type: 'User', site_admin: false }
-    )
-    stub_github('https://api.github.com/user/404001', body: '', status: 404)
-    stub_github('https://api.github.com/user/404002', body: '', status: 404)
+    routes = {
+      'GET /rate_limit' => { rate: { remaining: 222 } },
+      'GET /user/526301' => { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+      'GET /user/526302' => { login: 'yegor257', id: 526_302, type: 'User', site_admin: false },
+      'GET /user/404001' => [404, ''],
+      'GET /user/404002' => [404, '']
+    }
     fb = Factbase.new
     fb.insert.then do |f|
       f._id = 1
@@ -101,7 +104,8 @@ class TestEliminateGhosts < Jp::Test
       f._id = 9
       f.where = 'gitlab'
     end
-    load_it('eliminate-ghosts', fb)
+    requests = run_lookup(routes) { load_it('eliminate-ghosts', fb) }
+    assert_empty(['GET /user/526301', 'GET /user/526302', 'GET /user/404001', 'GET /user/404002'] - requests)
     assert_equal(7, fb.query('(exists who)').each.to_a.size)
     assert_equal(2, fb.query('(and (exists who) (exists stale))').each.to_a.size)
     assert_equal(2, fb.query('(absent who)').each.to_a.size)
@@ -112,14 +116,13 @@ class TestEliminateGhosts < Jp::Test
   end
 
   def test_sets_stale_property_after_unique_users
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github('https://api.github.com/user/111', body: {}, status: 404)
-    stub_github('https://api.github.com/user/222', body: {}, status: 404)
-    stub_github('https://api.github.com/user/333', body: { login: 'user333', id: 333, type: 'User' })
-    stub_github('https://api.github.com/user/444', body: {}, status: 404)
+    routes = {
+      'GET /rate_limit' => { rate: { remaining: 222 } },
+      'GET /user/111' => [404, {}],
+      'GET /user/222' => [404, {}],
+      'GET /user/333' => { login: 'user333', id: 333, type: 'User' },
+      'GET /user/444' => [404, {}]
+    }
     fb = Factbase.new
     fb.with(_id: 1, where: 'github', who: 111, what: 'something-a')
       .with(_id: 2, where: 'github', who: 111, what: 'something-b')
@@ -133,7 +136,8 @@ class TestEliminateGhosts < Jp::Test
       .with(_id: 10, where: 'github', who: 555, what: 'something-j', stale: 'who')
       .with(_id: 11, where: 'github', who: 555, what: 'something-k', stale: 'who')
       .with(_id: 12, where: 'github', who: 555, what: 'something-l', stale: 'who')
-    load_it('eliminate-ghosts', fb)
+    requests = run_lookup(routes) { load_it('eliminate-ghosts', fb) }
+    assert_empty(['GET /user/111', 'GET /user/222', 'GET /user/333', 'GET /user/444'] - requests)
     assert_equal(2, fb.picks(where: 'github', who: 111, stale: 'who').count)
     assert_equal(3, fb.picks(where: 'github', who: 222, stale: 'who').count)
     assert_equal(2, fb.picks(where: 'github', who: 444, stale: 'who').count)
@@ -143,14 +147,18 @@ class TestEliminateGhosts < Jp::Test
   end
 
   def test_keeps_sibling_facts_of_a_live_user
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/user/777', body: { login: 'user777', id: 777, type: 'User' })
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /user/777' => { login: 'user777', id: 777, type: 'User' }
+    }
     fb = Factbase.new
     fb.with(_id: 1, where: 'github', who: 777, what: 'something-a', stale: 'who')
       .with(_id: 2, where: 'github', who: 777, what: 'something-b')
       .with(_id: 3, where: 'github', who: 777, what: 'something-c')
-    load_it('eliminate-ghosts', fb)
+    assert_includes(run_lookup(routes) { load_it('eliminate-ghosts', fb) }, 'GET /user/777')
     assert_equal(
       1, fb.picks(where: 'github', who: 777, stale: 'who').count,
       'A user answering GitHub in this very run cannot have the rest of its facts retired'
@@ -158,13 +166,17 @@ class TestEliminateGhosts < Jp::Test
   end
 
   def test_marks_a_fact_that_is_stale_for_another_reason
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/user/888', body: {}, status: 404)
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /user/888' => [404, {}]
+    }
     fb = Factbase.new
     fb.with(_id: 1, where: 'github', who: 888, what: 'something-a', stale: 'repository')
       .with(_id: 2, where: 'github', who: 888, what: 'something-b')
-    load_it('eliminate-ghosts', fb)
+    assert_includes(run_lookup(routes) { load_it('eliminate-ghosts', fb) }, 'GET /user/888')
     assert_equal(
       1, fb.query("(and (eq who 888) (eq stale 'repository') (eq stale 'who'))").each.to_a.size,
       'A fact stale for another reason cannot stay invisible to revive-user when its user is gone'
@@ -172,14 +184,18 @@ class TestEliminateGhosts < Jp::Test
   end
 
   def test_writes_the_stale_flags_in_one_transaction
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/user/999', body: {}, status: 404)
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /user/999' => [404, {}]
+    }
     fb = Factbase.new
     fb.with(_id: 1, where: 'github', who: 999, what: 'something-a')
       .with(_id: 2, where: 'github', who: 999, what: 'something-b')
     loog = Loog::Buffer.new
-    load_it('eliminate-ghosts', fb, loog:)
+    assert_includes(run_lookup(routes) { load_it('eliminate-ghosts', fb, loog:) }, 'GET /user/999')
     assert_includes(
       loog.to_s, 'Txn #',
       'The stale flags of a ghost cannot be written one by one, outside a transaction'
@@ -187,16 +203,16 @@ class TestEliminateGhosts < Jp::Test
   end
 
   def test_keeps_user_active_on_forbidden_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/user/29139614',
-      status: 403,
-      body: { message: 'Resource not accessible by integration' }
-    )
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /user/29139614' => [403, { message: 'Resource not accessible by integration' }]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, who: 29_139_614, where: 'github')
-    load_it('eliminate-ghosts', fb)
+    assert_includes(run_lookup(routes) { load_it('eliminate-ghosts', fb) }, 'GET /user/29139614')
     fact = fb.query('(eq who 29139614)').each.first
     refute_nil(fact)
     assert_nil(
@@ -206,17 +222,16 @@ class TestEliminateGhosts < Jp::Test
   end
 
   def test_looks_up_forbidden_user_once_per_run
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub = stub_github(
-      'https://api.github.com/user/29139614',
-      status: 403,
-      body: { message: 'Resource not accessible by integration' }
-    )
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /user/29139614' => [403, { message: 'Resource not accessible by integration' }]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, who: 29_139_614, where: 'github')
       .with(_id: 2, what: 'issue-was-closed', repository: 42, issue: 44, who: 29_139_614, where: 'github')
-    load_it('eliminate-ghosts', fb)
-    assert_requested(stub, times: 1)
+    assert_equal(1, run_lookup(routes) { load_it('eliminate-ghosts', fb) }.count('GET /user/29139614'))
   end
 end
