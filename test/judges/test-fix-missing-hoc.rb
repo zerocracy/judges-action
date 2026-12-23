@@ -10,6 +10,30 @@ require_relative '../test__helper'
 class TestFixMissingHoc < Jp::Test
   using SmartFactbase
 
+  def test_retries_repository_transport_failures_after_processing_other_pulls
+    [Faraday::ConnectionFailed, Faraday::TimeoutError].each do |error|
+      fb = Factbase.new
+      fb.with(_id: 1, what: 'pull-was-closed', repository: 41, issue: 43, where: 'github')
+      fb.with(_id: 2, what: 'pull-was-merged', repository: 42, issue: 44, where: 'github')
+      Jp::FakeGithub.new(
+        'GET /rate_limit' => { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } },
+        'GET /repositories/41' => { id: 41, full_name: 'org/first' },
+        'GET /repositories/42' => { id: 42, full_name: 'org/second' },
+        'GET /repos/org/first/pulls/43' => { number: 43, additions: 7, deletions: 2 },
+        'GET /repos/org/second/pulls/44' => { number: 44, additions: 8, deletions: 3 }
+      ).run do |endpoint|
+        failure = stub_request(:get, "#{endpoint}/repositories/41").to_raise(error)
+        load_it('fix-missing-hoc', fb)
+        assert_nil(fb.pick(issue: 43)['hoc'])
+        assert_nil(fb.pick(issue: 43)['stale'])
+        assert_equal([11], fb.pick(issue: 44)['hoc'])
+        WebMock.remove_request_stub(failure)
+        load_it('fix-missing-hoc', fb)
+        assert_equal([9], fb.pick(issue: 43)['hoc'])
+      end
+    end
+  end
+
   def test_rescues_forbidden_on_pull_request_lookup
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-merged', repository: 42, issue: 44, where: 'github')

@@ -15,27 +15,36 @@ def some_build_success_rate(fact)
   ttrs = []
   failed = {}
   conclusions = %w[success failure]
+  pulls = %w[pull_request pull_request_target]
   first = fact.since.ceil.utc
   last = fact.when.ceil.utc - 1
   Fbe.unmask_repos do |repo|
     next if first > last
     return {} if Fbe.octo.off_quota?
-    workflows =
-      begin
-        Fbe.octo.repository_workflow_runs(repo, created: "#{first.iso8601}..#{last.iso8601}")[:workflow_runs]
-      rescue Octokit::NotFound, Octokit::Deprecated => e
-        $loog.info("Workflow runs not found for #{repo}: #{e.message}")
-        next
-      rescue Octokit::Forbidden => e
-        $loog.warn(
-          "[#{$judge}] Access forbidden to workflow runs for #{repo} " \
-          "(transient, will retry next cycle): #{e.class}: #{e.message}"
-        )
-        next
-      end
-    wfs = workflows.select { |json| json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }.first(60)
+    begin
+      repository = Fbe.octo.repository(repo)
+      return {} if Fbe.octo.off_quota?
+      workflows = Fbe.octo.repository_workflow_runs(repo, created: "#{first.iso8601}..#{last.iso8601}")[:workflow_runs]
+    rescue Octokit::NotFound, Octokit::Deprecated => e
+      $loog.info("Workflow runs not found for #{repo}: #{e.message}")
+      next
+    rescue Octokit::Forbidden => e
+      $loog.warn(
+        "[#{$judge}] Access forbidden to workflow runs for #{repo} " \
+        "(transient, will retry next cycle): #{e.class}: #{e.message}"
+      )
+      next
+    end
+    eligible = workflows.select { |json| json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }
+    sample = eligible.first(60)
+    defaults =
+      eligible.select do |json|
+        next false unless repository[:default_branch] && json[:head_branch] == repository[:default_branch]
+        source = json[:head_repository]
+        source ? source[:id] == repository[:id] : !pulls.include?(json[:event])
+      end.first(60)
     runs =
-      wfs.filter_map do |json|
+      (sample | defaults).filter_map do |json|
         return {} if Fbe.octo.off_quota?
         secs =
           begin
@@ -56,6 +65,8 @@ def some_build_success_rate(fact)
     runs.sort_by! { _1[:completed] }
     runs.each do |item|
       item => { json:, secs:, completed: }
+      success << (json[:conclusion] == 'success' ? 1 : 0) if defaults.include?(json)
+      next unless sample.include?(json)
       wid = json[:workflow_id]
       if json[:conclusion] == 'failure' && failed[wid].nil?
         failed[wid] = completed
@@ -63,11 +74,10 @@ def some_build_success_rate(fact)
         ttrs << (completed - failed[wid])
         failed.delete(wid)
       end
-      success << (json[:conclusion] == 'success' ? 1 : 0)
       duration << secs
     end
     failed.each do |wid, broke|
-      recovery = Jp.recovered(repo, wid, last)
+      recovery = Jp.recovered(repo, wid, last, failed_at: broke)
       next if recovery.nil?
       ttrs << (recovery - broke)
     end
