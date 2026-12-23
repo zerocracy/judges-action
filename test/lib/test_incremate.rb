@@ -6,15 +6,15 @@
 require 'factbase'
 require 'judges/options'
 require_relative '../../lib/incremate'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestIncremate < Minitest::Test
+  def run
+    Jp::FakeGithub.new('GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }).run { super }
+  end
+
   def test_incremate
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -38,11 +38,6 @@ class TestIncremate < Minitest::Test
   end
 
   def test_incremate_respects_max_per_fact
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -77,11 +72,6 @@ class TestIncremate < Minitest::Test
   end
 
   def test_incremate_recovers_from_partial_write
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -107,11 +97,6 @@ class TestIncremate < Minitest::Test
   end
 
   def test_incremate_pauses_between_evaluations
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -249,11 +234,6 @@ class TestIncremate < Minitest::Test
   private
 
   def configure_incremate
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE

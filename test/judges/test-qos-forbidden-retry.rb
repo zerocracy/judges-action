@@ -45,7 +45,7 @@ class TestQosForbiddenRetry < Jp::Test
       some_build_success_rate: [0, 1, 0, 1], some_build_duration: [1.0, 1.0, 1.0, 1.0],
       some_build_mttr: [120, 120]
     }
-    %i[repository_workflow_runs workflow_run_usage].each do |call|
+    %i[repository repository_workflow_runs workflow_run_usage].each do |call|
       retry_metric(:some_build_success_rate, call, expected)
     end
   end
@@ -176,11 +176,18 @@ class TestQosForbiddenRetry < Jp::Test
       compare: { files: [{ changes: 5 }], total_commits: 2 },
       pull_request: { additions: 2, deletions: 3, changed_files: 1 },
       pull_request_reviews: [{ submitted_at: start + 600, user: { id: 1 } }],
-      review_comments: [{}],
+      review_comments: [{ created_at: start + 600 }],
+      repository: { default_branch: 'main' },
       repository_workflow_runs: {
         workflow_runs: [
-          { id: 1, workflow_id: 1, status: 'completed', conclusion: 'failure', run_started_at: start },
-          { id: 2, workflow_id: 1, status: 'completed', conclusion: 'success', run_started_at: start + 120 }
+          {
+            id: 1, workflow_id: 1, head_branch: 'main', status: 'completed',
+            conclusion: 'failure', run_started_at: start
+          },
+          {
+            id: 2, workflow_id: 1, head_branch: 'main', status: 'completed',
+            conclusion: 'success', run_started_at: start + 120
+          }
         ]
       },
       workflow_run_usage: { run_duration_ms: 1000 },

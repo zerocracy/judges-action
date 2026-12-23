@@ -7,14 +7,22 @@ require 'fbe/octo'
 require 'octokit'
 require_relative 'jp'
 
-def Jp.recovered(repo, workflow, since, judge: $judge, loog: $loog)
+def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $loog)
   return if Fbe.octo.off_quota?
-  runs =
-    Fbe.octo.with_disable_auto_paginate do |octo|
-      octo.workflow_runs(repo, workflow, status: 'success', created: ">#{since.utc.iso8601}", per_page: 1)
-    end[:workflow_runs]
-  return if runs.nil? || runs.empty?
-  runs.first[:updated_at]
+  query = { status: 'success', created: ">#{since.utc.iso8601}" }
+  Fbe.octo.with_disable_auto_paginate do |octo|
+    first = octo.workflow_runs(repo, workflow, **query, per_page: 1)
+    finish = first[:workflow_runs]&.first&.[](:updated_at)
+    next finish if finish.nil? || failed_at.nil? || finish == failed_at
+    total = first[:total_count] || first[:workflow_runs].size
+    next (finish if finish >= failed_at) if total == 1
+    next if total > 1000
+    pages = (total + 99) / 100
+    (1..pages).flat_map do |page|
+      break [] if Fbe.octo.off_quota?
+      octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)[:workflow_runs]
+    end.filter_map { |run| run[:updated_at] if run[:updated_at] >= failed_at }.min
+  end
 rescue Octokit::NotFound, Octokit::Deprecated => e
   loog.info("No later runs of workflow ##{workflow} in #{repo}: #{e.message}")
   nil
