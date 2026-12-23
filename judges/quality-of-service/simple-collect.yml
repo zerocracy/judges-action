@@ -3,7 +3,7 @@
 ---
 runs: 3
 options:
-  TODAY: 2024-03-03T00:00:00
+  TODAY: 2024-08-27T00:00:00
   repositories: yegor256/judges
   testing: true
 input:
@@ -17,8 +17,8 @@ input:
   -
     _id: 1
     what: quality-of-service
-    when: 2024-01-01T00:00:00
-    since: 2023-12-24T00:00:00
+    when: 2024-08-19T00:00:00
+    since: 2024-08-12T00:00:00
 expected:
   - /fb[count(f[what='quality-of-service'])=2]
   - /fb/f[what='quality-of-service']
@@ -34,7 +34,8 @@ expected:
   - /fb/f[some_unmerged_pulls]
   - /fb/f[some_pull_hoc_size]
   - /fb/f[some_pull_files_size]
-  - /fb/f[some_review_time]
+  - /fb/f[when='2024-08-19T00:00:00Z' and not(some_review_time) and some_reviews_per_pull=0]
+  - /fb/f[when='2024-08-27T00:00:00Z' and some_review_time=162000 and some_reviews_per_pull=2]
   - /fb/f[some_review_size]
   - /fb/f[some_reviewers_per_pull]
   - /fb/f[some_reviews_per_pull]

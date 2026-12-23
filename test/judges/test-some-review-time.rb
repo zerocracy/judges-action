@@ -44,22 +44,33 @@ class TestSomeReviewTime < Jp::Test
     assert_equal([1.75], review_times(Time.parse('2025-01-10 11:59:58.25 UTC')))
   end
 
+  def test_first_review_wait_retains_fractional_seconds
+    assert_equal([7200.25], review_times(Time.parse('2025-01-10 10:00:00.25 UTC'), metric: :some_time_to_first_review))
+  end
+
+  def test_first_review_wait_skips_missing_or_inconsistent_opening_dates
+    submitted = Time.utc(2025, 1, 10, 10)
+    assert_empty(review_times(submitted, opened: nil, metric: :some_time_to_first_review))
+    assert_empty(review_times(submitted, opened: submitted + 1, metric: :some_time_to_first_review))
+  end
+
   private
 
-  def review_times(submitted)
+  def review_times(submitted, opened: Time.utc(2025, 1, 10, 8), metric: :some_review_time)
     fact = Factbase.new.insert
     fact.since = Time.parse('2025-01-01 00:00:00 UTC')
     fact.when = Time.parse('2025-02-01 00:00:00 UTC')
     $global = {}
     $loog = Loog::NULL
     $options = Judges::Options.new({ 'repositories' => 'foo/foo' })
-    found = { items: [{ id: 1, number: 10, pull_request: { merged_at: Time.parse('2025-01-10 12:00:00 UTC') } }] }
+    pull = { id: 1, number: 10, created_at: opened, pull_request: { merged_at: Time.utc(2025, 1, 10, 12) } }
+    found = { items: [pull] }
     Jp::FakeGithub.new(
       'GET /rate_limit' => { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/pulls/10/reviews?per_page=100' =>
         [200, [{ id: 7, user: { id: 1 }, submitted_at: submitted.utc.iso8601(3) }]],
       'GET /repos/foo/foo/pulls/10/comments?per_page=100' => [200, []]
-    ).run { Jp.stub(:qosearch, found) { some_review_time(fact)[:some_review_time] } }
+    ).run { Jp.stub(:qosearch, found) { some_review_time(fact)[metric] } }
   end
 end
