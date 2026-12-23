@@ -68,14 +68,14 @@ class TestQuantityOfDeliverables < Jp::Test
     end
   end
 
-  def test_counts_commits
+  def test_counts_commits_with_zero_repository_size
     WebMock.disable_net_connect!
     stub_request(:get, 'https://api.github.com/rate_limit').to_return(
       { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
     )
     stub_github(
       'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 10 }
+      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 0 }
     )
     stub_github(
       'https://api.github.com/repos/foo/foo/actions/runs?created=2024-07-11T21:00:00Z..2024-08-12T21:00:00Z&per_page=1',
@@ -108,7 +108,9 @@ class TestQuantityOfDeliverables < Jp::Test
       body: { total_count: 0, workflow_runs: [] }
     )
     fb = Factbase.new
-    Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
+    graph = Fbe::Graph::Fake.new
+    graph.define_singleton_method(:total_commits_pushed) { |*| { 'commits' => 0, 'hoc' => 0 } }
+    Fbe.stub(:github_graph, graph) do
       Time.stub(:now, Time.parse('2024-08-12 21:00:00 UTC')) do
         load_it('quantity-of-deliverables', fb)
         f = fb.query("(eq what 'quantity-of-deliverables')").each.to_a
@@ -148,7 +150,7 @@ class TestQuantityOfDeliverables < Jp::Test
     end
   end
 
-  def test_total_commits_pushed_skips_nil_size
+  def test_total_commits_pushed_includes_repositories_without_size
     WebMock.disable_net_connect!
     rate_limit_up
     stub_github('https://api.github.com/repos/foo/nosize', body: { id: 42, full_name: 'foo/nosize', open_issues: 0 })
@@ -170,7 +172,7 @@ class TestQuantityOfDeliverables < Jp::Test
     Fbe.stub(:unmask_repos, unmask) do
       Fbe.stub(:github_graph, graph) do
         load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_commits_pushed.rb'))
-        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, total_commits_pushed(fact))
+        assert_equal({ total_commits_pushed: 10, total_hoc_committed: 1000 }, total_commits_pushed(fact))
       end
     end
   end
