@@ -20,8 +20,11 @@ require_relative '../lib/jp'
 #  from the `Gemfile`, and `require 'webmock/minitest'` goes with it.
 # rubocop:enable Elegant/NoComments
 class Jp::FakeGithub
+  attr_reader :requests
+
   def initialize(routes = {})
     @routes = routes
+    @requests = []
   end
 
   def run
@@ -29,14 +32,11 @@ class Jp::FakeGithub
     uri = "http://127.0.0.1:#{server.addr[1]}"
     thread = Thread.new { serve(server) }
     endpoint = Octokit.api_endpoint
-    net = WebMock.net_connect_allowed?
     begin
       Octokit.api_endpoint = uri
-      WebMock.disable_net_connect!(allow_localhost: true)
-      yield(uri)
+      WebMock.disable_net_connect!(allow_localhost: true) { yield(uri) }
     ensure
       Octokit.api_endpoint = endpoint
-      net ? WebMock.allow_net_connect! : WebMock.disable_net_connect!
       thread.kill
       server.close
     end
@@ -53,7 +53,9 @@ class Jp::FakeGithub
         while (header = socket.gets)
           break if header.strip.empty?
         end
-        answer(socket, line.split[0], line.split[1])
+        method, path = line.split(' ', 3)
+        @requests << "#{method} #{path}"
+        answer(socket, method, path)
       ensure
         socket.close
       end
@@ -63,15 +65,18 @@ class Jp::FakeGithub
   end
 
   def answer(socket, method, path)
-    status, body = reply(@routes.fetch("#{method} #{path}", 404))
+    status, body, extra = reply(@routes.fetch("#{method} #{path}", 404))
     text = body.to_json
+    headers = {
+      'Content-Type' => 'application/json',
+      'Content-Length' => text.bytesize,
+      'X-RateLimit-Remaining' => 999,
+      'Connection' => 'close'
+    }.merge(extra || {})
     socket.print(
       [
         "HTTP/1.1 #{status} #{status == 200 ? 'OK' : 'Error'}",
-        'Content-Type: application/json',
-        "Content-Length: #{text.bytesize}",
-        'X-RateLimit-Remaining: 999',
-        'Connection: close',
+        *headers.map { |name, value| "#{name}: #{value}" },
         '',
         text
       ].join("\r\n")

@@ -13,7 +13,8 @@ First, get a free authentication token from [Zerocracy.com] and add it as
 Then, create a new [personal access token][PAT]
   and add it as a `ZEROCRACY_PAT` secret to your repository.
 Don't forget to give it full "repository access".
-You may ignore this, if all your repositories are public.
+If your project only needs access to the public repository running this workflow,
+  you can omit the PAT. The example uses the built-in GitHub token in that case.
 
 Then, add this `zerocracy.yml` file to your GitHub repository
   at the `.github/workflows/` directory
@@ -23,6 +24,7 @@ Then, add this `zerocracy.yml` file to your GitHub repository
 ```yaml
 name: zerocracy
 'on':
+  workflow_dispatch:
   schedule:
     - cron: '42 * * * *'
 concurrency:
@@ -38,12 +40,12 @@ jobs:
       - uses: zerocracy/judges-action@0.17.21
         with:
           token: ${{ secrets.ZEROCRACY_TOKEN }}
-          github-token: ${{ secrets.ZEROCRACY_PAT }}
+          github-token: ${{ secrets.ZEROCRACY_PAT || github.token }}
           repositories: yegor256/foo
           factbase: foo.fb
       - uses: zerocracy/pages-action@0.7.0
         with:
-          github-token: ${{ secrets.ZEROCRACY_PAT }}
+          github-token: ${{ secrets.ZEROCRACY_PAT || github.token }}
           factbase: foo.fb
       - uses: JamesIves/github-pages-deploy-action@ec9c88baef04b842ca6f0a132fd61c762aa6c1b0 # v4.6.0
         with:
@@ -57,9 +59,17 @@ In the file, there is only one place that you should configure:
 If you have more than one repository in your product, list them here.
 The CI job must only be added to one of them.
 
-Once the file is added, GitHub starts running this job hourly,
+Once the file is on the default branch, a team member with write access
+  can start the first scan from **Actions → zerocracy → Run workflow**.
+Open that run to check whether the scan, report generation and
+  GitHub Pages deployment steps completed.
+
+GitHub also runs this job hourly,
   collecting information about most important activities of
   your programmers.
+Open the run's job summary to see its fact count, churn, and duration.
+The workflow's optional `run-name` sets the title displayed in the Actions list
+  when GitHub creates the run.
 The plugin gives them awards for good things
   they do (like fixing bugs) and also punishes them (by deducting points)
   for bad things (like stale pull requests).
@@ -73,6 +83,26 @@ Thus, the summary page is updated hourly and you see
   who is _subjectively_ the best performer in your team, similar to
   [what we see](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
   in our team.
+
+## Inspect the measurements behind a report
+
+To see the build durations used by a report, run this command in a checkout
+  with the project's bundle installed. Replace `foo.fb` with the factbase
+  from the workflow you want to inspect.
+
+```bash
+bundle exec judges print --format=json \
+  --query='(and (eq what "quality-of-service") (exists some_build_duration))' \
+  foo.fb foo-builds.json
+```
+
+Each selected fact identifies its measurement window with `since` and `when`.
+Its `some_build_duration` values are seconds for sampled, completed runs with
+  a success or failure conclusion and available timing data.
+The `quantity-of-deliverables` facts also identify a window,
+  with counts such as `total_builds_ran`.
+The `dimensions-of-terrain` facts describe the project at a point in time,
+  with values such as `total_repositories` and `total_files`.
 
 ## Configuration
 

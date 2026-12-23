@@ -11,7 +11,8 @@ require_relative 'today'
 def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
   today ||= Jp.today
   slice = days * 24 * 60 * 60
-  facts = Fbe.fb.query("(and (eq what '#{judge}') (exists since) (exists when))").each.to_a.sort_by(&:since)
+  return unless slice.positive?
+  facts = Fbe.fb.query("(and (eq what '#{judge}') (exists since) (exists when) (gt when since))").each.sort_by(&:since)
   last = facts.map(&:when).max
   if last.nil?
     Fbe.fb.insert.then do |n|
@@ -22,7 +23,8 @@ def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
     end
     return
   end
-  if last && last < today - slice
+  fresh = last < today - slice
+  if fresh
     Fbe.fb.insert.then do |n|
       n.what = judge
       n.since = last
@@ -44,7 +46,8 @@ def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
       "#{g[:since].utc.iso8601}..#{g[:when].utc.iso8601}"
     )
   end
-  large.reject { |g| facts.find { |f| g[:since] < f.when && g[:when] > f.since } }.each do |g|
+  large.each do |g|
+    next if fresh && g[:since] < today && g[:when] > last
     Fbe.fb.insert.then do |n|
       n.what = judge
       n.since = g[:since]

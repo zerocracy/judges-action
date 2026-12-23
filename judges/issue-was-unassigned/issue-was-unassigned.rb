@@ -14,6 +14,7 @@ require_relative '../../lib/supervision'
 Fbe.consider(
   "(and
     (eq what 'issue-was-assigned')
+    (exists when)
     (absent unassigned)
     (absent stale)
     (absent tombstone)

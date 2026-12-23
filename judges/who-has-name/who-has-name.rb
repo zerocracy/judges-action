@@ -15,6 +15,7 @@ require_relative '../../lib/nick_of'
 require_relative '../../lib/today'
 
 alive = []
+details = ->(id, nick) { "We found out that the user ##{id} is known in GitHub as @#{nick}." }
 
 Fbe.conclude do
   on "(and
@@ -54,9 +55,9 @@ Fbe.conclude do
     end
     alive << f.who
     n.name = nick
-    n.when = Time.now
+    n.when = Jp.today
     n.what = $judge
-    Fbe.overwrite(n, 'details', "We found out that the user ##{f.who} is known in GitHub as @#{nick}.")
+    Fbe.overwrite(n, 'details', details.call(f.who, nick))
   end
 end
 
@@ -92,7 +93,7 @@ Fbe.consider(
     next
   end
   alive << f.who
-  Fbe.overwrite(f, { 'name' => nick, 'when' => Time.now })
+  Fbe.overwrite(f, { 'name' => nick, 'when' => Jp.today, 'details' => details.call(f.who, nick) })
 end
 
 alive.uniq!
