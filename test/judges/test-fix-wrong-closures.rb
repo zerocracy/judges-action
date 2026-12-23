@@ -9,6 +9,70 @@ require_relative '../test__helper'
 class TestFixWrongClosures < Jp::Test
   using SmartFactbase
 
+  def test_repeated_live_closures_produce_one_merge_with_the_final_closure_data
+    rate_limit_up
+    repo = { id: 42, full_name: 'foo/foo' }
+    stub_github('https://api.github.com/repos/foo/foo', body: repo)
+    stub_github('https://api.github.com/repositories/42', body: repo)
+    merged = Time.utc(2025, 10, 5, 9)
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/55',
+      body: { number: 55, state: 'closed', merged_at: merged, merged_by: { id: 22 } }
+    )
+    fb = Factbase.new
+    pull = { what: 'pull-was-closed', where: 'github', repository: 42, issue: 55 }
+    fb.with(**pull, _id: 1, who: 22, when: merged, hoc: 19, branch: 'work')
+    fb.with(**pull, _id: 2, who: 11, when: merged - 86_400, hoc: 7, branch: 'work')
+    other = { what: 'pull-was-closed', where: 'gitlab', repository: 42, issue: 55 }
+    fb.with(**other, _id: 2, who: 33)
+    fb.with(**pull, _id: 3, who: 44, when: merged, done: 'yes')
+    load_it('fix-wrong-closures', fb)
+    results = fb.picks(what: 'pull-was-merged', where: 'github', repository: 42, issue: 55)
+    assert_equal(1, results.size, 'the pull was merged only once')
+    assert_equal([1, 22, merged, 19, 'work'], results.first.then { |f| [f._id, f.who, f.when, f.hoc, f.branch] })
+    remaining = fb.picks(**pull)
+    assert_equal([11], remaining.map(&:who), 'only the closure with a shared ID needs to remain in history')
+    assert_equal(['closure'], remaining.first['stale'])
+    assert(fb.one?(**other), 'a closure from another tracker must survive')
+  end
+
+  def test_keeps_all_closures_when_the_final_fact_cannot_be_uniquely_identified
+    rate_limit_up
+    repo = { id: 42, full_name: 'foo/foo' }
+    stub_github('https://api.github.com/repos/foo/foo', body: repo)
+    stub_github('https://api.github.com/repositories/42', body: repo)
+    merged = Time.utc(2025, 10, 5, 9)
+    stub_github('https://api.github.com/repos/foo/foo/pulls/55', body: { number: 55, merged_at: merged })
+    fb = Factbase.new
+    pull = { what: 'pull-was-closed', where: 'github', repository: 42, issue: 55 }
+    fb.with(**pull, _id: 1, who: 22, when: merged)
+    fb.with(**pull, _id: 2, who: 11, when: merged - 86_400)
+    fb.with(**pull, where: 'gitlab', _id: 1, who: 33)
+    load_it('fix-wrong-closures', fb)
+    assert_equal([11, 22], fb.picks(**pull).map(&:who).sort!)
+    assert_equal([33], fb.picks(**pull, where: 'gitlab').map(&:who))
+    assert(fb.none?(what: 'pull-was-merged'), 'a conflicting identifier must not create a merge')
+  end
+
+  def test_leaves_the_closures_pending_if_conversion_fails
+    rate_limit_up
+    repo = { id: 42, full_name: 'foo/foo' }
+    stub_github('https://api.github.com/repos/foo/foo', body: repo)
+    stub_github('https://api.github.com/repositories/42', body: repo)
+    merged = Time.utc(2025, 10, 5, 9)
+    stub_github('https://api.github.com/repos/foo/foo/pulls/55', body: { number: 55, merged_at: merged })
+    fb = Factbase.new
+    pull = { what: 'pull-was-closed', where: 'github', repository: 42, issue: 55 }
+    fb.with(**pull, _id: 1, who: 22, when: merged)
+    fb.with(**pull, _id: 2, who: 11, when: merged - 86_400)
+    Fbe.stub(:overwrite, ->(*) { raise(RuntimeError, 'conversion failed') }) do
+      assert_raises(Fbe::Error) { load_it('fix-wrong-closures', fb) }
+    end
+    assert_equal(2, fb.picks(**pull).size)
+    assert(fb.none?(stale: 'closure'))
+    assert(fb.none?(what: 'pull-was-merged'))
+  end
+
   def test_converts_the_closure_of_a_merged_pull_into_a_merge
     WebMock.disable_net_connect!
     rate_limit_up
