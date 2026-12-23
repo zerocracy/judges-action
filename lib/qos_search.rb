@@ -19,16 +19,19 @@ end
 
 def Jp.qosearch(query, method: :search_issues, **)
   jg = $judge
+  resource = method == :search_code ? :code_search : :search
+  quota = [jg, resource]
   @offquota = {} unless @offquota.is_a?(Hash)
   @offquotatime = {} unless @offquotatime.is_a?(Hash)
   @scount = {} unless @scount.is_a?(Hash)
   @swstart = {} unless @swstart.is_a?(Hash)
-  if @offquota[jg]
-    return if @offquotatime[jg] && (Time.now - @offquotatime[jg]) < Jp::SEARCH_WINDOW_SECONDS
-    @offquota[jg] = false
-    @offquotatime[jg] = nil
-  end
   now = Time.now
+  keys = [jg, quota]
+  return if keys.any? { |key| @offquota[key] && @offquotatime[key] && now - @offquotatime[key] < Jp::SEARCH_WINDOW_SECONDS }
+  keys.each do |key|
+    @offquota.delete(key)
+    @offquotatime.delete(key)
+  end
   if @swstart[jg].nil? || (now - @swstart[jg]) >= Jp::SEARCH_WINDOW_SECONDS
     @swstart[jg] = now
     @scount[jg] = 0
@@ -50,24 +53,24 @@ def Jp.qosearch(query, method: :search_issues, **)
     json = octo.get('/rate_limit')
   rescue NoMethodError => e
     raise unless e.name == :get
-    left = octo.rate_limit.remaining
+    left = octo.rate_limit.remaining if resource == :search
   rescue Fbe::OffQuota => e
     $loog.info("[#{jg}] Not searching, the quota is spent: #{e.message}")
     return
   end
   if json
     json = JSON.parse(json, symbolize_names: true) if json.is_a?(String)
-    left = json.dig(:resources, :search, :remaining)
+    left = json.dig(:resources, resource, :remaining)
   end
   if left.nil?
-    @offquota[jg] = true
-    @offquotatime[jg] = Time.now
+    @offquota[quota] = true
+    @offquotatime[quota] = Time.now
     $loog.warn("[#{jg}] GitHub Search API quota info unavailable, stopping search calls")
     return
   end
   if left.zero?
-    @offquota[jg] = true
-    @offquotatime[jg] = Time.now
+    @offquota[quota] = true
+    @offquotatime[quota] = Time.now
     $loog.info('Too much GitHub Search API quota consumed already (0 left)')
     return
   end

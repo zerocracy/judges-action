@@ -7,6 +7,25 @@ require 'factbase'
 require_relative '../test__helper'
 
 class TestAddReviewComments < Jp::Test
+  def test_leaves_a_missing_count_for_retry_and_keeps_processing_the_other_pull
+    WebMock.disable_net_connect!
+    stub(42, { id: 93, comments: nil }, { id: 94, comments: 0 })
+    fb = Factbase.new
+    [93, 94].each do |issue|
+      fact = fb.insert
+      fact.what = 'pull-was-reviewed'
+      fact.issue = issue
+      fact.repository = 42
+      fact.where = 'github'
+    end
+    load_it('add-review-comments', fb)
+    assert_nil(fb.query('(eq issue 93)').each.first['review_comments'])
+    assert_equal([0], fb.query('(eq issue 94)').each.first['review_comments'])
+    stub(42, { id: 93, comments: 2 })
+    load_it('add-review-comments', fb)
+    assert_equal([2], fb.query('(eq issue 93)').each.first['review_comments'])
+  end
+
   def test_sets_review_comments_when_missing
     WebMock.disable_net_connect!
     pl = { id: 93, comments: 2 }

@@ -34,4 +34,13 @@ class TestWorkflowConfig < Jp::Test
       )
     end
   end
+
+  def test_reusable_yaml_check_works_without_a_configuration_file_in_the_caller
+    workflow = YAML.load_file(File.expand_path('../.github/workflows/yamllint.yml', __dir__))
+    assert_includes(workflow.fetch('on'), 'workflow_call')
+    steps = workflow.fetch('jobs').fetch('yamllint').fetch('steps')
+    lint = steps.find { |step| step.fetch('uses', '').start_with?('ibiqlik/action-yamllint@') }
+    refute_nil(lint)
+    assert_nil(lint.dig('with', 'config_file'))
+  end
 end

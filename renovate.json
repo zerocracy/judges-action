@@ -5,5 +5,33 @@
     "config:best-practices"
   ],
   "minimumReleaseAge": "7 days",
-  "platformAutomerge": false
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Use the full tag from the titles workflow for this pinned action.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepNames": [
+        "horw/issue-title-ai"
+      ],
+      "matchFileNames": [
+        ".github/workflows/titles.yml"
+      ],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        ".github/workflows/titles.yml"
+      ],
+      "matchStrings": [
+        "(?:^|\\n)[ \\t]*(?:-[ \\t]+)?uses:[ \\t]+[\"']?(?<depName>horw/issue-title-ai)@(?<currentDigest>[0-9a-f]{40})[\"']?[ \\t]+#[ \\t]+(?<currentValue>v[^\\s#]+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^v(?<major>[0-9]+)\\.(?<minor>[0-9]+)\\.(?<patch>[0-9]+)b?$"
+    }
+  ]
 }

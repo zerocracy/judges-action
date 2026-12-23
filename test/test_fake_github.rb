@@ -61,6 +61,18 @@ class TestFakeGithub < Jp::Test
     end
   end
 
+  def test_follows_the_next_release_page
+    Jp::FakeGithub.new(
+      'GET /repos/foo/foo/releases?per_page=100' => [
+        200, [{ id: 1 }], { 'Link' => '</repos/foo/foo/releases?page=2>; rel="next"' }
+      ],
+      'GET /repos/foo/foo/releases?page=2' => [{ id: 2 }]
+    ).run do
+      client = Octokit::Client.new(auto_paginate: true)
+      assert_equal([1, 2], client.releases('foo/foo').map { |release| release[:id] })
+    end
+  end
+
   def test_serves_status_paired_with_array_body
     seed = Random.new_seed
     number = Random.new(seed).rand(1_000_000)
