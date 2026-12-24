@@ -173,8 +173,14 @@ Fbe.iterate do
   end
 
   def self.fill(fact, json)
-    published = json.dig(:payload, :release, :published_at) if json[:type] == 'ReleaseEvent'
-    fact.when = published || Time.parse(json[:created_at].iso8601)
+    occurred =
+      case json[:type]
+      when 'ReleaseEvent'
+        json.dig(:payload, :release, :published_at)
+      when 'PullRequestReviewEvent'
+        json.dig(:payload, :review, :submitted_at)
+      end
+    fact.when = occurred || Time.parse(json[:created_at].iso8601)
     fact.event_type = json[:type]
     fact.repository = Integer(json[:repo][:id])
     who = json.dig(:payload, :release, :author, :id) || json.dig(:actor, :id)
