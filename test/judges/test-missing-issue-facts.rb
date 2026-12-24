@@ -4,11 +4,27 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require 'fbe/tombstone'
 require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestMissingIssueFacts < Jp::Test
   using SmartFactbase
+
+  def test_checks_a_sparse_range_without_reading_the_tombstone_for_each_number
+    fb = Factbase.new
+    [1, 40, 99].each { |n| fb.with(what: 'issue-was-opened', where: 'github', repository: 42, issue: n) }
+    fb.with(what: 'tombstone', where: 'github', repository: 42, issues: '3-98')
+    reads = 0
+    trace =
+      TracePoint.new(:call) do |event|
+        reads += 1 if event.defined_class == Fbe::Tombstone && %i[has? issues].include?(event.method_id)
+      end
+    trace.enable { scan(fb, 2) }
+    assert(fb.one?(what: 'issue-was-opened', issue: 2))
+    assert_equal(5, fb.size)
+    assert_operator(reads, :<=, 1)
+  end
 
   def test_skips_a_repository_without_issue_numbers
     fb = Factbase.new.with(what: 'iterate', where: 'github', repository: 42)
