@@ -24,6 +24,7 @@ class TestBuildRepairOrder < Jp::Test
       [[[60, 900]], [300]],
       [[[60, 180], [50, 1020], [40, 900]], [300]],
       [([[60, 180]] * 100) + [[1, 900]], [300]],
+      [([[60, 900]] * 100) + [[1, nil]], []],
       [[[700, 800], [500, 550], [100, 650]], [50]],
       [[[690, 750], [675, 685], [660, 800]], [85]],
       [[[500, 600], [100, 650]], [0]],
@@ -39,7 +40,7 @@ class TestBuildRepairOrder < Jp::Test
         successes.map.with_index do |(start, finish), i|
           {
             id: 12 + i, workflow_id: 5, head_branch: 'master', created_at: (cutoff + start).iso8601,
-            updated_at: (cutoff + finish).iso8601, status: 'completed', conclusion: 'success'
+            updated_at: finish && (cutoff + finish).iso8601, status: 'completed', conclusion: 'success'
           }
         end
       server = Jp::FakeGithub.new(
