@@ -83,6 +83,16 @@ class TestBuildDurationFromJobs < Jp::Test
     assert_equal(17, duration_from_response(200))
   end
 
+  def test_negative_timing_falls_back_to_jobs
+    assert_equal(17, duration_from_response(200, { run_duration_ms: -1000 }))
+    assert_nil(duration_from_response(200, { run_duration_ms: -1000 }, 204))
+  end
+
+  def test_non_numeric_timing_falls_back_to_jobs
+    assert_equal(17, duration_from_response(200, { run_duration_ms: 'unavailable' }))
+    assert_equal(0, duration_from_response(200, { run_duration_ms: 0 }))
+  end
+
   def test_empty_string_timing_uses_the_attempt_jobs
     assert_equal(17, duration_from_response(200, ''))
   end
