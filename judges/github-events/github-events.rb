@@ -273,7 +273,9 @@ Fbe.iterate do
         skip(json) if seen?(fact)
         fact.hoc = (pl[:additions] || 0) + (pl[:deletions] || 0)
         fact.files = pl[:changed_files] unless pl[:changed_files].nil?
-        Jp.fill_fact_by_hash(fact, Jp.comments_info(pl, repo: rname))
+        comments = nil
+        stats = Jp.comments_info(pl, repo: rname) { |items| comments = items unless items.empty? }
+        Jp.fill_fact_by_hash(fact, stats)
         Jp.fill_fact_by_hash(fact, Jp.fetch_workflows(pl, repo: rname))
         fact.branch = pl[:head][:ref]
         reviews =
@@ -292,7 +294,7 @@ Fbe.iterate do
         author = pl.dig(:user, :id)
         review = Jp.approval(reviews, pl[:closed_at], author)
         fact.review = review[:submitted_at] if review
-        fact.suggestions = Jp.count_suggestions(rname, fact.issue, author) if author
+        fact.suggestions = Jp.count_suggestions(rname, fact.issue, author, comments:) if author
         fact.details =
           "The pull request #{Fbe.issue(fact)} " \
           "has been #{json[:payload][:action]} by #{Fbe.who(fact)}, " \
