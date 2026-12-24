@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require 'fbe/overwrite'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestFixWrongClosures < Jp::Test
@@ -93,6 +95,26 @@ class TestFixWrongClosures < Jp::Test
       fb.one?(what: 'pull-was-merged', where: 'github', repository: 42, issue: 55, who: 44),
       'The closure of a merged pull is not converted into a merge'
     )
+  end
+
+  def test_credits_the_merger_reported_by_github_when_converting_an_earlier_closure
+    repo = { id: 42, full_name: 'foo/foo' }
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /repos/foo/foo' => repo,
+      'GET /repositories/42' => repo,
+      'GET /repos/foo/foo/pulls/55' => {
+        number: 55, state: 'closed', merged_at: '2025-10-01T09:00:00Z', merged_by: { id: 77 }
+      }
+    }
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-closed', where: 'github', repository: 42, issue: 55, who: 44)
+    github = Jp::FakeGithub.new(routes)
+    github.run { load_it('fix-wrong-closures', fb) }
+    assert_equal(routes.keys.to_set, github.requests.to_set)
+    assert_equal([77], fb.pick(what: 'pull-was-merged', issue: 55)['who'])
   end
 
   def test_takes_the_time_of_the_merge_from_the_pull
