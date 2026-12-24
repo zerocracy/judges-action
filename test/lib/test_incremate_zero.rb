@@ -9,7 +9,7 @@ require_relative '../../lib/incremate'
 require_relative '../test__helper'
 
 class TestIncremateZero < Minitest::Test
-  def test_does_not_load_a_metric_when_the_limit_is_zero
+  def test_does_not_load_a_metric_when_the_limit_is_nonpositive
     previous = [$options, $loog]
     $options = Judges::Options.new
     $loog = Loog::NULL
@@ -22,9 +22,11 @@ class TestIncremateZero < Minitest::Test
         end
       RUBY
       Fbe.stub(:over?, false) do
-        Jp.incremate(Factbase.new.insert, dir, 'some', max_per_fact: 0)
+        [0, -1].each do |limit|
+          Jp.incremate(Factbase.new.insert, dir, 'some', max_per_fact: limit)
+          refute_path_exists(marker, "a limit of #{limit} loaded a metric")
+        end
       end
-      refute_path_exists(marker)
     end
   ensure
     $options, $loog = previous
