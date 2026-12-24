@@ -4,26 +4,19 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestGithubEventsReviewCounts < Jp::Test
   def test_survives_a_review_of_a_pull_with_no_counts
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_request(:get, 'https://api.github.com/repos/foo/foo').to_return(
-      body: { id: 42, full_name: 'foo/foo' }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repositories/42').to_return(
-      body: { id: 42, full_name: 'foo/foo' }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repositories/42/events?per_page=100').to_return(
-      body: [
+    routes = {
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/42/events?per_page=100' => [
         {
           id: '40623323541',
           type: 'PullRequestReviewEvent',
@@ -168,52 +161,34 @@ class TestGithubEventsReviewCounts < Jp::Test
             }
           }
         }
-      ].to_json,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
+      ],
+      'GET /user/42' => { id: 42, login: 'torvalds' },
+      'GET /user/43' => { id: 43, login: 'user' },
+      'GET /user/526200' => { id: 526_200, login: 'test' },
+      'GET /repos/foo/foo/pulls/93' => {
+        user: {
+          login: 'test',
+          id: 526_200,
+          node_id: 'MDQ6VXNlcjUyNjMwMQ==',
+          type: 'User'
+        },
+        default_branch: 'master'
       }
-    )
-    stub_request(:get, 'https://api.github.com/user/42').to_return(
-      body: { id: 42, login: 'torvalds' }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/user/43').to_return(
-      body: { id: 43, login: 'user' }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/user/526200').to_return(
-      body: { id: 526_200, login: 'test' }.to_json, headers: {
-        'Content-Type': 'application/json',
-        'X-RateLimit-Remaining' => '999'
-      }
-    )
-    stub_request(:get, 'https://api.github.com/repos/foo/foo/pulls/93')
-      .to_return(
-        status: 200,
-        body: {
-          user: {
-            login: 'test',
-            id: 526_200,
-            node_id: 'MDQ6VXNlcjUyNjMwMQ==',
-            type: 'User'
-          },
-          default_branch: 'master'
-        }.to_json,
-        headers: {
-          'Content-Type': 'application/json',
-          'X-RateLimit-Remaining' => '999'
-        }
-      )
+    }
     fb = Factbase.new
-    load_it('github-events', fb)
-    refute_empty(
-      fb.query('(eq what "pull-was-reviewed")').each.to_a,
-      'a pull that answers with no counts must still become a fact'
-    )
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('github-events', fb) }
+    assert_empty(server.requests - routes.keys)
+    assert_includes(server.requests, 'GET /repositories/42/events?per_page=100')
+    assert_includes(server.requests, 'GET /repos/foo/foo/pulls/93')
+    reviews = fb.query('(eq what "pull-was-reviewed")').each.to_a
+    assert_equal([42, 43], reviews.map(&:who).sort!, 'a pull without counts must retain both outside reviewers')
+    reviews.each do |review|
+      assert_equal(93, review.issue)
+      assert_equal(0, review.hoc)
+      assert_equal(0, review.comments)
+      assert_nil(review['files'])
+      assert_nil(review['commits'])
+    end
   end
 end
