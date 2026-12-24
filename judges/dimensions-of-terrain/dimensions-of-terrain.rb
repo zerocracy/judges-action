@@ -13,6 +13,8 @@ today = Jp.today
 f = Fbe.fb.query(
   "(and
     (eq what '#{$judge}')
+    (absent stale)
+    (absent tombstone)
     (gt when (minus (to_time '#{today.utc.iso8601}') '1 days')))"
 ).each.first
 if f.nil?
