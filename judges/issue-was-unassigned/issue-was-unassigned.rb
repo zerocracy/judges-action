@@ -11,6 +11,7 @@ require 'tago'
 require_relative '../../lib/issue_was_lost'
 require_relative '../../lib/supervision'
 
+histories = {}
 Fbe.consider(
   "(and
     (eq what 'issue-was-assigned')
@@ -47,7 +48,8 @@ Fbe.consider(
       end
     event =
       begin
-        Fbe.octo.issue_events(repo, f.issue).sort_by { _1[:created_at] }.find do |e|
+        history = histories[[repo, f.issue]] ||= Fbe.octo.issue_events(repo, f.issue).sort_by { _1[:created_at] }
+        history.find do |e|
           e[:event] == 'unassigned' && e.dig(:assignee, :id) == f.who && e[:created_at] > f.when
         end
       rescue Octokit::NotFound, Octokit::Deprecated => e
