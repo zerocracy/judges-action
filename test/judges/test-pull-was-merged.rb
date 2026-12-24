@@ -430,9 +430,150 @@ class TestPullWasMerged < Jp::Test
     assert(fb.one?(what: 'pull-was-merged', where: 'github', stale: 'who', repository: 42, issue: 45, hoc: 17))
   end
 
+  def test_records_hijack_when_closed_issue_belongs_to_another_user
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_closing_issues({ 40 => [7_001] }))
+    assert(
+      fb.one?(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github', assignee: 7_001, hijacks: 1),
+      'the hijacked issue and its assignee are not recorded on the merged pull'
+    )
+  end
+
+  def test_records_every_assignee_of_every_hijacked_issue
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_closing_issues({ 40 => [7_001], 41 => [7_002, 7_003] }))
+    assert_equal(
+      [7_001, 7_002, 7_003],
+      fb.pick(issue: 44, what: 'pull-was-merged')['assignee'],
+      'the assignees of both hijacked issues are not all recorded'
+    )
+  end
+
+  def test_forgives_pull_that_closes_issue_assigned_to_its_own_author
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_closing_issues({ 40 => [7_001, 421] }))
+    assert(
+      fb.one?(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github', hijacks: 0),
+      'an author who is among the assignees is punished anyway'
+    )
+  end
+
+  def test_forgives_pull_that_closes_issue_assigned_to_nobody
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_closing_issues({ 40 => [] }))
+    assert(
+      fb.one?(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github', hijacks: 0),
+      'an unassigned issue is treated as a hijack'
+    )
+  end
+
+  def test_leaves_assignee_absent_when_closed_issue_has_none
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_closing_issues({ 40 => [] }))
+    refute_includes(
+      fb.pick(issue: 44, what: 'pull-was-merged').all_properties,
+      'assignee',
+      'an assignee is invented for an issue that has none'
+    )
+  end
+
+  def test_counts_no_hijacks_when_pull_closes_no_issue
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_closing_issues({}))
+    assert(
+      fb.one?(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github', hijacks: 0),
+      'a pull request that closes nothing is not counted as clean'
+    )
+  end
+
+  def test_records_merged_pull_when_closing_issues_cannot_be_read
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_broken_closing_issues)
+    assert(
+      fb.one?(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github'),
+      'a merged pull is forgotten only because its closing issues are unreadable'
+    )
+  end
+
+  def test_leaves_hijacks_unknown_when_closing_issues_cannot_be_read
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, successful_pull(44), graph: stub_broken_closing_issues)
+    refute_includes(
+      fb.pick(issue: 44, what: 'pull-was-merged').all_properties,
+      'hijacks',
+      'a merged pull with unreadable closing issues is guessed to be clean'
+    )
+  end
+
+  def test_records_merged_pull_when_graphql_reports_errors
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    graph =
+      Class.new(Fbe::Graph::Fake) do
+        define_method(:query) do |qry|
+          next {} unless qry.include?('closingIssuesReferences')
+          raise(Fbe::Error, 'GitHub GraphQL query failed: API rate limit exceeded')
+        end
+      end.new
+    run_merge(fb, successful_pull(44), graph: graph)
+    refute_includes(
+      fb.pick(issue: 44, what: 'pull-was-merged', repository: 42, where: 'github').all_properties,
+      'hijacks',
+      'a merged pull is not recorded, or is guessed to be clean, when GraphQL reports errors'
+    )
+  end
+
+  def test_ignores_closing_issues_of_pull_that_was_not_merged
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+    run_merge(fb, closed_pull_routes, graph: stub_closing_issues({ 40 => [7_001] }))
+    refute_includes(
+      fb.pick(issue: 44, what: 'pull-was-closed').all_properties,
+      'hijacks',
+      'a pull request that was closed without merging is judged for hijacking'
+    )
+  end
+
   private
 
-  def run_merge(fb, routes, fault: nil, failure: nil)
+  def stub_broken_closing_issues
+    Class.new(Fbe::Graph::Fake) do
+      define_method(:query) do |qry|
+        next {} unless qry.include?('closingIssuesReferences')
+        raise(Octokit::Forbidden.new(method: :get, url: 'https://api.github.com', status: 403, body: 'Forbidden'))
+      end
+    end.new
+  end
+
+  def stub_closing_issues(issues)
+    Class.new(Fbe::Graph::Fake) do
+      define_method(:query) do |qry|
+        next {} unless qry.include?('closingIssuesReferences')
+        {
+          'repository' => {
+            'pullRequest' => {
+              'closingIssuesReferences' => {
+                'pageInfo' => { 'hasNextPage' => false, 'endCursor' => nil },
+                'nodes' => issues.map do |number, ids|
+                  { 'id' => number, 'assignees' => { 'nodes' => ids.map { |id| { 'databaseId' => id } } } }
+                end
+              }
+            }
+          }
+        }
+      end
+    end.new
+  end
+
+  def run_merge(fb, routes, fault: nil, failure: nil, graph: Fbe::Graph::Fake.new)
     routes['GET /rate_limit'] =
       { rate: { remaining: 1000, limit: 1000 }, resources: { search: { remaining: 30, limit: 30 } } }
     server = Jp::FakeGithub.new(routes)
@@ -450,7 +591,7 @@ class TestPullWasMerged < Jp::Test
       end
     end
     server.run do
-      call = -> { Fbe.stub(:github_graph, Fbe::Graph::Fake.new) { load_it('pull-was-merged', fb, loog: log) } }
+      call = -> { Fbe.stub(:github_graph, graph) { load_it('pull-was-merged', fb, loog: log) } }
       if failure == :timeout
         client = Octokit::Client.new
         client.define_singleton_method(:connection_options=) do |opts|
