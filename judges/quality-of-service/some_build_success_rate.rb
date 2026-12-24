@@ -16,14 +16,15 @@ def some_build_success_rate(fact)
   failed = {}
   conclusions = %w[success failure]
   pulls = %w[pull_request pull_request_target]
+  first = fact.since.ceil.utc
+  last = fact.when.ceil.utc - 1
   Fbe.unmask_repos do |repo|
+    next if first > last
     return {} if Fbe.octo.off_quota?
     begin
       repository = Fbe.octo.repository(repo)
       return {} if Fbe.octo.off_quota?
-      workflows = Fbe.octo.repository_workflow_runs(
-        repo, created: "#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}"
-      )[:workflow_runs]
+      workflows = Fbe.octo.repository_workflow_runs(repo, created: "#{first.iso8601}..#{last.iso8601}")[:workflow_runs]
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Workflow runs not found for #{repo}: #{e.message}")
       next
@@ -76,7 +77,7 @@ def some_build_success_rate(fact)
       duration << secs
     end
     failed.each do |wid, broke|
-      recovery = Jp.recovered(repo, wid, fact.when, failed_at: broke)
+      recovery = Jp.recovered(repo, wid, last, failed_at: broke)
       next if recovery.nil?
       ttrs << (recovery - broke)
     end

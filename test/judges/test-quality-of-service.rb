@@ -794,7 +794,7 @@ class TestQualityOfService < Jp::Test
     Fbe.stub(:octo, octo) do
       Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
         metrics = some_build_success_rate(fact)
-        assert_equal([{ repo: 'foo/foo', wid: 101, created: ">#{stop.utc.iso8601}", status: 'success' }], calls)
+        assert_equal([{ repo: 'foo/foo', wid: 101, created: ">#{(stop - 1).utc.iso8601}", status: 'success' }], calls)
         assert_equal([266_099.75], metrics[:some_build_mttr])
       end
     end
@@ -2463,7 +2463,10 @@ class TestQualityOfService < Jp::Test
   end
 
   def runs(period)
-    "GET /repos/foo/foo/actions/runs?created=#{CGI.escape(period)}&per_page=100"
+    start, finish = period.split('..')
+    last = (Time.iso8601(finish) - 1).iso8601
+    window = "#{start}..#{last}"
+    "GET /repos/foo/foo/actions/runs?created=#{CGI.escape(window)}&per_page=100"
   end
 
   def backlog(date)
@@ -2481,7 +2484,7 @@ class TestQualityOfService < Jp::Test
     workflow_runs.each do |run|
       routes["GET /repos/foo/foo/actions/runs/#{run[:id]}/timing"] = { run_duration_ms: 900_000 }
       path = "GET /repos/foo/foo/actions/workflows/#{run[:workflow_id]}/runs"
-      routes["#{path}?created=%3E2024-08-09T21%3A00%3A00Z&per_page=1&status=success"] =
+      routes["#{path}?created=%3E2024-08-09T20%3A59%3A59Z&per_page=1&status=success"] =
         { total_count: 0, workflow_runs: [] }
     end
     routes['GET /repos/foo/foo/releases?per_page=100'] = [
