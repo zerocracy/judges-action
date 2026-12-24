@@ -20,8 +20,7 @@ def Jp.approval(reviews, closed = nil, author = nil)
   picked = picked.select { |review| Jp.stamp(review) }
   unless closed.nil?
     edge = closed.is_a?(Time) ? closed : Time.parse(closed.to_s)
-    before = picked.select { |r| Jp.stamp(r) <= edge }
-    picked = before unless before.empty?
+    picked = picked.select { |r| Jp.stamp(r) <= edge }
   end
   states = %w[APPROVED CHANGES_REQUESTED]
   decisions = picked.select { |r| states.include?(r[:state]) }
