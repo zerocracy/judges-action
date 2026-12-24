@@ -64,6 +64,38 @@ class TestIncremateDeferred < Jp::Test
     $fb, $global, $local, $judge, $options, $loog = saved
   end
 
+  def test_rotating_the_cursor_preserves_a_different_fact_with_the_same_id
+    saved = [$fb, $options, $loog, $global]
+    $global = {}
+    $options = Judges::Options.new({})
+    $loog = Loog::NULL
+    $fb = Factbase.new
+    other = $fb.insert
+    other._id = 77
+    other.what = 'pull-was-merged'
+    other.issue = 29
+    window = $fb.insert
+    window._id = 77
+    window.what = 'quality-of-service'
+    window._incremate_part_cursor = 'part_alpha.rb'
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'part_alpha.rb'), "def part_alpha(_fact) = {}\n")
+      File.write(File.join(dir, 'part_beta.rb'), "def part_beta(_fact) = {}\n")
+      File.write(File.join(dir, 'part_ready.rb'), "def part_ready(_fact) = { part_ready: 42 }\n")
+      Fbe.stub(:over?, false) do
+        epoch = Time.now
+        2.times do
+          current = $fb.query("(eq what 'quality-of-service')").each.first
+          Jp.incremate(current, dir, 'part', max_per_fact: 1, epoch:)
+        end
+      end
+    end
+    assert_equal([29], $fb.query("(eq what 'pull-was-merged')").each.map(&:issue))
+    assert_equal([42], $fb.query("(eq what 'quality-of-service')").each.map(&:part_ready))
+  ensure
+    $fb, $options, $loog, $global = saved
+  end
+
   def test_one_unavailable_metric_does_not_block_an_available_metric
     fb = Factbase.new
     fb.insert.what = 'quality-of-service'
