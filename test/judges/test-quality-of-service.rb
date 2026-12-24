@@ -1788,6 +1788,15 @@ class TestQualityOfService < Jp::Test
     routes = {}
     routes['GET /rate_limit'] = { rate: { remaining: 222 } }
     routes['GET /repos/foo/foo'] = build_repository
+    [21, 22].each do |hour|
+      window = "2024-07-02T#{hour}:00:00Z..2024-07-09T#{hour}:00:00Z"
+      routes[runs(window)] = {
+        total_count: 1,
+        workflow_runs: [
+          { run_attempt: 1, status: 'completed', conclusion: 'success', created_at: "2024-07-03T#{hour}:00:00Z" }
+        ]
+      }
+    end
     workflow_routes(
       routes,
       [
@@ -1901,6 +1910,7 @@ class TestQualityOfService < Jp::Test
       assert_equal(Time.parse('2024-07-02 21:00:00 UTC'), first.since)
       assert_equal(Time.parse('2024-07-09 21:00:00 UTC'), first.when)
       assert_equal([3, 2, 1], first['some_build_mttr'])
+      assert_equal([1], first['some_workflow_first_pass_rate'])
       assert_nil(first['some_pull_hoc_size'])
       assert_nil(first['some_pull_files_size'])
       assert_equal([100], first['some_merged_pulls'])
@@ -1908,6 +1918,7 @@ class TestQualityOfService < Jp::Test
       assert_equal(Time.parse('2024-07-02 22:00:00 UTC'), second.since)
       assert_equal(Time.parse('2024-07-09 22:00:00 UTC'), second.when)
       assert_equal([3, 2, 2], second['some_build_mttr'])
+      assert_equal([1], second['some_workflow_first_pass_rate'])
       assert_equal([17], second['some_pull_hoc_size'])
       assert_equal([200], second['some_pull_files_size'])
       assert_equal([100], first['some_merged_pulls'])
