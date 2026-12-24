@@ -33,6 +33,8 @@ def some_review_time(fact)
           next
         end
       all = all.select { |r| r[:submitted_at] && r[:submitted_at] <= fact.when }
+      seen = Set.new
+      all = all.select { |r| r[:id].nil? || seen.add?(r[:id]) }
       first = all.min_by { |r| r[:submitted_at] }
       merged = pr.dig(:pull_request, :merged_at)
       if first && merged
@@ -45,7 +47,10 @@ def some_review_time(fact)
           waits << (first[:submitted_at] - opened) if opened && opened <= first[:submitted_at]
         end
       end
-      sizes << comments.count { |c| c[:created_at] && c[:created_at] <= fact.when }
+      noted = Set.new
+      sizes << comments.count do |c|
+        c[:created_at] && c[:created_at] <= fact.when && (c[:id].nil? || noted.add?(c[:id]))
+      end
       users = all.map { |r| r.dig(:user, :id) }
       users.uniq!
       reviewers << users.size
