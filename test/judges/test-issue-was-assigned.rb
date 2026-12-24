@@ -5,10 +5,25 @@
 
 require 'factbase'
 require 'fbe/octo'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestIssueWasAssigned < Jp::Test
   using SmartFactbase
+
+  def scan(fb, routes)
+    routes = routes.merge(
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      }
+    )
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('issue-was-assigned', fb) }
+    assert_empty(server.requests - routes.keys)
+    server.requests
+  end
+  private :scan
 
   def test_reuses_repo_name_lookup_per_repo
     calls = Hash.new(0)
@@ -32,24 +47,24 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_not_found_issue_events
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo/issues/44/events?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/45/events?per_page=100',
-      status: 404,
-      body: {
-        message: 'Not Found',
-        documentation_url: 'https://docs.github.com/rest/issues/events#list-issue-events',
-        status: '404'
-      }
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [],
+      'GET /repos/foo/foo/issues/45/events?per_page=100' => [
+        404, {
+          message: 'Not Found',
+          documentation_url: 'https://docs.github.com/rest/issues/events#list-issue-events',
+          status: '404'
+        }
+      ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
       .with(_id: 2, what: 'issue-was-opened', repository: 42, issue: 45, where: 'github')
-    load_it('issue-was-assigned', fb)
+    requests = scan(fb, routes)
+    assert_includes(requests, 'GET /repos/foo/foo/issues/44/events?per_page=100')
+    assert_includes(requests, 'GET /repos/foo/foo/issues/45/events?per_page=100')
     assert_equal(3, fb.all.size)
     assert_equal(2, fb.picks(what: 'issue-was-opened').size)
     assert_equal(0, fb.picks(what: 'issue-was-assigned').size)
@@ -57,13 +72,10 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_with_duplicate_assigned_event
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
-      body: [
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [
         {
           id: 559,
           event: 'assigned',
@@ -90,13 +102,13 @@ class TestIssueWasAssigned < Jp::Test
           },
           created_at: '2025-10-02 21:05:00 UTC'
         }
-      ]
-    )
-    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'user1' })
-    stub_github('https://api.github.com/user/422', body: { id: 422, login: 'user2' })
+    ],
+      'GET /user/421' => { id: 421, login: 'user1' },
+      'GET /user/422' => { id: 422, login: 'user2' }
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('issue-was-assigned', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
     assert(
       fb.one?(
         what: 'issue-was-assigned', repository: 42, issue: 44, where: 'github', who: 421,
@@ -106,18 +118,14 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_rescues_forbidden_on_issue_events_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
-      status: 403,
-      body: { message: 'Resource not accessible by integration' }
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [403, { message: 'Resource not accessible by integration' }]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('issue-was-assigned', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
     f = fb.query('(eq issue 44)').each.first
     refute_nil(f)
     assert_nil(
@@ -127,13 +135,13 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_rescues_not_found_on_repo_name_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', status: 404, body: { message: 'Not Found' })
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => [404, { message: 'Not Found' }]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('issue-was-assigned', fb)
+    assert_includes(scan(fb, routes), 'GET /repositories/42')
     assert_empty(
       fb.query("(eq what 'issue-was-assigned')").each.to_a,
       'A vanished repository must produce no facts and must not abort the judge'
@@ -141,24 +149,21 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_records_a_reassignment_after_unassignment
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
-      body: [
-        {
-          id: 560,
-          event: 'assigned',
-          assignee: { id: 421, login: 'user1' },
-          assigner: { id: 422, login: 'user2' },
-          created_at: '2025-10-03 09:00:00 UTC'
-        }
-      ]
-    )
-    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'user1' })
-    stub_github('https://api.github.com/user/422', body: { id: 422, login: 'user2' })
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [
+      {
+        id: 560,
+        event: 'assigned',
+        assignee: { id: 421, login: 'user1' },
+        assigner: { id: 422, login: 'user2' },
+        created_at: '2025-10-03 09:00:00 UTC'
+      }
+    ],
+      'GET /user/421' => { id: 421, login: 'user1' },
+      'GET /user/422' => { id: 422, login: 'user2' }
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
     fb.with(
@@ -166,7 +171,7 @@ class TestIssueWasAssigned < Jp::Test
       assigner: 422, when: Time.parse('2025-10-01 19:05:00 UTC'), unassigned: Time.parse('2025-10-02 12:00:00 UTC'),
       details: 'foo/foo#44 was assigned to @user1 by @user2.'
     )
-    load_it('issue-was-assigned', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
     assert_equal(
       2,
       fb.query('(and (eq what "issue-was-assigned") (eq issue 44) (eq who 421))').each.to_a.size,
@@ -175,25 +180,22 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_skips_assigned_event_with_nil_assignee
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
-      body: [
-        {
-          id: 561,
-          event: 'assigned',
-          assignee: nil,
-          assigner: { id: 422, login: 'user2' },
-          created_at: '2025-10-03 09:00:00 UTC'
-        }
-      ]
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [
+      {
+        id: 561,
+        event: 'assigned',
+        assignee: nil,
+        assigner: { id: 422, login: 'user2' },
+        created_at: '2025-10-03 09:00:00 UTC'
+      }
+    ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('issue-was-assigned', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
     assert_empty(
       fb.query('(eq what "issue-was-assigned")').each.to_a,
       'assigned event with nil assignee must be skipped'
@@ -201,26 +203,23 @@ class TestIssueWasAssigned < Jp::Test
   end
 
   def test_records_assignment_when_assigner_is_nil
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/events?per_page=100',
-      body: [
-        {
-          id: 562,
-          event: 'assigned',
-          assignee: { id: 421, login: 'user1' },
-          assigner: nil,
-          created_at: '2025-10-03 09:00:00 UTC'
-        }
-      ]
-    )
-    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'user1' })
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [
+      {
+        id: 562,
+        event: 'assigned',
+        assignee: { id: 421, login: 'user1' },
+        assigner: nil,
+        created_at: '2025-10-03 09:00:00 UTC'
+      }
+    ],
+      'GET /user/421' => { id: 421, login: 'user1' }
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('issue-was-assigned', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
     fact = fb.query('(eq what "issue-was-assigned")').each.first
     refute_nil(fact)
     assert_equal(421, fact.who)
