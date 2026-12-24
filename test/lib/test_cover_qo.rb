@@ -10,6 +10,18 @@ require_relative '../../lib/cover_qo'
 require_relative '../test__helper'
 
 class TestCoverQo < Minitest::Test
+  def test_accepts_a_frozen_today_with_an_offset
+    fb = Factbase.new
+    today = Time.new(2025, 1, 20, 12, 0, 0, '-05:00').freeze
+    Fbe.stub(:fb, fb) do
+      2.times { Jp.cover_qo(7, judge: 'test-judge', loog: Loog::NULL, today:) }
+    end
+    assert_equal(
+      [[Time.utc(2025, 1, 13, 17), Time.utc(2025, 1, 20, 17)]],
+      fb.query("(eq what 'test-judge')").each.map { |fact| [fact.since, fact.when] }
+    )
+  end
+
   def test_repeated_runs_with_nonpositive_days_leave_no_windows
     [0, -1].each do |days|
       fb = Factbase.new
