@@ -30,6 +30,8 @@ def some_triage_time(fact)
         next
       end
     found[:items].each do |issue|
+      created = issue[:created_at]
+      next unless created
       ff = Fbe.fb.query(
         "
         (and
@@ -42,15 +44,12 @@ def some_triage_time(fact)
           (absent stale)
           (absent tombstone)
           (exists when)
+          (gte when (to_time '#{(created + threshold).utc.iso8601(9)}'))
           (lte when (to_time '#{fact.when.utc.iso8601(9)}'))
           (eq where 'github'))
         "
       ).each.min_by(&:when)
-      next unless ff
-      next unless issue[:created_at]
-      delta = ff.when - issue[:created_at]
-      next if delta < threshold
-      times << delta
+      times << (ff.when - created) if ff
     end
   end
   {

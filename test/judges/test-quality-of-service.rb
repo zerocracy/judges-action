@@ -1548,7 +1548,6 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_filters_auto_labels
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
     routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
@@ -1597,7 +1596,7 @@ class TestQualityOfService < Jp::Test
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
       run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
-      assert_nil(f['some_triage_time'])
+      assert_equal([7_200.0], f['some_triage_time'])
     end
   end
 
