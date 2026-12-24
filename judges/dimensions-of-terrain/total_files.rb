@@ -55,7 +55,8 @@ def total_files(_fact)
           nil
         end
       else
-        (tree[:tree] || []).count { |item| item[:type] == 'blob' }
+        next unless tree[:tree].is_a?(Array)
+        tree[:tree].count { |item| item[:type] == 'blob' }
       end
     unless count
       $loog.info("Tree for #{repo}@#{info[:default_branch]} is incomplete, so total_files is not reported")
