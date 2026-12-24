@@ -8,6 +8,7 @@ require 'fbe/octo'
 require 'octokit'
 require_relative '../../lib/issue_was_lost'
 
+counts = {}
 Fbe.consider(
   '(and
     (or
@@ -22,6 +23,11 @@ Fbe.consider(
     (exists repository)
     (eq where "github"))'
 ) do |f|
+  key = [f.repository, f.issue]
+  if counts.key?(key)
+    f.review_comments = counts[key]
+    next
+  end
   repo =
     begin
       Fbe.octo.repo_name_by_id(f.repository)
@@ -80,6 +86,7 @@ Fbe.consider(
     end
   c = json[:review_comments]
   next if c.nil?
+  counts[key] = c
   f.review_comments = c
   $loog.info("Found #{c} review comments in #{repo}##{f.issue} (what: #{f.what})")
 end
