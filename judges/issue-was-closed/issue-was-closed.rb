@@ -69,6 +69,7 @@ Fbe.iterate do
         )
         next issue
       end
+    next issue if json[:pull_request]
     unless json[:state] == 'closed'
       $loog.debug("The issue #{repo}##{issue} is not closed: #{json[:state].inspect}")
       next issue
