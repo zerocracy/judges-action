@@ -42,6 +42,7 @@ Fbe.iterate do
             "[#{$judge}] Access forbidden to release ##{fact.release} in #{repo} " \
             "(transient, will retry next cycle): #{e.class}: #{e.message}"
           )
+          yield if block_given?
           nil
         end
       $loog.debug("The release ##{fact.release} has this tag: #{tag.inspect}")
@@ -392,7 +393,7 @@ Fbe.iterate do
       case json[:payload][:action]
       when 'published'
         fact.what = 'release-published'
-        since = tag(previous(fact), rname)
+        since = tag(previous(fact), rname) { return :deferred }
         base = since || earliest(rname)&.[](:sha)
         compared = comparison(rname, base, fact.tag)
         contributors(fact, rname, since, compared).each { |c| fact.contributors = c }
