@@ -41,6 +41,16 @@ class TestGithubEventAttributes < Jp::Test
     assert_match(%r{foo/foo#44\b.*closed.*@alice\b}, fb.pick(what: 'issue-was-closed').details)
   end
 
+  def test_keeps_the_issue_closure_time_when_the_event_arrives_later
+    fb = scan('IssuesEvent', { action: 'closed', issue: { number: 44, closed_at: '2025-09-30T11:59:59Z' } })
+    assert_equal([Time.utc(2025, 9, 30, 11, 59, 59)], fb.pick(what: 'issue-was-closed')['when'])
+  end
+
+  def test_uses_the_event_time_when_the_issue_has_no_closure_time
+    fb = scan('IssuesEvent', { action: 'closed', issue: { number: 44, closed_at: nil } })
+    assert_equal([Time.utc(2025, 9, 30, 12)], fb.pick(what: 'issue-was-closed')['when'])
+  end
+
   def test_describes_a_created_tag
     fb = scan('CreateEvent', { ref_type: 'tag', ref: 'v1.2.3' })
     assert_match(%r{v1\.2\.3.*foo/foo.*@alice\b}, fb.pick(what: 'tag-was-created').details)
