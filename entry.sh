@@ -241,35 +241,37 @@ if [ "${cache_min_age}" == "false" ]; then
 fi
 
 owner="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
-    echo "We are in 'dry' mode; skipping 'pull'"
-else
-    ${JUDGES} "${gopts[@]}" pull \
-        --timeout=0 \
-        "--token=${INPUT_TOKEN}" \
-        "--owner=${owner}" \
-        "${name}" "${fb}"
-    ${JUDGES} "${gopts[@]}" eval \
-        "${fb}" \
-        "\$fb.query(\"(eq what 'judges-summary')\").delete!"
-fi
-
-sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
-if [ -n "${sqlite}" ]; then
-    sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
-    options+=("--option=sqlite_cache=${sqlite}");
-    echo "Using SQLite for HTTP caching: ${sqlite}"
-    if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
-        ${JUDGES} "${gopts[@]}" download \
+sync_factbase() {
+    if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+        echo "We are in 'dry' mode; skipping 'pull'"
+    else
+        ${JUDGES} "${gopts[@]}" pull \
+            --timeout=0 \
             "--token=${INPUT_TOKEN}" \
             "--owner=${owner}" \
-            "${name}" "${sqlite}"
-    else
-        echo "We are in 'dry' mode; skipping SQLite download"
+            "${name}" "${fb}"
+        ${JUDGES} "${gopts[@]}" eval \
+            "${fb}" \
+            "\$fb.query(\"(eq what 'judges-summary')\").delete!"
     fi
-else
-    echo "SQLite is not used for HTTP caching because the sqlite-cache option is not set"
-fi
+
+    sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
+    if [ -n "${sqlite}" ]; then
+        sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
+        options+=("--option=sqlite_cache=${sqlite}");
+        echo "Using SQLite for HTTP caching: ${sqlite}"
+        if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+            ${JUDGES} "${gopts[@]}" download \
+                "--token=${INPUT_TOKEN}" \
+                "--owner=${owner}" \
+                "${name}" "${sqlite}"
+        else
+            echo "We are in 'dry' mode; skipping SQLite download"
+        fi
+    else
+        echo "SQLite is not used for HTTP caching because the sqlite-cache option is not set"
+    fi
+}
 
 timeout=${INPUT_TIMEOUT}
 if [ -z "${timeout}" ]; then
@@ -291,6 +293,7 @@ if ! [[ "${lifetime}" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 lifetime=$((lifetime * 60))
+sync_factbase
 echo "The update will run for up to ${lifetime} seconds"
 
 cycles=${INPUT_CYCLES}
