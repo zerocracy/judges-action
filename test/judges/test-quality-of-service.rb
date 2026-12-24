@@ -24,7 +24,8 @@ class TestQualityOfService < Jp::Test
     routes['GET /repos/foo/foo/releases?per_page=100'] = [{ id: 1, published_at: Time.now.to_s }]
     routes[search("repo:foo/foo type:issue closed:#{period}")] = { total_count: 1, items: [] }
     (Date.parse('2024-07-15')..Date.parse('2024-08-12')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-12' ? '2024-08-12T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 1, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-07-11')] = { total_count: 1, items: [] }
@@ -223,7 +224,8 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -998,7 +1000,8 @@ class TestQualityOfService < Jp::Test
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
@@ -1085,7 +1088,8 @@ class TestQualityOfService < Jp::Test
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
@@ -1369,7 +1373,8 @@ class TestQualityOfService < Jp::Test
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
@@ -1443,7 +1448,8 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1559,7 +1565,8 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1615,7 +1622,8 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1667,7 +1675,8 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1731,7 +1740,8 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2024-08-02')] = { total_count: 0, incomplete_results: false, items: [] }
     (Date.parse('2024-08-02')..Date.parse('2024-08-09')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-09' ? '2024-08-09T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -2064,7 +2074,8 @@ class TestQualityOfService < Jp::Test
     routes[runs('2024-08-02T21:00:00Z..2024-08-30T21:00:00Z')] = { total_count: 1, workflow_runs: [] }
     routes['GET /repos/foo/foo/pulls/12/comments?per_page=100'] = []
     (Date.parse('2024-08-10')..Date.parse('2024-09-01')).each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = date.to_s == '2024-08-30' ? '2024-08-30T21:00:00Z' : date
+      routes[backlog(date, latest:)] = { total_count: 0, items: [] }
     end
     fb = Factbase.new
     fb.insert.then do |f|
@@ -2133,7 +2144,7 @@ class TestQualityOfService < Jp::Test
         { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
       ]
     }
-    routes[backlog('2025-08-28')] = {
+    routes[backlog('2025-08-28', latest: '2025-08-28T21:00:00Z')] = {
       total_count: 1,
       items: [
         { number: 5, created_at: Time.parse('2025-08-10 10:10 UTC'), closed_at: nil }
@@ -2215,7 +2226,9 @@ class TestQualityOfService < Jp::Test
       2025-09-19 2025-09-20 2025-09-21 2025-09-22 2025-09-23 2025-09-24 2025-09-25
       2025-09-06 2025-09-07 2025-09-08 2025-09-09 2025-09-10 2025-09-11 2025-09-12 2025-09-13 2025-09-14 2025-09-15
     ].each do |date|
-      routes[backlog(date)] = { total_count: 0, items: [] }
+      latest = %w[2025-09-05 2025-09-15 2025-09-25].include?(date) ? "#{date}T15:00:00Z" : date
+      earliest = date == '2025-09-01' ? "#{date}T15:00:00Z" : date
+      routes[backlog(date, latest:, earliest:)] = { total_count: 0, items: [] }
     end
     fb = Factbase.new
     f = fb.insert
@@ -2466,8 +2479,8 @@ class TestQualityOfService < Jp::Test
     "GET /repos/foo/foo/actions/runs?created=#{CGI.escape(period)}&per_page=100"
   end
 
-  def backlog(date)
-    search("repo:foo/foo type:issue created:*..#{date} (closed:>=#{date} OR state:open)", advanced: true)
+  def backlog(date, latest: date, earliest: date)
+    search("repo:foo/foo type:issue created:*..#{latest} (closed:>=#{earliest} OR state:open)", advanced: true)
   end
 
   def search(query, advanced: false)
@@ -2543,7 +2556,7 @@ class TestQualityOfService < Jp::Test
         { number: 9, created_at: '2024-08-07 10:10 UTC', closed_at: '2024-08-09 12:10 UTC' }
       ]
     }
-    routes[backlog('2024-08-09')] = {
+    routes[backlog('2024-08-09', latest: '2024-08-09T21:00:00Z')] = {
       total_count: 3,
       items: [
         { number: 5, created_at: '2024-08-04 10:10 UTC', closed_at: nil },
