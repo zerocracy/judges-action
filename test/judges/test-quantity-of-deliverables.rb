@@ -359,6 +359,31 @@ class TestQuantityOfDeliverables < Jp::Test
     )
   end
 
+  def test_overlapping_pull_pages_do_not_restart_a_review_cursor
+    graph = Fbe::Graph::Fake.new
+    graph.define_singleton_method(:pull_requests_with_reviews) do |_, _, _, cursor:|
+      numbers = cursor ? [10, 11] : (1..10).to_a
+      {
+        'pulls_with_reviews' => numbers.map { |number| { 'number' => number } },
+        'has_next_page' => cursor.nil?, 'next_cursor' => 'page2'
+      }
+    end
+    requested = []
+    graph.define_singleton_method(:pull_request_reviews) do |_, _, pulls:|
+      requested.concat(pulls)
+      pulls.map do |number, cursor|
+        {
+          'number' => number,
+          'reviews' => [{ 'id' => "#{number}-#{cursor}", 'submitted_at' => Time.utc(2025, 10, 1) }],
+          'reviews_has_next_page' => number == 10 && cursor.nil?, 'reviews_next_cursor' => 'more'
+        }
+      end
+    end
+    assert_equal({ total_reviews_submitted: 12 }, directreviews(['foo/bar'], graph))
+    assert_equal(1, requested.count([10, nil]))
+    assert_equal(1, requested.count([10, 'more']))
+  end
+
   def test_discards_a_repository_when_its_pull_page_returns_no_next_cursor
     graph = Fbe::Graph::Fake.new
     original = graph.method(:pull_requests_with_reviews)
