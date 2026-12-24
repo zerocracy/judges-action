@@ -73,6 +73,8 @@ class Jp::FakeGithub
       'X-RateLimit-Remaining' => 999,
       'Connection' => 'close'
     }.merge(extra || {})
+    headers.delete('Content-Length') if status == 204
+    text = '' if method == 'HEAD' || status == 204 || status == 304
     socket.print(
       [
         "HTTP/1.1 #{status} #{status == 200 ? 'OK' : 'Error'}",
