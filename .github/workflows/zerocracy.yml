@@ -3,7 +3,7 @@
 ---
 # yamllint disable rule:line-length
 name: zerocracy
-run-name: zerocracy run #${{ github.run_id }}
+run-name: 'zerocracy run #${{ github.run_id }}'
 'on':
   schedule:
     - cron: '*/30 * * * *'
