@@ -32,6 +32,7 @@ Fbe.consider(
     (absent tombstone)
     (absent done)
     (eq where "github")
+    (or (absent issue) (exists repository))
     (exists what)
     (exists who))'
 ) do |f|
