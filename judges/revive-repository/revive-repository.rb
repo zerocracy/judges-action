@@ -15,7 +15,8 @@ recent =
   Set.new(
     Fbe.fb.query(
       "(and (eq stale 'repository') (eq where 'github') (exists repository) (exists repository_revival_checked)
-        (gt repository_revival_checked (minus (to_time '#{now.utc.iso8601}') '5 days')))"
+        (gt repository_revival_checked (minus (to_time '#{now.utc.iso8601(9)}') '5 days'))
+        (lte repository_revival_checked (to_time '#{now.utc.iso8601(9)}')))"
     ).each.map(&:repository)
   )
 Fbe.consider("(and (eq stale 'repository') (eq where 'github') (unique repository))") do |f|
