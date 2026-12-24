@@ -17,6 +17,7 @@ run_entry_script "${SELF}" success \
   "INPUT_FACTBASE=${name}.fb" \
   "INPUT_CYCLES=1" \
   "INPUT_REPOSITORIES=yegor256/factbase" \
+  "INPUT_TOKEN=" \
   "INPUT_VERBOSE=false" \
   "INPUT_DRY-RUN=true" \
   "INPUT_GITHUB-TOKEN=THETOKEN"
