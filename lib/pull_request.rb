@@ -10,12 +10,17 @@ require_relative 'jp'
 
 # @todo #2352:30min Forbidden is still swallowed as zero for reactions, resolved threads, runs and reviews
 
+def Jp.deduplicated(items)
+  seen = Set.new
+  items.select { |item| item[:id].nil? || seen.add?(item[:id]) }
+end
+
 def Jp.comments_info(pr, repo: nil)
   repo = pr.dig(:base, :repo, :full_name) if repo.nil?
   return {} if repo.nil?
   ccomments =
     begin
-      Fbe.octo.pull_request_comments(repo, pr[:number]).tap { |items| yield(items) if block_given? }
+      Jp.deduplicated(Fbe.octo.pull_request_comments(repo, pr[:number])).tap { |items| yield(items) if block_given? }
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("PR comments not found for #{repo}##{pr[:number]}: #{e.message}")
       []
@@ -28,7 +33,7 @@ def Jp.comments_info(pr, repo: nil)
     end
   icomments =
     begin
-      Fbe.octo.issue_comments(repo, pr[:number])
+      Jp.deduplicated(Fbe.octo.issue_comments(repo, pr[:number]))
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Issue comments not found for #{repo}##{pr[:number]}: #{e.message}")
       []
