@@ -13,7 +13,7 @@ def some_backlog_size(fact)
   issues = Hash.new(0)
   sample = Fbe.pmp.quality.qos_backlog_days.value || 7
   return {} unless Fbe.unmask_repos do |repo|
-    (fact.since.utc.to_date..fact.when.utc.to_date).last(sample).each do |date|
+    (fact.since.getutc.to_date..fact.when.getutc.to_date).last(sample).each do |date|
       return {} if Fbe.octo.off_quota?(resource: :search)
       found = Jp.qosearch(
         "repo:#{repo} type:issue created:*..#{date.iso8601[0..9]} (closed:>=#{date.iso8601[0..9]} OR state:open)",

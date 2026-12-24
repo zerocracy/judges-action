@@ -22,7 +22,7 @@ def some_build_success_rate(fact)
       repository = Fbe.octo.repository(repo)
       return {} if Fbe.octo.off_quota?
       workflows = Fbe.octo.repository_workflow_runs(
-        repo, created: "#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}"
+        repo, created: "#{fact.since.getutc.iso8601}..#{fact.when.getutc.iso8601}"
       )[:workflow_runs]
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Workflow runs not found for #{repo}: #{e.message}")

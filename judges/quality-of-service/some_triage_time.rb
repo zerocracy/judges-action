@@ -14,7 +14,7 @@ def some_triage_time(fact)
   times = []
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
-    found = Jp.qosearch("repo:#{repo} type:issue created:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
+    found = Jp.qosearch("repo:#{repo} type:issue created:#{fact.since.getutc.iso8601}..#{fact.when.getutc.iso8601}")
     return {} if found.nil?
     rid =
       begin
@@ -42,7 +42,7 @@ def some_triage_time(fact)
           (absent stale)
           (absent tombstone)
           (exists when)
-          (lte when (to_time '#{fact.when.utc.iso8601(9)}'))
+          (lte when (to_time '#{fact.when.getutc.iso8601(9)}'))
           (eq where 'github'))
         "
       ).each.min_by(&:when)
