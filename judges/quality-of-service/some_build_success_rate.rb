@@ -35,6 +35,8 @@ def some_build_success_rate(fact)
       next
     end
     eligible = workflows.select { |json| json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }
+    seen = Set.new
+    eligible.reject! { |run| run[:id] && !seen.add?(run[:id]) }
     sample = eligible.first(60)
     defaults =
       eligible.select do |json|
