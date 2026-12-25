@@ -33,7 +33,8 @@ def some_review_time(fact)
           next
         end
       all = all.select { |r| r[:submitted_at] && r[:submitted_at] <= fact.when }
-      first = all.min_by { |r| r[:submitted_at] }
+      opened = pr[:created_at]
+      first = all.reject { |r| opened && r[:submitted_at] < opened }.min_by { |r| r[:submitted_at] }
       merged = pr.dig(:pull_request, :merged_at)
       if first && merged
         seconds = merged - first[:submitted_at]
@@ -41,8 +42,7 @@ def some_review_time(fact)
           $loog.info("The pull ##{pr[:number]} in #{repo} was reviewed after it was merged")
         else
           times << seconds
-          opened = pr[:created_at]
-          waits << (first[:submitted_at] - opened) if opened && opened <= first[:submitted_at]
+          waits << (first[:submitted_at] - opened) if opened
         end
       end
       sizes << comments.count { |c| c[:created_at] && c[:created_at] <= fact.when }
