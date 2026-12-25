@@ -108,22 +108,10 @@ class TestDimensionsOfTerrain < Jp::Test
     stub_github('https://api.github.com/repos/foo/bar/contributors?per_page=100', body: [])
     stub_github('https://api.github.com/repos/foo/qwe/contributors?per_page=100', body: [])
     stub_github('https://api.github.com/repos/foo/asd/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/bar%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/qwe%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/asd%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/bar'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/qwe'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/asd'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -180,10 +168,7 @@ class TestDimensionsOfTerrain < Jp::Test
       body: { sha: 'abc', tree: [], truncated: false }
     )
     stub_github('https://api.github.com/repos/foo/foo/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -216,10 +201,7 @@ class TestDimensionsOfTerrain < Jp::Test
       'https://api.github.com/repos/foo/foo/contributors?per_page=100',
       body: { message: 'Not Found', documentation_url: 'https://docs.github.com/rest' }
     )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -245,10 +227,7 @@ class TestDimensionsOfTerrain < Jp::Test
       body: { sha: 'a', tree: [], truncated: false }
     )
     stub_github('https://api.github.com/repos/yegor256/empty-repo/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:yegor256/empty-repo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('yegor256/empty-repo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -304,10 +283,7 @@ class TestDimensionsOfTerrain < Jp::Test
       body: { sha: 'abc012345f', tree: [], truncated: false }
     )
     stub_github('https://api.github.com/repos/foo/foo/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -368,14 +344,8 @@ class TestDimensionsOfTerrain < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo/contributors?per_page=100', body: [])
     stub_github('https://api.github.com/repos/foo/bar/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/bar%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/bar'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -547,14 +517,8 @@ class TestDimensionsOfTerrain < Jp::Test
       body: { sha: 'abc012345f', tree: [], truncated: false }
     )
     stub_github('https://api.github.com/repos/foo/foo/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/nil-size%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/nil-size'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     graph = Class.new(Fbe::Graph::Fake) do
       define_method(:total_commits) do |*_args, **_kwargs|
@@ -588,10 +552,7 @@ class TestDimensionsOfTerrain < Jp::Test
       status: 404, body: { message: 'Not Found' }
     )
     stub_github('https://api.github.com/repos/foo/nobranch/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/nobranch%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/nobranch'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -618,10 +579,7 @@ class TestDimensionsOfTerrain < Jp::Test
       body: { sha: 'a', tree: [], truncated: false }
     )
     stub_github('https://api.github.com/repos/yegor256/empty-repo/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:yegor256/empty-repo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('yegor256/empty-repo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -734,10 +692,7 @@ class TestDimensionsOfTerrain < Jp::Test
       body: { sha: 'a', tree: [], truncated: false }
     )
     stub_github('https://api.github.com/repos/foo/broken/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/broken%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/broken'), body: { total_count: 0, incomplete_results: false, items: [] })
     graph = Class.new(Fbe::Graph::Fake) do
       define_method(:total_commits) do |*_args, **_kwargs|
         raise(Fbe::Error, "Repository 'foo/broken' or branch 'master' not found")
@@ -866,14 +821,8 @@ class TestDimensionsOfTerrain < Jp::Test
       }
     )
     stub_github('https://api.github.com/repos/foo/foo/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:yegor256/empty-repo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('yegor256/empty-repo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -915,14 +864,8 @@ class TestDimensionsOfTerrain < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/good/contributors?per_page=100', body: [])
     stub_github('https://api.github.com/repos/foo/malformed/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/good%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/malformed%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/good'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/malformed'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -954,10 +897,7 @@ class TestDimensionsOfTerrain < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/big/git/trees/a', body: { sha: 'a', tree: [], truncated: true })
     stub_github('https://api.github.com/repos/foo/big/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/big%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/big'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -1030,14 +970,8 @@ class TestDimensionsOfTerrain < Jp::Test
         { login: 'bot2', id: 4_199_655, type: 'Bot', contributions: 1 }
       ]
     )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:yegor256/empty-repo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('yegor256/empty-repo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -1073,16 +1007,32 @@ class TestDimensionsOfTerrain < Jp::Test
         { login: 'ghost', type: 'User', contributions: 1 }
       ]
     )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/foo'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb)
         f = fb.query("(eq what 'dimensions-of-terrain')").each.first
         assert_equal(1, f.total_contributors, 'a contributor without a GitHub ID increases the total')
+      end
+    end
+  end
+
+  def test_future_commits_cannot_displace_active_contributors
+    load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_active_contributors.rb'))
+    fact = Factbase.new.insert
+    fact.when = Time.utc(2026, 1, 31)
+    future = { author: { id: 99 }, commit: { author: { date: '2026-04-07T17:08:08Z' } } }
+    january = (1..4).map { |id| { author: { id: }, commit: { author: { date: '2026-01-05T18:04:38Z' } } } }
+    search =
+      lambda do |query, method:|
+        assert_equal(:search_commits, method)
+        items = query.end_with?('..2026-01-31T00:00:00Z') ? january * 5 : Array.new(100, future)
+        { items: }
+      end
+    Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+      Jp.stub(:qosearch, search) do
+        assert_equal(4, total_active_contributors(fact)[:total_active_contributors])
       end
     end
   end
@@ -1138,7 +1088,7 @@ class TestDimensionsOfTerrain < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/foo/contributors?per_page=100', body: [])
     stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
+      commit_search('foo/foo'),
       body: {
         total_count: 7,
         incomplete_results: false,
@@ -1298,14 +1248,8 @@ class TestDimensionsOfTerrain < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/good/contributors?per_page=100', body: [])
     stub_github('https://api.github.com/repos/foo/bad/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/good%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/bad%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/good'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/bad'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -1348,14 +1292,8 @@ class TestDimensionsOfTerrain < Jp::Test
     )
     stub_github('https://api.github.com/repos/foo/good/contributors?per_page=100', body: [])
     stub_github('https://api.github.com/repos/foo/bad/contributors?per_page=100', body: [])
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/good%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/bad%20author-date:%3E2024-08-30',
-      body: { total_count: 0, incomplete_results: false, items: [] }
-    )
+    stub_github(commit_search('foo/good'), body: { total_count: 0, incomplete_results: false, items: [] })
+    stub_github(commit_search('foo/bad'), body: { total_count: 0, incomplete_results: false, items: [] })
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
@@ -1436,10 +1374,7 @@ class TestDimensionsOfTerrain < Jp::Test
     $epoch = Time.now
     $kickoff = Time.now
     stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo', archived: false })
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/foo%20author-date:%3E2024-08-30',
-      status: 500, body: { message: 'Internal server error' }
-    )
+    stub_github(commit_search('foo/foo'), status: 500, body: { message: 'Internal server error' })
     load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_active_contributors.rb'))
     Jp.qoreset
     Factbase.new.insert.then do |f|
@@ -1465,16 +1400,13 @@ class TestDimensionsOfTerrain < Jp::Test
     stub_github('https://api.github.com/repos/foo/first', body: { id: 42, full_name: 'foo/first', archived: false })
     stub_github('https://api.github.com/repos/foo/second', body: { id: 43, full_name: 'foo/second', archived: false })
     stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/first%20author-date:%3E2024-08-30',
+      commit_search('foo/first'),
       body: {
         total_count: 1, incomplete_results: false,
         items: [{ author: { login: 'yegor256', id: 526_301, type: 'User' } }]
       }
     )
-    stub_github(
-      'https://api.github.com/search/commits?per_page=100&q=repo:foo/second%20author-date:%3E2024-08-30',
-      status: 500, body: { message: 'Internal server error' }
-    )
+    stub_github(commit_search('foo/second'), status: 500, body: { message: 'Internal server error' })
     load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_active_contributors.rb'))
     Jp.qoreset
     Factbase.new.insert.then do |f|
@@ -1482,5 +1414,11 @@ class TestDimensionsOfTerrain < Jp::Test
       f.when = Time.parse('2024-09-29 21:00:00 UTC')
       assert_equal({}, total_active_contributors(f), 'a partial count is saved when one repository search fails')
     end
+  end
+
+  private
+
+  def commit_search(repo)
+    "https://api.github.com/search/commits?per_page=100&q=repo:#{repo}%20author-date:2024-08-31..2024-09-29T21:00:00Z"
   end
 end

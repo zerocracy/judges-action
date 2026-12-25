@@ -10,13 +10,11 @@ require_relative '../../lib/qos_search'
 
 def total_active_contributors(fact)
   seen = Set.new
+  period = "#{(fact.when.to_date - 30).next_day}..#{fact.when.getutc.iso8601}"
   Fbe.unmask_repos do |repo|
     commits =
       begin
-        Jp.qosearch(
-          "repo:#{repo} author-date:>#{(fact.when - (30 * 24 * 60 * 60)).iso8601[0..9]}",
-          method: :search_commits
-        )
+        Jp.qosearch("repo:#{repo} author-date:#{period}", method: :search_commits)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Commits not found for #{repo}: #{e.message}")
         next
