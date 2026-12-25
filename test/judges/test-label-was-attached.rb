@@ -9,6 +9,29 @@ require_relative '../test__helper'
 class TestLabelWasAttached < Jp::Test
   using SmartFactbase
 
+  def test_keeps_the_dated_label_after_an_undated_event
+    WebMock.disable_net_connect!
+    rate_limit_up
+    stamp = Time.utc(2025, 9, 30, 6, 10)
+    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
+    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
+    stub_github(
+      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
+      body: [
+        { id: 101, event: 'labeled', actor: { id: 7 }, label: { name: 'bug' }, created_at: nil },
+        { id: 102, event: 'labeled', actor: { id: 8 }, label: { name: 'bug' }, created_at: stamp.iso8601 }
+      ]
+    )
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+    load_it('label-was-attached', fb)
+    labels = fb.picks(what: 'label-was-attached', issue: 44)
+    assert_equal(1, labels.count)
+    assert_equal('bug', labels.first.label)
+    assert_equal(8, labels.first.who)
+    assert_equal(stamp, labels.first.when)
+  end
+
   def test_label_attached_with_duplicate_event
     WebMock.disable_net_connect!
     rate_limit_up
