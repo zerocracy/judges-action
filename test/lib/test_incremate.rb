@@ -14,6 +14,48 @@ class TestIncremate < Minitest::Test
     Jp::FakeGithub.new('GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }).run { super }
   end
 
+  def test_retries_a_whole_sample_after_an_invalid_element
+    configure_incremate
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'some_sample.rb'), <<~RUBY)
+        def some_sample(_fact)
+          $calls += 1
+          { some_sample: $calls == 1 ? [7, nil] : [9, 11] }
+        end
+      RUBY
+      $calls = 0
+      fact = Factbase.new.insert
+      time = Time.now - 60
+      assert_raises(ArgumentError) { Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time) }
+      2.times { Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time) }
+      assert_equal([9, 11], fact['some_sample'], 'the first element alone cannot mark a failed sample complete')
+      assert_equal(2, $calls)
+    end
+  ensure
+    reset_incremate
+  end
+
+  def test_retries_a_whole_sample_when_a_secondary_property_fails
+    configure_incremate
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'some_count.rb'), <<~RUBY)
+        def some_count(_fact)
+          $calls += 1
+          { some_count: 2, sizes: $calls == 1 ? [7, nil] : [9, 11] }
+        end
+      RUBY
+      $calls = 0
+      fact = Factbase.new.insert
+      time = Time.now - 60
+      assert_raises(ArgumentError) { Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time) }
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal([9, 11], fact['sizes'])
+      assert_equal([2], fact['some_count'])
+    end
+  ensure
+    reset_incremate
+  end
+
   def test_incremate
     $global = {}
     $local = {}

@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require 'elapsed'
+require 'factbase/fact'
 require 'fbe/octo'
 require 'fbe/over'
 require 'fbe/overwrite'
@@ -58,12 +59,11 @@ def Jp.incremate(
       h.each do |k, v|
         next if k.to_s == n
         next if avoid_duplicate && fact.all_properties.include?(k.to_s)
-        (v.is_a?(Time) ? [v] : Array(v)).each { fact.__send__("#{k}=", _1) }
+        Jp.sample(fact, k, v)
       end
       marker = h.keys.find { |k| k.to_s == n }
       if !marker.nil? && !(avoid_duplicate && fact.all_properties.include?(n))
-        value = h[marker]
-        (value.is_a?(Time) ? [value] : Array(value)).each { fact.__send__("#{n}=", _1) }
+        Jp.sample(fact, n, h[marker])
       end
       if marker && h[marker] == []
         fact.__send__("#{Jp::INCREMATE_MARKER}=", n)
@@ -88,4 +88,13 @@ def Jp.incremate(
     @schedules[[dir, prefix, fact['_id']]] = schedule
   end
   Fbe.overwrite(fact, cursor, deferred)
+end
+
+def Jp.sample(fact, key, value)
+  values = value.is_a?(Time) ? [value] : Array(value)
+  if values.size > 1
+    probe = Factbase::Fact.new({})
+    values.each { |item| probe.public_send("#{key}=", item) }
+  end
+  values.each { |item| fact.public_send("#{key}=", item) }
 end
