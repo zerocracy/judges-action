@@ -31,7 +31,7 @@ Fbe.consider(
           "(and
           (eq where 'github')
           (eq repository #{r.repository})
-          (absent stale)
+          (not (eq stale 'repository'))
           (absent tombstone))"
         ).each { |f| f.stale = 'repository' }
       $loog.info("Marked #{marked} facts of repository #{r.repository} as stale")
