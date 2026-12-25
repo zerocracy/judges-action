@@ -85,7 +85,8 @@ Fbe.iterate do
     base = payload.dig(:pull_request, :base, :sha)
     head = pull.dig(:head, :sha)
     target = pull.dig(:base, :sha)
-    unless (approved && head && approved != head) || (base && target && base != target)
+    unverified = base && approved && (!head || !target)
+    unless unverified || (approved && head && approved != head) || (base && target && base != target)
       return {
         hoc: (pull[:additions] || 0) + (pull[:deletions] || 0), commits: pull[:commits], files: pull[:changed_files]
       }.compact
