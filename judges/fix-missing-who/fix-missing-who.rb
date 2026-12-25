@@ -57,6 +57,11 @@ require_relative '../../lib/issue_was_lost'
         )
         next
       end
+    destination = json[:repository_url] && json[:repository_url].split('/').last(2).join('/')
+    if (json[:number] && json[:number] != f.issue) || (destination && !destination.casecmp?(repo))
+      $loog.warn("Cannot restore authorship for #{repo}##{f.issue} from a different ticket")
+      next
+    end
     who = json.dig(a, :id)
     stamp = f['when']&.first
     closure = json[:closed_at]
