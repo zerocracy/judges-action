@@ -12,6 +12,9 @@ setup_test_env "${SELF}" name
 
 bundle exec judges eval "${name}.fb" "f = \$fb.insert; f.what = 'judges-summary'; f.cycles = 7"
 before=$(cksum < "${name}.fb")
+touch -t 200001010000 "${name}.fb"
+modified=$(ruby -e 'puts File.mtime(ARGV[0]).to_i' "${name}.fb")
+chmod a-w "${name}.fb"
 
 run_entry_script "${SELF}" success \
   "GITHUB_WORKSPACE=$(pwd)" \
@@ -26,3 +29,4 @@ run_entry_script "${SELF}" success \
 kept=$(bundle exec ruby -e "require 'factbase'; f = Factbase.new; f.import(File.binread(ARGV[0])); puts f.query(\"(and (eq what 'judges-summary') (eq cycles 7))\").each.to_a.size" "${name}.fb")
 test "${kept}" = '1' || die "A dry run must keep the judges-summary facts of the factbase it was given, found ${kept} of them"
 test "$(cksum < "${name}.fb")" = "${before}" || die "A dry run must leave the factbase exactly as it found it"
+test "$(ruby -e 'puts File.mtime(ARGV[0]).to_i' "${name}.fb")" = "${modified}" || die "A dry run must not rewrite the input file"

@@ -175,6 +175,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+    if [ -f "${fb}" ]; then
+        preview=$(mktemp)
+        trash+=("${preview}")
+        cat "${fb}" > "${preview}"
+        fb="${preview}"
+    fi
     ALL_JUDGES=$(mktemp -d)
     trash+=("${ALL_JUDGES}")
     options+=("--no-expect-judges")
