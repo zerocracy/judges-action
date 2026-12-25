@@ -115,6 +115,34 @@ class TestFixWrongClosures < Jp::Test
     )
   end
 
+  def test_refreshes_diff_totals_when_a_reopened_pull_is_merged
+    rate_limit_up
+    repo = { id: 42, full_name: 'foo/foo' }
+    stub_github('https://api.github.com/repos/foo/foo', body: repo)
+    stub_github('https://api.github.com/repositories/42', body: repo)
+    merged = Time.utc(2025, 10, 5, 9)
+    fb = Factbase.new
+    [
+      { additions: 13, deletions: 4, changed_files: 3 },
+      { additions: 0, deletions: 0, changed_files: 0 },
+      { additions: 2 }
+    ].each_with_index do |diff, index|
+      number = 50 + index
+      stub_github(
+        "https://api.github.com/repos/foo/foo/pulls/#{number}",
+        body: { number:, state: 'closed', merged_at: merged, **diff }
+      )
+      fb.with(
+        _id: number, what: 'pull-was-closed', where: 'github', repository: 42, issue: number,
+        when: merged - 86_400, hoc: 5, files: 1, branch: 'work'
+      )
+    end
+    load_it('fix-wrong-closures', fb)
+    results = fb.picks(what: 'pull-was-merged').sort_by(&:issue)
+    assert_equal([[17, 3], [0, 0], [5, 1]], results.map { |f| [f.hoc, f.files] })
+    assert(results.all? { |f| f.branch == 'work' && f.when == merged })
+  end
+
   def test_keeps_the_hoc_of_a_converted_closure
     seed = Random.new_seed
     hoc = Random.new(seed).rand(1..100_000)
