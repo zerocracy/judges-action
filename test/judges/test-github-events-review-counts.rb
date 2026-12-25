@@ -4,9 +4,43 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestGithubEventsReviewCounts < Jp::Test
+  def test_compares_the_review_if_a_current_revision_cannot_be_verified
+    event = {
+      id: '11127', type: 'PullRequestReviewEvent', created_at: '2025-07-31T12:45:09Z',
+      actor: { id: 42, login: 'reviewer' }, repo: { id: 42, name: 'foo/foo' },
+      payload: {
+        action: 'created', review: { state: 'approved', commit_id: 'reviewed' },
+        pull_request: { number: 93, base: { sha: 'base' } }
+      }
+    }
+    pull = {
+      user: { id: 51 }, base: { sha: 'base' }, head: { sha: 'reviewed' },
+      additions: 77, deletions: 23, commits: 8, changed_files: 5
+    }
+    compare = 'GET /repos/foo/foo/compare/base...reviewed?per_page=100'
+    [pull.except(:head), pull.except(:base), pull].each do |current|
+      server = Jp::FakeGithub.new(
+        'GET /rate_limit' => { rate: { remaining: 1000 } },
+        'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+        'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+        'GET /repositories/42/events?per_page=100' => [event],
+        'GET /user/42' => { id: 42, login: 'reviewer' },
+        'GET /repos/foo/foo/pulls/93' => current,
+        compare => { total_commits: 2, files: [{ changes: 7 }, { changes: 9 }] }
+      )
+      fb = Factbase.new
+      server.run { load_it('github-events', fb) }
+      fact = fb.query('(eq what "pull-was-reviewed")').each.first
+      assert_equal('reviewed', fact.commit)
+      assert_equal(current == pull ? [100, 8, 5] : [16, 2, 2], [fact.hoc, fact.commits, fact.files])
+      assert_equal(current == pull ? 0 : 1, server.requests.count(compare))
+    end
+  end
+
   def test_survives_a_review_of_a_pull_with_no_counts
     WebMock.disable_net_connect!
     rate_limit_up
