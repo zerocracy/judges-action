@@ -30,7 +30,7 @@ class TestQualityOfService < Jp::Test
     routes[search('repo:foo/foo type:pr closed:>2024-07-11')] = { total_count: 1, items: [] }
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = { total_count: 1, items: [] }
     routes[search('repo:foo/foo type:pr is:unmerged closed:>2024-07-11')] = { total_count: 1, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [
         {
           id: 50, number: 12, title: 'Awesome 12',
@@ -227,7 +227,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1003,7 +1003,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -1090,7 +1090,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -1374,7 +1374,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 3, incomplete_results: false,
       items: [
         {
@@ -1447,7 +1447,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 4, incomplete_results: false,
@@ -1563,7 +1563,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 1, incomplete_results: false,
@@ -1619,7 +1619,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 1, incomplete_results: false,
@@ -1671,7 +1671,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 2, incomplete_results: false,
@@ -1735,7 +1735,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 2, incomplete_results: false,
@@ -1834,9 +1834,9 @@ class TestQualityOfService < Jp::Test
       total_count: 2, incomplete_results: false,
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
-    routes[search('repo:foo/foo type:pr is:merged closed:2024-07-02T21:00:00Z..2024-07-09T21:00:00Z')] =
+    routes[search('repo:foo/foo type:pr is:merged merged:2024-07-02T21:00:00Z..2024-07-09T21:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search('repo:foo/foo type:pr is:merged closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
+    routes[search('repo:foo/foo type:pr is:merged merged:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr is:unmerged closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1955,7 +1955,7 @@ class TestQualityOfService < Jp::Test
       total_count: 2, incomplete_results: false,
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -2145,7 +2145,7 @@ class TestQualityOfService < Jp::Test
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2025-08-21')] = { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -2204,7 +2204,7 @@ class TestQualityOfService < Jp::Test
       routes[search("repo:foo/foo type:issue created:#{period}")] =
         { total_count: 0, incomplete_results: false, items: [] }
       routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
-      routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
         { total_count: 0, incomplete_results: false, items: [] }
       routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
         { total_count: 0, incomplete_results: false, items: [] }
@@ -2275,6 +2275,38 @@ class TestQualityOfService < Jp::Test
         metrics = some_pull_hoc_size(fact)
         assert_equal([5, 10], metrics[:some_pull_hoc_size])
         assert_equal([1, 2], metrics[:some_pull_files_size])
+      end
+    end
+  end
+
+  def test_merged_pull_metrics_use_the_merge_time
+    %w[some_merged_pulls some_pull_hoc_size some_review_time].each do |metric|
+      load(File.join(__dir__, "../../judges/quality-of-service/#{metric}.rb"))
+    end
+    merged = Time.utc(2026, 12, 14, 5, 40, 43)
+    fact = Struct.new(:since, :when).new(merged - 3, merged)
+    pull = { number: 3402, closed_at: merged + 1, pull_request: { merged_at: merged } }
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { false }
+    octo.define_singleton_method(:pull_request) { |*| { additions: 79, deletions: 117, changed_files: 1 } }
+    octo.define_singleton_method(:pull_request_reviews) { |*| [{ submitted_at: merged - 30 }] }
+    octo.define_singleton_method(:review_comments) { |*| [] }
+    period = '2026-12-14T05:40:40Z..2026-12-14T05:40:43Z'
+    search =
+      lambda do |query|
+        case query
+        when "repo:foo/foo type:pr is:merged merged:#{period}" then { total_count: 1, items: [pull] }
+        when "repo:foo/foo type:pr is:unmerged closed:#{period}" then { total_count: 2 }
+        else { total_count: 0, items: [] }
+        end
+      end
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        Jp.stub(:qosearch, search) do
+          assert_equal({ some_merged_pulls: [1], some_unmerged_pulls: [2] }, some_merged_pulls(fact))
+          assert_equal([196], some_pull_hoc_size(fact)[:some_pull_hoc_size])
+          assert_equal([30], some_review_time(fact)[:some_review_time])
+        end
       end
     end
   end
@@ -2559,7 +2591,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search('repo:foo/foo type:pr is:merged closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = {
+    routes[search('repo:foo/foo type:pr is:merged merged:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -2568,7 +2600,7 @@ class TestQualityOfService < Jp::Test
         }
       ]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
