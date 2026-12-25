@@ -5,6 +5,7 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/ref'
 
 def some_release_hoc_size(fact)
   grouped = {}
@@ -36,7 +37,7 @@ def some_release_hoc_size(fact)
     releases.reverse.each_cons(2) do |first, last|
       compare =
         begin
-          Fbe.octo.compare(repo, first[:tag_name], last[:tag_name])
+          Fbe.octo.compare(repo, Jp.ref(first[:tag_name]), Jp.ref(last[:tag_name]))
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("Compare not found for #{repo}@#{first[:tag_name]}..#{last[:tag_name]}: #{e.message}")
           next

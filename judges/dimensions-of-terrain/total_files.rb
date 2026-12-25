@@ -7,6 +7,7 @@ require 'fbe/octo'
 require 'fbe/unmask_repos'
 require_relative '../../lib/blobs'
 require_relative '../../lib/patches/unmask_repos'
+require_relative '../../lib/ref'
 
 def total_files(_fact)
   files = 0
@@ -31,7 +32,7 @@ def total_files(_fact)
     next if info[:size].nil? || info[:size].zero?
     tree =
       begin
-        Fbe.octo.tree(repo, info[:default_branch], recursive: true)
+        Fbe.octo.tree(repo, Jp.ref(info[:default_branch]), recursive: true)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Tree not found for #{repo}@#{info[:default_branch]}: #{e.message}")
         next
