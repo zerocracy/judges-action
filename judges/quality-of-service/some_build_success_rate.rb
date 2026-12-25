@@ -34,6 +34,19 @@ def some_build_success_rate(fact)
       )
       next
     end
+    earlier = Set.new
+    begin
+      workflows =
+        workflows.map do |run|
+          attempt = Jp.attempt(repo, run, fact.when)
+          return {} unless attempt
+          earlier.add(run[:id]) unless attempt.equal?(run)
+          attempt
+        end
+    rescue Octokit::NotFound, Octokit::Deprecated, Octokit::Forbidden, Octokit::ServerError, Fbe::OffQuota => e
+      $loog.warn("Cannot read earlier workflow attempts in #{repo}: #{e.message}")
+      return {}
+    end
     eligible = workflows.select { |json| json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }
     sample = eligible.first(60)
     defaults =
@@ -47,17 +60,18 @@ def some_build_success_rate(fact)
         return {} if Fbe.octo.off_quota?
         secs =
           begin
-            Jp.duration(repo, json)
+            earlier.include?(json[:id]) ? Jp.runtime(repo, json) : Jp.duration(repo, json)
           rescue Octokit::NotFound, Octokit::Deprecated => e
             $loog.info("Workflow run usage not found for #{repo}##{json[:id]}: #{e.message}")
-            next
+            nil
           rescue Octokit::Forbidden => e
             $loog.warn(
               "[#{$judge}] Access forbidden to workflow run usage for #{repo}##{json[:id]} " \
               "(transient, will retry next cycle): #{e.class}: #{e.message}"
             )
-            next
+            nil
           end
+        return {} if secs.nil? && earlier.include?(json[:id])
         next if secs.nil?
         { json: json, secs: secs, completed: json[:run_started_at] + secs }
       end
