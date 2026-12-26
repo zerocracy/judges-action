@@ -61,6 +61,7 @@ def some_build_success_rate(fact)
         next if secs.nil?
         { json: json, secs: secs, completed: json[:run_started_at] + secs }
       end
+    runs ||= []
     runs.sort_by! { _1[:completed] }
     runs.each do |item|
       item => { json:, secs:, completed: }
