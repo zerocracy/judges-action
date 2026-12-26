@@ -73,7 +73,7 @@ Fbe.iterate do
 
   def self.info(fact, json)
     return {} if json.nil?
-    info = { commits: json[:total_commits], hoc: json[:files].sum { |f| f[:changes] } }
+    info = { commits: json[:total_commits], hoc: (json[:files] || []).sum { |f| f[:changes] } }
     last = json[:commits].last
     info[:last_commit] = last[:sha] unless last.nil?
     $loog.debug("The repository ##{fact.repository} has this: #{info.inspect}")
