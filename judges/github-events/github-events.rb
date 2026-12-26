@@ -71,13 +71,30 @@ Fbe.iterate do
     list.to_a
   end
 
-  def self.info(fact, json)
+  def self.info(fact, json, root = nil)
     return {} if json.nil?
     info = { commits: json[:total_commits], hoc: json[:files].sum { |f| f[:changes] } }
+    unless root.nil?
+      info[:commits] += 1
+      info[:hoc] += root[:files].sum { |f| f[:changes] }
+    end
     last = json[:commits].last
     info[:last_commit] = last[:sha] unless last.nil?
     $loog.debug("The repository ##{fact.repository} has this: #{info.inspect}")
     info
+  end
+
+  def self.commit(repo, sha)
+    Fbe.octo.commit(repo, sha)
+  rescue Octokit::NotFound, Octokit::Deprecated, Octokit::Conflict => e
+    $loog.info("Commit #{sha} not found in #{repo}: #{e.message}")
+    nil
+  rescue Octokit::Forbidden => e
+    $loog.warn(
+      "[#{$judge}] Access forbidden to commit #{sha} in #{repo} " \
+      "(transient, will retry next cycle): #{e.class}: #{e.message}"
+    )
+    nil
   end
 
   def self.reviewed(repo, pull, payload)
@@ -395,8 +412,9 @@ Fbe.iterate do
         since = tag(previous(fact), rname)
         base = since || earliest(rname)&.[](:sha)
         compared = comparison(rname, base, fact.tag)
+        root = since.nil? && base && compared ? commit(rname, base) : nil
         contributors(fact, rname, since, compared).each { |c| fact.contributors = c }
-        Jp.fill_fact_by_hash(fact, info(fact, compared))
+        Jp.fill_fact_by_hash(fact, info(fact, compared, root))
         fact.details =
           "A new release #{json[:payload][:release][:name].inspect} has been published " \
           "in #{rname} by #{Fbe.who(fact)}."
