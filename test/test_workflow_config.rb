@@ -35,6 +35,16 @@ class TestWorkflowConfig < Jp::Test
     end
   end
 
+  def test_gives_pages_more_than_five_minutes
+    steps = YAML.load_file(
+      File.expand_path('../.github/workflows/zerocracy.yml', __dir__)
+    )['jobs']['zerocracy']['steps']
+    assert_operator(
+      steps.find { |s| s.fetch('uses', '').start_with?('zerocracy/pages-action@') }['with'].fetch('lifetime', 5), :>, 5,
+      'pages-action is not given more than its default five minutes'
+    )
+  end
+
   def test_reusable_yaml_check_works_without_a_configuration_file_in_the_caller
     workflow = YAML.load_file(File.expand_path('../.github/workflows/yamllint.yml', __dir__))
     assert_includes(workflow.fetch('on'), 'workflow_call')
