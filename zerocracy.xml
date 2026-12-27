@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<fb version="0.19.6" size="15369463">
+<fb version="0.19.6" size="15363560">
   <f>
     <added t="I">8</added>
     <cycles t="I">1</cycles>
     <deleted t="I">8</deleted>
+    <error>
+      <v t="S">deadlock; recursive locking</v>
+      <v t="S">Judge find-all-issues stopped by timeout after 6m16s: execution expired</v>
+    </error>
     <inserted t="I">8</inserted>
-    <seconds t="F">1110.825856938</seconds>
+    <seconds t="F">1217.733401598</seconds>
     <version t="S">0.61.1</version>
     <what t="S">judges-summary</what>
-    <when t="T">2026-12-27T11:20:02Z</when>
+    <when t="T">2026-12-27T11:51:54Z</when>
   </f>
   <f>
     <_id t="I">163490</_id>
@@ -19247,24 +19251,6 @@
     <who t="I">29139614</who>
   </f>
   <f>
-    <_id t="I">2609607</_id>
-    <_job t="I">24394523319</_job>
-    <_time t="T">2026-04-14T10:41:50Z</_time>
-    <_version t="S">0.19.9/0.60.1/0.17.15</_version>
-    <branch t="S">renovate/rake-13.x-lockfile</branch>
-    <details t="S">The pull request zerocracy/baza.rb#254 has been opened by @renovate[bot].</details>
-    <event_id t="I">8394271037</event_id>
-    <event_type t="S">PullRequestEvent</event_type>
-    <is_human t="I">0</is_human>
-    <issue t="I">254</issue>
-    <repository t="I">840215648</repository>
-    <tombstone t="T">2026-12-27T09:52:28Z</tombstone>
-    <what t="S">pull-was-opened</what>
-    <when t="T">2026-04-14T09:55:28Z</when>
-    <where t="S">github</where>
-    <who t="I">29139614</who>
-  </f>
-  <f>
     <_id t="I">2609715</_id>
     <_job t="I">24423877654</_job>
     <_time t="T">2026-04-14T21:31:12Z</_time>
@@ -19359,278 +19345,6 @@
     <repository t="I">840215648</repository>
     <what t="S">pull-was-opened</what>
     <when t="T">2026-04-15T09:33:16Z</when>
-    <where t="S">github</where>
-    <who t="I">29139614</who>
-  </f>
-  <f>
-    <_id t="I">2609790</_id>
-    <_job t="I">24447689833</_job>
-    <_time t="T">2026-04-15T09:47:02Z</_time>
-    <_version t="S">0.19.9/0.60.1/0.17.15</_version>
-    <comments t="I">3</comments>
-    <commits t="I">1</commits>
-    <details t="S">The pull request zerocracy/baza.rb#254 has been reviewed by @yegor256 with 2 HoC and 3 comments.</details>
-    <event_id t="I">8435187942</event_id>
-    <event_type t="S">PullRequestReviewEvent</event_type>
-    <files t="I">1</files>
-    <hoc t="I">2</hoc>
-    <is_human t="I">1</is_human>
-    <issue t="I">254</issue>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <tombstone t="T">2026-12-27T09:52:28Z</tombstone>
-    <what t="S">pull-was-reviewed</what>
-    <when t="T">2026-04-15T09:14:29Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-  </f>
-  <f>
-    <_id t="I">2609799</_id>
-    <_job t="I">24447689833</_job>
-    <_time t="T">2026-04-15T09:48:48Z</_time>
-    <_version t="S">0.19.9/0.60.1/0.17.15</_version>
-    <branch t="S">renovate/rake-13.x-lockfile</branch>
-    <comments t="I">3</comments>
-    <comments_appreciated t="I">1</comments_appreciated>
-    <comments_by_author t="I">0</comments_by_author>
-    <comments_by_reviewers t="I">3</comments_by_reviewers>
-    <comments_resolved t="I">0</comments_resolved>
-    <comments_to_code t="I">0</comments_to_code>
-    <details t="S">Apparently, zerocracy/baza.rb#254 has been "pull-was-merged".</details>
-    <failed_builds t="I">0</failed_builds>
-    <files t="I">1</files>
-    <hoc t="I">2</hoc>
-    <is_human t="I">0</is_human>
-    <issue t="I">254</issue>
-    <repository t="I">840215648</repository>
-    <review t="T">2026-04-15T09:14:27Z</review>
-    <review_comments t="I">0</review_comments>
-    <succeeded_builds t="I">10</succeeded_builds>
-    <suggestions t="I">0</suggestions>
-    <tombstone t="T">2026-12-27T09:52:28Z</tombstone>
-    <what t="S">pull-was-merged</what>
-    <when t="T">2026-04-15T09:31:56Z</when>
-    <where t="S">github</where>
-    <who t="I">8086956</who>
-  </f>
-  <f>
-    <_id t="I">2609805</_id>
-    <_job t="I">24447689833</_job>
-    <_time t="T">2026-04-15T10:03:07Z</_time>
-    <_version t="S">0.19.9/0.60.1/0.17.15</_version>
-    <author t="I">29139614</author>
-    <comments t="I">3</comments>
-    <details t="S">The pull request zerocracy/baza.rb#254 with 2 HoC created by @renovate[bot] was reviewed by @yegor256 after 23h18m and 0 comments.</details>
-    <done t="T">2026-12-27T09:52:28Z</done>
-    <hoc t="I">2</hoc>
-    <is_human t="I">1</is_human>
-    <issue t="I">254</issue>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">83939</seconds>
-    <what t="S">code-was-reviewed</what>
-    <when t="T">2026-04-15T09:14:27Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-  </f>
-  <f>
-    <_id t="I">2609818</_id>
-    <_job t="I">68292</_job>
-    <_time t="T">2026-04-15T10:42:41Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <comments t="I">3</comments>
-    <details t="S">The pull request zerocracy/baza.rb#254 with 2 HoC created by @renovate[bot] was merged by @rultor after 23h36m of being in review and 3 comments.</details>
-    <hoc t="I">2</hoc>
-    <is_human t="I">0</is_human>
-    <issue t="I">254</issue>
-    <merger t="I">8086956</merger>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">84988</seconds>
-    <tombstone t="T">2026-12-27T09:52:28Z</tombstone>
-    <what t="S">code-was-contributed</what>
-    <when t="T">2026-04-15T09:31:56Z</when>
-    <where t="S">github</where>
-    <who t="I">29139614</who>
-  </f>
-  <f>
-    <_id t="I">2609822</_id>
-    <_job t="I">68292</_job>
-    <_time t="T">2026-04-15T10:43:35Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">3</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/fbe#417, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/fbe/issues/417/#issuecomment-4251328335</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">417</issue>
-    <repository t="I">820463873</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">45000</seconds>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-04-15T10:06:48Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/fbe#417</why>
-  </f>
-  <f>
-    <_id t="I">2609823</_id>
-    <_job t="I">68292</_job>
-    <_time t="T">2026-04-15T10:43:35Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">3</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in yegor256/factbase#551, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/yegor256/factbase/issues/551/#issuecomment-4251328481</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">551</issue>
-    <repository t="I">798641472</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">43093</seconds>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-04-15T10:06:52Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in yegor256/factbase#551</why>
-  </f>
-  <f>
-    <_id t="I">2609824</_id>
-    <_job t="I">68292</_job>
-    <_time t="T">2026-04-15T10:43:35Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">3</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/baza.rb#254, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/baza.rb/issues/254/#issuecomment-4251328622</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">254</issue>
-    <repository t="I">840215648</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">83939</seconds>
-    <tombstone t="T">2026-12-27T09:52:28Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-04-15T10:06:55Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/baza.rb#254</why>
-  </f>
-  <f>
-    <_id t="I">2609825</_id>
-    <_job t="I">68292</_job>
-    <_time t="T">2026-04-15T10:43:35Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">3</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/fbe#418, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/fbe/issues/418/#issuecomment-4251328726</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">418</issue>
-    <repository t="I">820463873</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">28547</seconds>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-04-15T10:07:00Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/fbe#418</why>
-  </f>
-  <f>
-    <_id t="I">2609826</_id>
-    <_job t="I">68292</_job>
-    <_time t="T">2026-04-15T10:43:35Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">3</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in yegor256/factbase#552, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/yegor256/factbase/issues/552/#issuecomment-4251328825</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">552</issue>
-    <repository t="I">798641472</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">43082</seconds>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-04-15T10:07:06Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in yegor256/factbase#552</why>
-  </f>
-  <f>
-    <_id t="I">2609832</_id>
-    <_job t="I">24452189947</_job>
-    <_time t="T">2026-04-15T11:37:00Z</_time>
-    <_version t="S">0.19.9/0.60.1/0.17.15</_version>
-    <branch t="S">renovate/minitest-6.x-lockfile</branch>
-    <comments t="I">4</comments>
-    <comments_appreciated t="I">1</comments_appreciated>
-    <comments_by_author t="I">0</comments_by_author>
-    <comments_by_reviewers t="I">4</comments_by_reviewers>
-    <comments_resolved t="I">0</comments_resolved>
-    <comments_to_code t="I">0</comments_to_code>
-    <details t="S">Apparently, zerocracy/fbe#416 has been "pull-was-merged".</details>
-    <failed_builds t="I">0</failed_builds>
-    <files t="I">1</files>
-    <hoc t="I">2</hoc>
-    <is_human t="I">0</is_human>
-    <issue t="I">416</issue>
-    <repository t="I">820463873</repository>
-    <review t="T">2026-04-15T09:05:23Z</review>
-    <review_comments t="I">0</review_comments>
-    <succeeded_builds t="I">10</succeeded_builds>
-    <suggestions t="I">0</suggestions>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">pull-was-merged</what>
-    <when t="T">2026-04-15T09:51:59Z</when>
-    <where t="S">github</where>
-    <who t="I">8086956</who>
-  </f>
-  <f>
-    <_id t="I">2609833</_id>
-    <_job t="I">68298</_job>
-    <_time t="T">2026-04-15T11:54:41Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <award t="I">6</award>
-    <comments t="I">2</comments>
-    <details t="S">It's time to reward @yegor256 for the code review in zerocracy/fbe#416, the reward amount is 6.</details>
-    <hoc t="I">2</hoc>
-    <href t="S">https://github.com/zerocracy/fbe/issues/416/#issuecomment-4251334762</href>
-    <is_human t="I">1</is_human>
-    <issue t="I">416</issue>
-    <repository t="I">820463873</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">45022</seconds>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">code-review-was-rewarded</what>
-    <when t="T">2026-04-15T10:42:43Z</when>
-    <where t="S">github</where>
-    <who t="I">526301</who>
-    <why t="S">Reviewed code in zerocracy/fbe#416</why>
-  </f>
-  <f>
-    <_id t="I">2609837</_id>
-    <_job t="I">68301</_job>
-    <_time t="T">2026-04-15T12:58:46Z</_time>
-    <_version t="S">0.19.9/0.60.2/0.17.15</_version>
-    <comments t="I">4</comments>
-    <details t="S">The pull request zerocracy/fbe#416 with 2 HoC created by @renovate[bot] was merged by @rultor after 13h16m of being in review and 4 comments.</details>
-    <hoc t="I">2</hoc>
-    <is_human t="I">0</is_human>
-    <issue t="I">416</issue>
-    <merger t="I">8086956</merger>
-    <repository t="I">820463873</repository>
-    <review_comments t="I">0</review_comments>
-    <seconds t="I">47816</seconds>
-    <tombstone t="T">2026-12-27T09:06:20Z</tombstone>
-    <what t="S">code-was-contributed</what>
-    <when t="T">2026-04-15T09:51:59Z</when>
     <where t="S">github</where>
     <who t="I">29139614</who>
   </f>
@@ -51781,17 +51495,17 @@
     <_job t="I">26289720596</_job>
     <_time t="T">2026-05-22T13:13:35Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">0</assignees_were_scanned>
+    <assignees_were_scanned t="I">198</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">24870977713</events_were_scanned>
-    <labels_were_scanned t="I">206</labels_were_scanned>
+    <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">1</latest_issue_was_found>
-    <merges_were_scanned t="I">258</merges_were_scanned>
-    <min_issue_was_found t="I">212</min_issue_was_found>
+    <merges_were_scanned t="I">0</merges_were_scanned>
+    <min_issue_was_found t="I">214</min_issue_was_found>
     <min_pull_was_found t="I">29</min_pull_was_found>
     <repository t="I">1246623470</repository>
-    <types_were_scanned t="I">198</types_were_scanned>
+    <types_were_scanned t="I">0</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -141716,7 +141430,7 @@
       <v t="S">240-243</v>
       <v t="S">245-246</v>
       <v t="S">248-249</v>
-      <v t="S">251-253</v>
+      <v t="S">251-254</v>
       <v t="S">279</v>
     </issues>
     <repository t="I">840215648</repository>
@@ -142885,18 +142599,18 @@
     <_job t="I">28847027752</_job>
     <_time t="T">2026-07-07T06:49:02Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">227</assignees_were_scanned>
+    <assignees_were_scanned t="I">0</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">31443192848</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">20</latest_issue_was_found>
-    <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">207</min_issue_was_found>
+    <merges_were_scanned t="I">255</merges_were_scanned>
+    <min_issue_was_found t="I">209</min_issue_was_found>
     <min_pull_was_found t="I">165</min_pull_was_found>
     <repository t="I">974194993</repository>
-    <types_were_scanned t="I">0</types_were_scanned>
+    <types_were_scanned t="I">217</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -149997,18 +149711,18 @@
     <_job t="I">28953721970</_job>
     <_time t="T">2026-07-08T15:19:34Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">2143</assignees_were_scanned>
-    <closures_were_checked t="I">0</closures_were_checked>
+    <assignees_were_scanned t="I">2276</assignees_were_scanned>
+    <closures_were_checked t="I">1439</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">31457469008</events_were_scanned>
     <issues_were_scanned t="I">1396</issues_were_scanned>
-    <labels_were_scanned t="I">2104</labels_were_scanned>
+    <labels_were_scanned t="I">2246</labels_were_scanned>
     <latest_issue_was_found t="I">315</latest_issue_was_found>
-    <merges_were_scanned t="I">1695</merges_were_scanned>
+    <merges_were_scanned t="I">1984</merges_were_scanned>
     <min_issue_was_found t="I">2145</min_issue_was_found>
     <min_pull_was_found t="I">864</min_pull_was_found>
     <repository t="I">798641472</repository>
-    <types_were_scanned t="I">1335</types_were_scanned>
+    <types_were_scanned t="I">1458</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -150017,18 +149731,18 @@
     <_job t="I">28953721970</_job>
     <_time t="T">2026-07-08T15:19:35Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">0</assignees_were_scanned>
+    <assignees_were_scanned t="I">450</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">31452586957</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
-    <labels_were_scanned t="I">777</labels_were_scanned>
+    <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">156</latest_issue_was_found>
-    <merges_were_scanned t="I">758</merges_were_scanned>
+    <merges_were_scanned t="I">0</merges_were_scanned>
     <min_issue_was_found t="I">638</min_issue_was_found>
     <min_pull_was_found t="I">252</min_pull_was_found>
     <repository t="I">840215648</repository>
-    <types_were_scanned t="I">438</types_were_scanned>
+    <types_were_scanned t="I">637</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -150453,18 +150167,18 @@
     <_job t="I">28962790843</_job>
     <_time t="T">2026-07-08T17:35:40Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">2150</assignees_were_scanned>
-    <closures_were_checked t="I">955</closures_were_checked>
+    <assignees_were_scanned t="I">2312</assignees_were_scanned>
+    <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">24980449584</events_were_scanned>
     <issues_were_scanned t="I">1225</issues_were_scanned>
-    <labels_were_scanned t="I">1802</labels_were_scanned>
+    <labels_were_scanned t="I">1881</labels_were_scanned>
     <latest_issue_was_found t="I">317</latest_issue_was_found>
-    <merges_were_scanned t="I">1712</merges_were_scanned>
-    <min_issue_was_found t="I">2374</min_issue_was_found>
+    <merges_were_scanned t="I">2004</merges_were_scanned>
+    <min_issue_was_found t="I">2377</min_issue_was_found>
     <min_pull_was_found t="I">872</min_pull_was_found>
     <repository t="I">820463873</repository>
-    <types_were_scanned t="I">1420</types_were_scanned>
+    <types_were_scanned t="I">1572</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -151149,18 +150863,18 @@
     <_job t="I">28967875038</_job>
     <_time t="T">2026-07-08T18:58:43Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">1792</assignees_were_scanned>
+    <assignees_were_scanned t="I">0</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">31462034579</events_were_scanned>
     <issues_were_scanned t="I">1382</issues_were_scanned>
-    <labels_were_scanned t="I">0</labels_were_scanned>
+    <labels_were_scanned t="I">1782</labels_were_scanned>
     <latest_issue_was_found t="I">386</latest_issue_was_found>
-    <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">1823</min_issue_was_found>
+    <merges_were_scanned t="I">1202</merges_were_scanned>
+    <min_issue_was_found t="I">1825</min_issue_was_found>
     <min_pull_was_found t="I">756</min_pull_was_found>
     <repository t="I">802720676</repository>
-    <types_were_scanned t="I">989</types_were_scanned>
+    <types_were_scanned t="I">1098</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -151307,18 +151021,18 @@
     <_job t="I">28989295262</_job>
     <_time t="T">2026-07-09T02:17:35Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">854</assignees_were_scanned>
+    <assignees_were_scanned t="I">919</assignees_were_scanned>
     <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">31433163548</events_were_scanned>
     <issues_were_scanned t="I">0</issues_were_scanned>
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">299</latest_issue_was_found>
-    <merges_were_scanned t="I">1527</merges_were_scanned>
+    <merges_were_scanned t="I">0</merges_were_scanned>
     <min_issue_was_found t="I">1516</min_issue_was_found>
     <min_pull_was_found t="I">835</min_pull_was_found>
     <repository t="I">799113787</repository>
-    <types_were_scanned t="I">0</types_were_scanned>
+    <types_were_scanned t="I">607</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -151347,18 +151061,18 @@
     <_job t="I">29025041680</_job>
     <_time t="T">2026-07-09T14:23:40Z</_time>
     <_version t="S">0.19.9/0.60.2/0.17.17</_version>
-    <assignees_were_scanned t="I">1994</assignees_were_scanned>
-    <closures_were_checked t="I">2458</closures_were_checked>
+    <assignees_were_scanned t="I">2122</assignees_were_scanned>
+    <closures_were_checked t="I">0</closures_were_checked>
     <earliest_issue_was_found t="I">1</earliest_issue_was_found>
     <events_were_scanned t="I">25038135452</events_were_scanned>
     <issues_were_scanned t="I">2725</issues_were_scanned>
-    <labels_were_scanned t="I">1712</labels_were_scanned>
+    <labels_were_scanned t="I">3108</labels_were_scanned>
     <latest_issue_was_found t="I">1073</latest_issue_was_found>
-    <merges_were_scanned t="I">2565</merges_were_scanned>
+    <merges_were_scanned t="I">2669</merges_were_scanned>
     <min_issue_was_found t="I">3500</min_issue_was_found>
     <min_pull_was_found t="I">1626</min_pull_was_found>
     <repository t="I">799177290</repository>
-    <types_were_scanned t="I">3488</types_were_scanned>
+    <types_were_scanned t="I">3620</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
@@ -151375,7 +151089,7 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">2</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">57</min_issue_was_found>
+    <min_issue_was_found t="I">59</min_issue_was_found>
     <min_pull_was_found t="I">43</min_pull_was_found>
     <repository t="I">1081929119</repository>
     <types_were_scanned t="I">0</types_were_scanned>
@@ -151395,10 +151109,10 @@
     <labels_were_scanned t="I">0</labels_were_scanned>
     <latest_issue_was_found t="I">888</latest_issue_was_found>
     <merges_were_scanned t="I">0</merges_were_scanned>
-    <min_issue_was_found t="I">1250</min_issue_was_found>
+    <min_issue_was_found t="I">1252</min_issue_was_found>
     <min_pull_was_found t="I">1215</min_pull_was_found>
     <repository t="I">728758275</repository>
-    <types_were_scanned t="I">1327</types_were_scanned>
+    <types_were_scanned t="I">0</types_were_scanned>
     <what t="S">iterate</what>
     <where t="S">github</where>
   </f>
