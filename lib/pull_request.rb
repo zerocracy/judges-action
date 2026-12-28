@@ -136,13 +136,41 @@ def Jp.count_appreciated_comments(pr, issue_comments, code_comments, repo: nil)
   end
 end
 
+def Jp.workflows(pr, repo)
+  sha = pr.dig(:head, :sha)
+  branch = pr.dig(:head, :ref)
+  source = pr.dig(:head, :repo, :id)
+  return unless sha && branch && source && pr[:number]
+  listing = Fbe.octo.repository_workflow_runs(repo, event: 'pull_request', head_sha: sha)
+  rows = listing[:workflow_runs] if listing.respond_to?(:to_hash)
+  return unless rows.is_a?(Array) && rows.all? { |run| run.respond_to?(:to_hash) && run[:id] && run[:head_sha] == sha }
+  runs = rows.uniq { |run| run[:id] }
+  return unless runs.size == listing[:total_count]
+  runs.select do |run|
+    next true if run[:pull_requests]&.any? { |pull| pull[:number] }
+    origin = run.dig(:head_repository, :id)
+    break unless origin && run[:head_branch]
+    next false unless origin == source && run[:head_branch] == branch
+    stamp = run[:created_at]
+    break if !stamp && (pr[:created_at] || pr[:closed_at])
+    next false if pr[:created_at] && stamp < pr[:created_at]
+    next false if pr[:closed_at] && stamp > pr[:closed_at]
+    true
+  end
+rescue Octokit::NotFound, Octokit::Deprecated, Octokit::UnprocessableEntity, Octokit::ServerError,
+  Faraday::ConnectionFailed, Faraday::TimeoutError => e
+  $loog.info("Cannot list workflows for #{repo}@#{sha}, trying checks: #{e.message}")
+  nil
+end
+
 def Jp.fetch_workflows(pr, repo: nil)
   succeeded = 0
   failed = 0
   repo = pr.dig(:base, :repo, :full_name) if repo.nil?
   return {} if repo.nil?
+  listed = Jp.workflows(pr, repo)
   begin
-    entries = Fbe.octo.check_runs_for_ref(repo, pr.dig(:head, :sha))
+    entries = listed ? {} : Fbe.octo.check_runs_for_ref(repo, pr.dig(:head, :sha))
   rescue Octokit::NotFound, Octokit::Deprecated => e
     $loog.info("Check runs not found for #{repo}@#{pr.dig(:head, :sha)}: #{e.message}")
     return { succeeded_builds: 0, failed_builds: 0 }
@@ -173,23 +201,23 @@ def Jp.fetch_workflows(pr, repo: nil)
         end
     next unless rid
     next if runs[rid]
-    workflow =
-      runs[rid] ||=
-        begin
-          Fbe.octo.workflow_run(repo, rid)
-        rescue Octokit::NotFound, Octokit::Deprecated => e
-          $loog.info("Workflow run not found for #{repo} run ##{rid}: #{e.message}")
-          nil
-        rescue Octokit::Forbidden => e
-          $loog.warn(
-            "[#{$judge}] Access forbidden to workflow run for #{repo} run ##{rid} " \
-            "(transient, will retry next cycle): #{e.class}: #{e.message}"
-          )
-          nil
-        end
-    linked = Array(workflow&.[](:pull_requests)).filter_map { |pull| pull[:number] }
+    runs[rid] ||=
+      begin
+        Fbe.octo.workflow_run(repo, rid)
+      rescue Octokit::NotFound, Octokit::Deprecated => e
+        $loog.info("Workflow run not found for #{repo} run ##{rid}: #{e.message}")
+        nil
+      rescue Octokit::Forbidden => e
+        $loog.warn(
+          "[#{$judge}] Access forbidden to workflow run for #{repo} run ##{rid} " \
+          "(transient, will retry next cycle): #{e.class}: #{e.message}"
+        )
+        nil
+      end
+  end
+  (listed || runs.values.compact).each do |workflow|
+    linked = Array(workflow[:pull_requests]).filter_map { |pull| pull[:number] }
     next if pr[:number] && !linked.empty? && !linked.include?(pr[:number])
-    next unless workflow
     next unless workflow[:event] == 'pull_request'
     case workflow[:conclusion]
     when 'success'
