@@ -7,7 +7,7 @@ require 'fbe/github_graph'
 require 'fbe/octo'
 require_relative 'jp'
 
-def Jp.closing_issues(repo, number)
+def Jp.closures(repo, number)
   graph = Fbe.github_graph
   return if graph.nil?
   org, name = repo.split('/')
@@ -66,7 +66,7 @@ rescue Octokit::Forbidden, Octokit::Unauthorized, Octokit::TooManyRequests, Octo
   nil
 end
 
-def Jp.fill_hijacks(fact, closing, author)
+def Jp.assess(fact, closing, author)
   assigned = closing.values.flatten
   assigned.uniq!
   return if author.nil? && !assigned.empty?

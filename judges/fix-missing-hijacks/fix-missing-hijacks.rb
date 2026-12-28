@@ -50,7 +50,7 @@ Fbe.consider(
       $loog.warn("Could not read #{repo}##{f.issue}, will retry: #{e.class}: #{e.message}")
       next
     end
-  closing = Jp.closing_issues(repo, f.issue)
+  closing = Jp.closures(repo, f.issue)
   if closing.nil?
     $loog.warn(
       "[#{$judge}] The closing issues of #{Fbe.issue(f)} are unknown " \
@@ -58,7 +58,7 @@ Fbe.consider(
     )
     next
   end
-  Jp.fill_hijacks(f, closing, json.dig(:user, :id))
+  Jp.assess(f, closing, json.dig(:user, :id))
 end
 
 Fbe.octo.print_trace!

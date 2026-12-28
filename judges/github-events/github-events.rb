@@ -33,7 +33,7 @@ Fbe.iterate do
     if tag.nil? && fact&.all_properties&.include?('release')
       tag =
         begin
-          Fbe.octo.release("https://api.github.com/repos/#{repo}/releases/#{fact.release}").fetch(:tag_name, nil)
+          Fbe.octo.release("repos/#{repo}/releases/#{fact.release}").fetch(:tag_name, nil)
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("Release ##{fact.release} not found in #{repo}: #{e.message}")
           nil
@@ -51,7 +51,8 @@ Fbe.iterate do
 
   def self.previous(fact)
     Fbe.fb.query(
-      "(and (eq repository #{fact.repository}) (eq what \"#{fact.what}\") (lt when #{fact.when.utc.iso8601}))"
+      "(and (eq where 'github') (eq repository #{fact.repository}) " \
+      "(eq what '#{fact.what}') (lt when #{fact.when.utc.iso8601}))"
     ).each.max_by(&:when)
   end
 

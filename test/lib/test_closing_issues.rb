@@ -32,7 +32,7 @@ class TestClosingIssues < Jp::Test
     Fbe.stub(:github_graph, graph) do
       assert_equal(
         { 'I_one' => [90_223], 'I_two' => [] },
-        Jp.closing_issues('zerocracy/foo', 7_142),
+        Jp.closures('zerocracy/foo', 7_142),
         'assignees of the closed issues dont reach the caller'
       )
     end
@@ -55,13 +55,13 @@ class TestClosingIssues < Jp::Test
       end
     end.new
     Fbe.stub(:github_graph, graph) do
-      assert_nil(Jp.closing_issues('zerocracy/foo', 79), 'a partial result must remain unknown')
+      assert_nil(Jp.closures('zerocracy/foo', 79), 'a partial result must remain unknown')
     end
   end
 
   def test_defers_assessment_when_an_assigned_pull_has_no_known_author
     fact = Factbase.new.insert
-    Jp.fill_hijacks(fact, { 'I_issue' => [421] }, nil)
+    Jp.assess(fact, { 'I_issue' => [421] }, nil)
     refute_includes(fact.all_properties, 'hijacks', 'a missing author must not be classified')
   end
 
@@ -90,7 +90,7 @@ class TestClosingIssues < Jp::Test
     Fbe.stub(:github_graph, graph) do
       assert_equal(
         { 511 => [62, 4_009] },
-        Jp.closing_issues('zerocracy/foo', 512),
+        Jp.closures('zerocracy/foo', 512),
         'both assignees of one closed issue are not collected'
       )
     end
@@ -125,7 +125,7 @@ class TestClosingIssues < Jp::Test
     Fbe.stub(:github_graph, graph) do
       assert_equal(
         { 77 => [21], 78 => [22] },
-        Jp.closing_issues('zerocracy/foo', 79),
+        Jp.closures('zerocracy/foo', 79),
         'the second page of closed issues is not fetched'
       )
     end
@@ -134,7 +134,7 @@ class TestClosingIssues < Jp::Test
   def test_treats_missing_connection_as_unknown
     $loog = Loog::NULL
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
-      assert_nil(Jp.closing_issues('zerocracy/foo', 4_242), 'missing data must remain unknown')
+      assert_nil(Jp.closures('zerocracy/foo', 4_242), 'missing data must remain unknown')
     end
   end
 
@@ -147,7 +147,7 @@ class TestClosingIssues < Jp::Test
         end
       end.new
     Fbe.stub(:github_graph, graph) do
-      assert_nil(Jp.closing_issues('zerocracy/foo', 313), 'a forbidden pull request is not reported as unknown')
+      assert_nil(Jp.closures('zerocracy/foo', 313), 'a forbidden pull request is not reported as unknown')
     end
   end
 
@@ -160,7 +160,7 @@ class TestClosingIssues < Jp::Test
         end
       end.new
     Fbe.stub(:github_graph, graph) do
-      assert_nil(Jp.closing_issues('zerocracy/foo', 909), 'a broken GraphQL call is not reported as unknown')
+      assert_nil(Jp.closures('zerocracy/foo', 909), 'a broken GraphQL call is not reported as unknown')
     end
   end
 
@@ -173,25 +173,25 @@ class TestClosingIssues < Jp::Test
         end
       end.new
     Fbe.stub(:github_graph, graph) do
-      assert_nil(Jp.closing_issues('zerocracy/foo', 910), 'a GraphQL error response is not reported as unknown')
+      assert_nil(Jp.closures('zerocracy/foo', 910), 'a GraphQL error response is not reported as unknown')
     end
   end
 
   def test_marks_every_assignee_of_every_closed_issue
     fact = Factbase.new.insert
-    Jp.fill_hijacks(fact, { 71 => [800], 72 => [801, 802] }, 4_242)
+    Jp.assess(fact, { 71 => [800], 72 => [801, 802] }, 4_242)
     assert_equal([800, 801, 802], fact['assignee'], 'not all assignees of the closed issues are marked')
   end
 
   def test_counts_one_hijack_per_issue_assigned_to_somebody_else
     fact = Factbase.new.insert
-    Jp.fill_hijacks(fact, { 71 => [800], 72 => [801], 73 => [] }, 4_242)
+    Jp.assess(fact, { 71 => [800], 72 => [801], 73 => [] }, 4_242)
     assert_equal(2, fact.hijacks, 'the issues taken from other people are miscounted')
   end
 
   def test_counts_no_hijack_when_the_author_is_among_the_assignees
     fact = Factbase.new.insert
-    Jp.fill_hijacks(fact, { 71 => [800, 4_242] }, 4_242)
+    Jp.assess(fact, { 71 => [800, 4_242] }, 4_242)
     assert_equal(0, fact.hijacks, 'an author assigned together with somebody else is punished anyway')
   end
 end
