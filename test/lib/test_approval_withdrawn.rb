@@ -7,6 +7,21 @@ require_relative '../../lib/approval'
 require_relative '../test__helper'
 
 class TestApprovalWithdrawn < Minitest::Test
+  def test_a_shared_ghost_id_does_not_prove_the_author_approved_their_own_pull
+    earlier = review(4, 'APPROVED', 1)
+    later = review(10_137, 'APPROVED', 2)
+    assert_equal(later, Jp.approval([earlier, later], Time.utc(2026, 1, 3), 10_137))
+    assert_equal(earlier, Jp.approval([earlier, review(7, 'APPROVED', 2)], Time.utc(2026, 1, 3), 7))
+  end
+
+  def test_a_changes_request_from_a_deleted_account_cannot_identify_the_reviewer_of_a_prior_approval
+    [nil, 10_137].each do |id|
+      approval = review(id, 'APPROVED', 1)
+      objection = review(id, 'CHANGES_REQUESTED', 2)
+      assert_equal(approval, Jp.approval([approval, objection]))
+    end
+  end
+
   def test_the_remaining_approval_wins_when_another_reviewer_changes_their_decision
     remaining = review(4, 'APPROVED', 1)
     withdrawn = review(7, 'APPROVED', 2)
