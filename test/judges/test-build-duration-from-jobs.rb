@@ -75,28 +75,48 @@ class TestBuildDurationFromJobs < Jp::Test
     end
   end
 
-  def test_repeated_job_ids_cannot_fill_a_missing_slot_in_an_attempt
-    start = Time.utc(2026, 2, 5, 12)
-    run = { id: 8, run_started_at: start, run_attempt: 2 }
-    path = '/repos/org/project/actions/runs/8/attempts/2/jobs'
-    first = (1..100).map { |id| { id:, completed_at: (start + id).iso8601 } }
-    last = { id: 101, completed_at: (start + 120).iso8601 }
-    [[[first.last], nil], [[first.last, last], 120], [[last], 120]].each do |page, expected|
-      server = Jp::FakeGithub.new(
-        'GET /repos/org/project/actions/runs/8/timing' => 410,
-        "GET #{path}?per_page=100" => [
-          200, { total_count: 101, jobs: first }, { 'Link' => %(<#{path}?page=2&per_page=100>; rel="next") }
-        ],
-        "GET #{path}?page=2&per_page=100" => { total_count: 101, jobs: page }
-      )
-      server.run do
-        Fbe.stub(:octo, Octokit::Client.new(auto_paginate: true)) do
-          elapsed = Jp.duration('org/project', run)
-          expected ? assert_equal(expected, elapsed) : assert_nil(elapsed)
+  def test_keeps_usage_without_a_start_time_out_of_recovery_pairs
+    start = Time.utc(2025, 5, 2, 12)
+    run = { status: 'completed', head_branch: 'master', workflow_id: 11 }
+    routes = {
+      'GET /repos/org/project' => { default_branch: 'master' },
+      'GET /repos/org/project/actions/runs/1/timing' => { run_duration_ms: 1000 },
+      'GET /repos/org/project/actions/runs/2/timing' => { run_duration_ms: 2000 },
+      'GET /repos/org/project/actions/runs/3/timing' => { run_duration_ms: 3000 }
+    }
+    Jp::FakeGithub.new(routes).run do
+      octo = Octokit::Client.new(auto_paginate: true)
+      octo.define_singleton_method(:off_quota?) { false }
+      octo.define_singleton_method(:repository_workflow_runs) do |*|
+        {
+          workflow_runs: [
+            run.merge(id: 1, conclusion: 'failure', run_started_at: start),
+            run.merge(id: 2, conclusion: 'success'),
+            run.merge(id: 3, conclusion: 'success', run_started_at: start + 10)
+          ]
+        }
+      end
+      Fbe.stub(:octo, octo) do
+        Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
+          metrics = some_build_success_rate(Struct.new(:since, :when).new(start - 60, start + 60))
+          assert_equal([1, 2, 3], metrics[:some_build_duration].sort)
+          assert_equal([0, 1, 1], metrics[:some_build_success_rate].sort)
+          assert_equal([12], metrics[:some_build_mttr])
         end
       end
-      assert_includes(server.requests, "GET #{path}?page=2&per_page=100")
     end
+  end
+
+  def test_an_overlap_cannot_fill_a_missing_job
+    assert_nil(duration_from_pages([100]))
+  end
+
+  def test_measures_a_complete_attempt_despite_a_repeated_job
+    assert_equal(120, duration_from_pages([100, 101]))
+  end
+
+  def test_measures_a_complete_attempt_with_disjoint_pages
+    assert_equal(120, duration_from_pages([101]))
   end
 
   def test_no_content_timing_uses_the_attempt_jobs
@@ -116,6 +136,27 @@ class TestBuildDurationFromJobs < Jp::Test
   end
 
   private
+
+  def duration_from_pages(second)
+    start = Time.utc(2026, 2, 5, 12)
+    run = { id: 8, run_started_at: start, run_attempt: 2 }
+    path = '/repos/org/project/actions/runs/8/attempts/2/jobs'
+    first = (1..100).map { |id| { id:, completed_at: (start + id).iso8601 } }
+    jobs = first + [{ id: 101, completed_at: (start + 120).iso8601 }]
+    server = Jp::FakeGithub.new(
+      'GET /repos/org/project/actions/runs/8/timing' => 410,
+      "GET #{path}?per_page=100" => [
+        200, { total_count: 101, jobs: first }, { 'Link' => %(<#{path}?page=2&per_page=100>; rel="next") }
+      ],
+      "GET #{path}?page=2&per_page=100" => { total_count: 101, jobs: second.map { |id| jobs.fetch(id - 1) } }
+    )
+    elapsed =
+      server.run do
+        Fbe.stub(:octo, Octokit::Client.new(auto_paginate: true)) { Jp.duration('org/project', run) }
+      end
+    assert_includes(server.requests, "GET #{path}?page=2&per_page=100")
+    elapsed
+  end
 
   def duration_from_response(status, value = nil, jobs_status = 200)
     empty = Object.new
