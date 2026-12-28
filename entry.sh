@@ -82,7 +82,7 @@ if [ -z "${GITHUB_WORKSPACE}" ]; then
     exit 1
 fi
 
-name="$(basename "${INPUT_FACTBASE}")"
+name="$(basename -- "${INPUT_FACTBASE}")"
 name="${name%.*}"
 fb="$( [[ ${INPUT_FACTBASE} = /* ]] && echo "${INPUT_FACTBASE}" || echo "${GITHUB_WORKSPACE}/${INPUT_FACTBASE}" )"
 mkdir -p "$(dirname "${fb}")"
