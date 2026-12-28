@@ -57,6 +57,7 @@ def Jp.comments_info(pr, repo: nil)
           total = 0
           resolved = Set.new
           cursor = nil
+          seen = Set.new
           loop do
             data = Fbe.github_graph.query(
               <<~GRAPHQL
@@ -79,14 +80,13 @@ def Jp.comments_info(pr, repo: nil)
               GRAPHQL
             )&.to_h&.dig('repository', 'pullRequest', 'reviewThreads')
             break if data.nil? || data['nodes'].nil?
+            cursor = data.dig('pageInfo', 'endCursor')
+            break if cursor && !seen.add?(cursor)
             total +=
               data['nodes'].count do |thread|
                 thread['isResolved'] && (thread['id'].nil? || resolved.add?(thread['id']))
               end
-            break unless data.dig('pageInfo', 'hasNextPage')
-            nxt = data.dig('pageInfo', 'endCursor')
-            break if nxt.nil? || nxt == cursor
-            cursor = nxt
+            break unless cursor && data.dig('pageInfo', 'hasNextPage')
           end
           total
         else
@@ -257,7 +257,7 @@ def Jp.suggests?(body)
       next
     end
     next if marker.start_with?('`') && info.include?('`')
-    return true if marker.start_with?('`') && info.lstrip.match?(/\Asuggestion\b/i)
+    return true if marker.start_with?('`') && info.lstrip.match?(/\Asuggestion(?::-\d+\+\d+)?(?:\s|\z)/i)
     fence = marker
   end
   false
