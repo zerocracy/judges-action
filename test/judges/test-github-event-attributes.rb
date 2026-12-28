@@ -11,6 +11,27 @@ require_relative '../test__helper'
 class TestGithubEventAttributes < Jp::Test
   using SmartFactbase
 
+  def test_uses_the_downloaded_review_comments_to_measure_suggestions
+    reviewer = { id: 11, login: 'bob' }
+    suggestion = { id: 410, user: reviewer, pull_request_review_id: 50, body: "```suggestion\nreplacement\n```" }
+    fb = scan(
+      'PullRequestEvent', { action: 'closed', pull_request: { number: 44 } },
+      'GET /repos/foo/foo/pulls/44' => pull,
+      'GET /repos/foo/foo/pulls/44/reviews?per_page=100' => [
+        { id: 50, user: reviewer, submitted_at: '2025-09-30T11:00:00Z', state: 'APPROVED' }
+      ],
+      'GET /repos/foo/foo/pulls/44/comments?per_page=100' => [suggestion],
+      'GET /repos/foo/foo/issues/44/comments?per_page=100' => [],
+      'GET /repos/foo/foo/pulls/comments/410/reactions' => [],
+      'GET /repos/foo/foo/pulls/44/reviews/50/comments?per_page=100' => 404,
+      'GET /repos/foo/foo/commits/abc/check-runs?per_page=100' => { check_runs: [] }
+    )
+    closure = fb.pick(what: 'pull-was-closed')
+    assert_equal(1, closure.comments_to_code)
+    assert_equal(1, closure.suggestions)
+    refute(@requests.any? { |path| path.include?('/reviews/50/comments') })
+  end
+
   def test_records_the_branch_of_a_closed_pull
     fb = scan(
       'PullRequestEvent', { action: 'closed', pull_request: { number: 44 } },
@@ -107,7 +128,7 @@ class TestGithubEventAttributes < Jp::Test
     fb = Factbase.new
     yield(fb) if block_given?
     event = { id: 123, created_at: '2025-09-30T12:00:00Z', actor: { id: 42 }, repo: { id: 42 }, type:, payload: }
-    Jp::FakeGithub.new(
+    server = Jp::FakeGithub.new(
       'GET /rate_limit' => {
         resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000, limit: 1000 }
       },
@@ -116,9 +137,11 @@ class TestGithubEventAttributes < Jp::Test
       'GET /user/42' => { id: 42, login: 'alice' },
       'GET /repositories/42/events?per_page=100' => [event],
       **routes
-    ).run do
+    )
+    server.run do
       Fbe.stub(:github_graph, Fbe::Graph::Fake.new) { load_it('github-events', fb) }
     end
+    @requests = server.requests
     fb
   end
 end
