@@ -14,6 +14,11 @@ class TestResolvedReviewThreads < Jp::Test
     assert_equal(1, resolved { threads([{ 'isResolved' => false }, { 'isResolved' => true }]) })
   end
 
+  def test_counts_resolved_threads_on_both_sides_of_a_null_node
+    nodes = [{ 'isResolved' => true }, nil, { 'isResolved' => false }, { 'isResolved' => true }]
+    assert_equal(2, resolved { threads(nodes) })
+  end
+
   def test_handles_missing_nodes
     assert_equal(0, resolved { threads(nil) })
   end

@@ -80,7 +80,7 @@ def Jp.comments_info(pr, repo: nil)
             break if data.nil? || data['nodes'].nil?
             cursor = data.dig('pageInfo', 'endCursor')
             break if cursor && !seen.add?(cursor)
-            total += data['nodes'].count { |n| n['isResolved'] }
+            total += data['nodes'].count { |n| n && n['isResolved'] }
             break unless cursor && data.dig('pageInfo', 'hasNextPage')
           end
           total
