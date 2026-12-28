@@ -82,7 +82,7 @@ if [ -z "${GITHUB_WORKSPACE}" ]; then
     exit 1
 fi
 
-name="$(basename "${INPUT_FACTBASE}")"
+name="$(basename -- "${INPUT_FACTBASE}")"
 name="${name%.*}"
 fb="$( [[ ${INPUT_FACTBASE} = /* ]] && echo "${INPUT_FACTBASE}" || echo "${GITHUB_WORKSPACE}/${INPUT_FACTBASE}" )"
 mkdir -p "$(dirname "${fb}")"
@@ -101,6 +101,15 @@ if [ -z "${INPUT_TOKEN}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" !=
     echo "By the way, if you want to run it in 'dry' mode,"
     echo "without any connections to the server, use 'dry-run: true'."
     exit 1
+fi
+
+sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
+if [ -n "${sqlite}" ]; then
+    sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
+    if [ "${sqlite}" = "${fb}" ] || [ "${sqlite}" -ef "${fb}" ]; then
+        echo 'The SQLite cache and the factbase must use different files' >&2
+        exit 1
+    fi
 fi
 
 export GLI_DEBUG=true
@@ -240,6 +249,17 @@ if [ "${cache_min_age}" == "false" ]; then
     options+=("--option=sqlite_cache_min_age=3600");
 fi
 
+cycles=${INPUT_CYCLES}
+if [ -n "${cycles}" ]; then
+    if ! [[ "${cycles}" =~ ^[1-9][0-9]*$ ]]; then
+        echo "INPUT_CYCLES must be a positive integer, got: ${cycles}" >&2
+        exit 1
+    fi
+else
+    cycles=2
+fi
+echo "The total number of cycles to run is ${cycles}"
+
 owner="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 sync_factbase() {
     if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
@@ -255,9 +275,7 @@ sync_factbase() {
             "\$fb.query(\"(eq what 'judges-summary')\").delete!"
     fi
 
-    sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
     if [ -n "${sqlite}" ]; then
-        sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
         options+=("--option=sqlite_cache=${sqlite}");
         echo "Using SQLite for HTTP caching: ${sqlite}"
         if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
@@ -296,19 +314,10 @@ lifetime=$((lifetime * 60))
 sync_factbase
 echo "The update will run for up to ${lifetime} seconds"
 
-cycles=${INPUT_CYCLES}
-if [ -n "${cycles}" ]; then
-    if ! [[ "${cycles}" =~ ^[1-9][0-9]*$ ]]; then
-        echo "INPUT_CYCLES must be a positive integer, got: ${cycles}" >&2
-        exit 1
-    fi
-else
-    cycles=2
-fi
-echo "The total number of cycles to run is ${cycles}"
-
 pairs=$(mktemp)
-trash+=("${pairs}")
+churn_dir=$(mktemp -d)
+churn="${churn_dir}/churn.txt"
+trash+=("${pairs}" "${churn_dir}")
 declare -a flags=()
 for opt in "${options[@]}"; do
     if [[ "${opt}" == --option=github_token=* ]]; then
@@ -330,7 +339,7 @@ ${JUDGES} "${gopts[@]}" --hello update \
     --lib "${SELF}/lib" \
     --max-cycles "${cycles}" \
     --statistics \
-    --churn=churn.txt \
+    "--churn=${churn}" \
     "--options-file=${pairs}" \
     "${flags[@]}" \
     "${ALL_JUDGES}" \
@@ -349,8 +358,9 @@ fi
 
 if [ "${SKIP_VERSION_CHECKING}" != 'true' ]; then
     resp=$(curl --retry 5 --retry-delay 5 --retry-max-time 40 --connect-timeout 5 -sL "${auth_args[@]}" https://api.github.com/repos/zerocracy/judges-action/releases/latest || true)
-    latest=$(echo -n "${resp}" | jq -Rrs "try (fromjson | .tag_name // empty) catch empty")
-    if [ -z "${latest}" ] || [ "${latest}" == "${VERSION}" ]; then
+    refreshed=$(echo -n "${resp}" | jq -Rrs "try (fromjson | .tag_name // empty) catch empty")
+    latest=${refreshed:-${latest}}
+    if [ "${latest}" == "${VERSION}" ]; then
         action_version=${VERSION}
     else
         action_version="${VERSION}!${latest}"
@@ -367,7 +377,7 @@ else
         --timeout=0 \
         "--owner=${owner}" \
         "--meta=workflow_url:${owner}${GITHUB_RUN_ATTEMPT:+/attempts/${GITHUB_RUN_ATTEMPT}}" \
-        "--meta=churn:$(cat churn.txt)" \
+        "--meta=churn:$(cat "${churn}")" \
         "--meta=vitals_url:${VITALS_URL}" \
         "--meta=duration:$(($(uptime_seconds) - start))" \
         "--meta=action_version:${action_version}" \
@@ -375,7 +385,7 @@ else
         "${name}" "${fb}"
 fi
 
-churn_val=$(cat churn.txt 2>/dev/null || echo '0i/0d/0a')
+churn_val=$(cat "${churn}" 2>/dev/null || echo '0i/0d/0a')
 fb_size=$(ruby -e "require 'factbase'; f=Factbase.new; f.import(File.binread(ARGV[0])); puts f.size" "$fb" 2>/dev/null || echo '0')
 
 echo "judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
