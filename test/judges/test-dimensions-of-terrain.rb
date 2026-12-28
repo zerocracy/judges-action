@@ -61,7 +61,17 @@ class TestDimensionsOfTerrain < Jp::Test
     with_github(*required) { Fbe.stub(:github_graph, graph, &) }
   end
 
-  def test_total_repositories
+  def test_records_the_terrain_fact_type
+    f = terrain_with_archived_repository
+    assert_equal('dimensions-of-terrain', f.what, 'the measurement has the wrong fact type')
+  end
+
+  def test_counts_only_unarchived_repositories
+    f = terrain_with_archived_repository
+    assert_equal(3, f.total_repositories, 'the repository count must include the three unarchived repositories')
+  end
+
+  def terrain_with_archived_repository
     quota(222)
     @routes['GET /repos/foo/foo'] = {
       name: 'foo',
@@ -138,9 +148,7 @@ class TestDimensionsOfTerrain < Jp::Test
           'dimensions-of-terrain', fb,
           Judges::Options.new({ 'repositories' => 'foo/foo,foo/bar,foo/qwe,foo/asd' })
         )
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        assert_equal('dimensions-of-terrain', f.what, 'the measurement has the wrong fact type')
-        assert_equal(3, f.total_repositories, 'the repository count must include the three unarchived repositories')
+        fb.query('(always)').each.first
       end
     end
   end
@@ -273,7 +281,17 @@ class TestDimensionsOfTerrain < Jp::Test
     end
   end
 
-  def test_total_stars_and_forks
+  def test_sums_stars_across_repositories
+    f = terrain_with_stars_and_forks
+    assert_equal(20, f.total_stars, 'the star count does not equal the sum across repositories')
+  end
+
+  def test_sums_forks_across_repositories
+    f = terrain_with_stars_and_forks
+    assert_equal(15, f.total_forks, 'the fork count does not equal the sum across repositories')
+  end
+
+  def terrain_with_stars_and_forks
     quota(222)
     @routes['GET /repos/foo/foo'] = {
       name: 'foo',
@@ -311,22 +329,28 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/foo,foo/bar' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        assert_equal(20, f.total_stars, 'the star count does not equal the sum across repositories')
-        assert_equal(15, f.total_forks, 'the fork count does not equal the sum across repositories')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
 
-  def test_total_issues_and_pull_requests
+  def test_records_the_issue_total_from_the_graph
+    f = terrain_from_graph
+    assert_equal(23, f.total_issues, 'the issue count differs from the graph result')
+  end
+
+  def test_records_the_pull_request_total_from_the_graph
+    f = terrain_from_graph
+    assert_equal(19, f.total_pulls, 'the pull request count differs from the graph result')
+  end
+
+  def terrain_from_graph
     fb = Factbase.new
     with_github do |github|
       load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/foo', 'testing' => true }))
       assert_empty(github.requests)
     end
-    f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-    assert_equal(23, f.total_issues, 'the issue count differs from the graph result')
-    assert_equal(19, f.total_pulls, 'the pull request count differs from the graph result')
+    fb.query("(eq what 'dimensions-of-terrain')").each.first
   end
 
   def test_total_issues_skips_failing_graph_repo
@@ -435,7 +459,27 @@ class TestDimensionsOfTerrain < Jp::Test
     assert_equal(1484, f.total_commits, 'the commit total differs from the count returned by the graph')
   end
 
-  def test_total_commits_with_nil_size_repo
+  def test_counts_a_repository_with_unknown_size
+    f = terrain_with_unknown_repository_size
+    assert_equal(2, f.total_repositories, 'a missing size excludes the repository from the repository count')
+  end
+
+  def test_skips_commits_from_a_repository_with_unknown_size
+    f = terrain_with_unknown_repository_size
+    assert_equal(0, f.total_commits, 'a repository of unknown size contributes commits')
+  end
+
+  def test_skips_files_from_a_repository_with_unknown_size
+    f = terrain_with_unknown_repository_size
+    assert_equal(0, f.total_files, 'a repository of unknown size contributes files')
+  end
+
+  def test_skips_contributors_from_a_repository_with_unknown_size
+    f = terrain_with_unknown_repository_size
+    assert_equal(0, f.total_contributors, 'a repository of unknown size contributes contributors')
+  end
+
+  def terrain_with_unknown_repository_size
     quota(222)
     @routes['GET /repos/foo/foo'] = {
       name: 'foo',
@@ -476,16 +520,22 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(graph) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/foo,foo/nil-size' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        assert_equal(2, f.total_repositories, 'a missing size excludes the repository from the repository count')
-        assert_equal(0, f.total_commits, 'a repository of unknown size contributes commits')
-        assert_equal(0, f.total_files, 'a repository of unknown size contributes files')
-        assert_equal(0, f.total_contributors, 'a repository of unknown size contributes contributors')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
 
-  def test_total_commits_skips_repo_with_missing_default_branch
+  def test_records_a_terrain_fact_with_a_missing_default_branch
+    f = terrain_with_missing_default_branch
+    refute_nil(f, 'the missing default branch prevents recording a terrain fact')
+  end
+
+  def test_omits_the_commit_total_with_a_missing_default_branch
+    f = terrain_with_missing_default_branch
+    assert_nil(f['total_commits'], 'a commit count is recorded without a default branch')
+  end
+
+  def terrain_with_missing_default_branch
     @routes['GET /repos/foo/nobranch'] = {
       name: 'nobranch', full_name: 'foo/nobranch', size: 1,
       stargazers_count: 0, forks: 0, default_branch: nil, archived: false
@@ -498,9 +548,7 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(Fbe::Graph::Fake.new, 'GET /repos/foo/nobranch') do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/nobranch' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        refute_nil(f, 'the missing default branch prevents recording a terrain fact')
-        assert_nil(f['total_commits'], 'a commit count is recorded without a default branch')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
@@ -742,7 +790,17 @@ class TestDimensionsOfTerrain < Jp::Test
     end
   end
 
-  def test_total_files_skips_repo_with_missing_tree_key
+  def test_records_a_terrain_fact_with_a_missing_tree_key
+    f = terrain_with_missing_tree_key
+    refute_nil(f, 'a missing tree key prevents recording the terrain fact')
+  end
+
+  def test_counts_files_in_the_other_repository_with_a_missing_tree_key
+    f = terrain_with_missing_tree_key
+    assert_equal(1, f.total_files, 'a missing tree key changes the count from the other repository')
+  end
+
+  def terrain_with_missing_tree_key
     @routes['GET /repos/foo/good'] = {
       name: 'good', full_name: 'foo/good', size: 1,
       stargazers_count: 3, forks: 1, default_branch: 'master', archived: false
@@ -768,14 +826,22 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(Fbe::Graph::Fake.new, lookup) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/good,foo/malformed' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        refute_nil(f, 'a missing tree key prevents recording the terrain fact')
-        assert_equal(1, f.total_files, 'a missing tree key changes the count from the other repository')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
 
-  def test_total_files_skips_property_when_tree_truncated
+  def test_records_a_terrain_fact_with_a_truncated_tree
+    f = terrain_with_truncated_tree
+    refute_nil(f, 'a truncated tree prevents recording the terrain fact')
+  end
+
+  def test_omits_the_file_total_with_a_truncated_tree
+    f = terrain_with_truncated_tree
+    assert_nil(f['total_files'], 'a partial tree produces a file count')
+  end
+
+  def terrain_with_truncated_tree
     @routes['GET /repos/foo/big'] = {
       name: 'big', full_name: 'foo/big', size: 1,
       stargazers_count: 0, forks: 0, default_branch: 'master', archived: false
@@ -794,9 +860,7 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(Fbe::Graph::Fake.new, lookup) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/big' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        refute_nil(f, 'a truncated tree prevents recording the terrain fact')
-        assert_nil(f['total_files'], 'a partial tree produces a file count')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
@@ -1049,7 +1113,17 @@ class TestDimensionsOfTerrain < Jp::Test
     end
   end
 
-  def test_skips_repo_on_releases_not_found
+  def test_records_a_terrain_fact_when_releases_are_not_found
+    f = terrain_with_missing_releases
+    refute_nil(f, 'a missing releases endpoint prevents recording the terrain fact')
+  end
+
+  def test_skips_releases_from_a_missing_endpoint
+    f = terrain_with_missing_releases
+    assert_equal(1, f.total_releases, 'only the reachable repository contributes a release')
+  end
+
+  def terrain_with_missing_releases
     good = {
       name: 'good', full_name: 'foo/good', size: 1,
       stargazers_count: 3, forks: 1, default_branch: 'master', archived: false
@@ -1073,14 +1147,22 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(Fbe::Graph::Fake.new, lookup) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/good,foo/bad' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        refute_nil(f, 'a missing releases endpoint prevents recording the terrain fact')
-        assert_equal(1, f.total_releases, 'the release from the reachable repository is lost')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
 
-  def test_skips_repo_on_tree_forbidden
+  def test_records_a_terrain_fact_with_a_forbidden_tree
+    f = terrain_with_forbidden_tree
+    refute_nil(f, 'a forbidden tree prevents recording the terrain fact')
+  end
+
+  def test_counts_files_in_the_readable_repository_with_a_forbidden_tree
+    f = terrain_with_forbidden_tree
+    assert_equal(1, f.total_files, 'a forbidden tree changes the count from the readable repository')
+  end
+
+  def terrain_with_forbidden_tree
     @routes['GET /repos/foo/good'] = {
       name: 'good', full_name: 'foo/good', size: 1,
       stargazers_count: 3, forks: 1, default_branch: 'master', archived: false
@@ -1106,9 +1188,7 @@ class TestDimensionsOfTerrain < Jp::Test
     with_graph(Fbe::Graph::Fake.new, lookup) do
       Time.stub(:now, Time.parse('2024-09-29 21:00:00 UTC')) do
         load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/good,foo/bad' }))
-        f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-        refute_nil(f, 'a forbidden tree prevents recording the terrain fact')
-        assert_equal(1, f.total_files, 'a forbidden tree changes the count from the readable repository')
+        fb.query("(eq what 'dimensions-of-terrain')").each.first
       end
     end
   end
@@ -1140,23 +1220,67 @@ class TestDimensionsOfTerrain < Jp::Test
     rackenv.nil? ? ENV.delete('RACK_ENV') : ENV['RACK_ENV'] = rackenv
   end
 
-  def test_not_fill_props_if_quota_consumed
+  def test_records_a_terrain_fact_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    refute_nil(f, 'exhausting the quota prevents recording the terrain fact')
+  end
+
+  def test_omits_total_commits_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_commits'], 'the fact records commits after the quota is exhausted')
+  end
+
+  def test_omits_total_releases_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_releases'], 'the fact records releases after the quota is exhausted')
+  end
+
+  def test_omits_total_contributors_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_contributors'], 'the fact records contributors after the quota is exhausted')
+  end
+
+  def test_omits_total_active_contributors_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_active_contributors'], 'the fact records active contributors after the quota is exhausted')
+  end
+
+  def test_omits_total_repositories_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_repositories'], 'the fact records repositories after the quota is exhausted')
+  end
+
+  def test_omits_total_files_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_files'], 'the fact records files after the quota is exhausted')
+  end
+
+  def test_omits_total_issues_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_issues'], 'the fact records issues after the quota is exhausted')
+  end
+
+  def test_omits_total_pulls_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_pulls'], 'the fact records pulls after the quota is exhausted')
+  end
+
+  def test_omits_total_forks_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_forks'], 'the fact records forks after the quota is exhausted')
+  end
+
+  def test_omits_total_stars_after_quota_exhaustion
+    f = terrain_after_quota_exhaustion
+    assert_nil(f['total_stars'], 'the fact records stars after the quota is exhausted')
+  end
+
+  def terrain_after_quota_exhaustion
     quota(90)
     fb = Factbase.new
     with_graph(Fbe::Graph::Fake.new, 'GET /rate_limit') do
       load_it('dimensions-of-terrain', fb, Judges::Options.new({ 'repositories' => 'foo/foo' }))
-      f = fb.query("(eq what 'dimensions-of-terrain')").each.first
-      refute_nil(f, 'exhausting the quota prevents recording the terrain fact')
-      assert_nil(f['total_commits'], 'the fact records commits after the quota is exhausted')
-      assert_nil(f['total_releases'], 'the fact records releases after the quota is exhausted')
-      assert_nil(f['total_contributors'], 'the fact records contributors after the quota is exhausted')
-      assert_nil(f['total_active_contributors'], 'the fact records active contributors after the quota is exhausted')
-      assert_nil(f['total_repositories'], 'the fact records repositories after the quota is exhausted')
-      assert_nil(f['total_files'], 'the fact records files after the quota is exhausted')
-      assert_nil(f['total_issues'], 'the fact records issues after the quota is exhausted')
-      assert_nil(f['total_pulls'], 'the fact records pulls after the quota is exhausted')
-      assert_nil(f['total_forks'], 'the fact records forks after the quota is exhausted')
-      assert_nil(f['total_stars'], 'the fact records stars after the quota is exhausted')
+      fb.query("(eq what 'dimensions-of-terrain')").each.first
     end
   end
 
