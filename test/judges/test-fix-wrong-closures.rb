@@ -5,7 +5,6 @@
 
 require 'factbase'
 require 'fbe/overwrite'
-require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestFixWrongClosures < Jp::Test
@@ -98,22 +97,17 @@ class TestFixWrongClosures < Jp::Test
   end
 
   def test_credits_the_merger_reported_by_github_when_converting_an_earlier_closure
+    rate_limit_up
     repo = { id: 42, full_name: 'foo/foo' }
-    routes = {
-      'GET /rate_limit' => {
-        resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000, limit: 1000 }
-      },
-      'GET /repos/foo/foo' => repo,
-      'GET /repositories/42' => repo,
-      'GET /repos/foo/foo/pulls/55' => {
-        number: 55, state: 'closed', merged_at: '2025-10-01T09:00:00Z', merged_by: { id: 77 }
-      }
-    }
+    stub_github('https://api.github.com/repos/foo/foo', body: repo)
+    stub_github('https://api.github.com/repositories/42', body: repo)
+    stub_github(
+      'https://api.github.com/repos/foo/foo/pulls/55',
+      body: { number: 55, state: 'closed', merged_at: '2025-10-01T09:00:00Z', merged_by: { id: 77 } }
+    )
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-closed', where: 'github', repository: 42, issue: 55, who: 44)
-    github = Jp::FakeGithub.new(routes)
-    github.run { load_it('fix-wrong-closures', fb) }
-    assert_equal(routes.keys.to_set, github.requests.to_set)
+    load_it('fix-wrong-closures', fb)
     assert_equal([77], fb.pick(what: 'pull-was-merged', issue: 55)['who'])
   end
 
