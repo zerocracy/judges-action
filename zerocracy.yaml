@@ -2,12 +2,12 @@
 - added: 8
   cycles: 1
   deleted: 8
-  error: 'Judge find-all-issues stopped by timeout after 8m23s: execution expired'
+  error: deadlock; recursive locking
   inserted: 8
-  seconds: 1258.735897386
+  seconds: 1119.975262054
   version: 0.61.1
   what: judges-summary
-  when: 2026-12-28 05:22:29.540324351 Z
+  when: 2026-12-28 07:21:02.889700523 Z
 - _id: 163490
   _job: 4759
   _time: 2024-08-18 06:21:21.218738268 Z
@@ -47236,17 +47236,17 @@
   _job: 26289720596
   _time: 2026-05-22 13:13:35.591411775 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 0
+  assignees_were_scanned: 198
   closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 25119000150
-  labels_were_scanned: 245
+  labels_were_scanned: 0
   latest_issue_was_found: 1
-  merges_were_scanned: 87
+  merges_were_scanned: 0
   min_issue_was_found: 226
   min_pull_was_found: 29
   repository: 1246623470
-  types_were_scanned: 198
+  types_were_scanned: 226
   what: iterate
   where: github
 - _id: 2616566
@@ -130226,7 +130226,7 @@
   min_issue_was_found: 78
   min_pull_was_found: 44
   repository: 1090089359
-  types_were_scanned: 0
+  types_were_scanned: 68
   what: iterate
   where: github
 - _id: 2628882
@@ -131192,18 +131192,18 @@
   _job: 28847027752
   _time: 2026-07-07 06:49:02.159109197 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 227
+  assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 31513792345
+  events_were_scanned: 31542390472
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 20
-  merges_were_scanned: 0
-  min_issue_was_found: 227
+  merges_were_scanned: 255
+  min_issue_was_found: 233
   min_pull_was_found: 165
   repository: 974194993
-  types_were_scanned: 0
+  types_were_scanned: 46
   what: iterate
   where: github
 - _id: 2629220
@@ -137687,10 +137687,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 170
   merges_were_scanned: 0
-  min_issue_was_found: 223
+  min_issue_was_found: 224
   min_pull_was_found: 239
   repository: 849726475
-  types_were_scanned: 0
+  types_were_scanned: 234
   what: iterate
   where: github
 - _id: 2629820
@@ -137916,15 +137916,15 @@
   assignees_were_scanned: 0
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 25112888034
+  events_were_scanned: 25131761111
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 141
   merges_were_scanned: 0
-  min_issue_was_found: 166
+  min_issue_was_found: 0
   min_pull_was_found: 189
   repository: 805238060
-  types_were_scanned: 0
+  types_were_scanned: 166
   what: iterate
   where: github
 - _id: 2629837
@@ -137939,28 +137939,28 @@
   labels_were_scanned: 0
   latest_issue_was_found: 1
   merges_were_scanned: 0
-  min_issue_was_found: 50
+  min_issue_was_found: 57
   min_pull_was_found: 99
   repository: 1084843345
-  types_were_scanned: 0
+  types_were_scanned: 41
   what: iterate
   where: github
 - _id: 2629840
   _job: 28953721970
   _time: 2026-07-08 15:19:34.814131920 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 2143
-  closures_were_checked: 0
+  assignees_were_scanned: 750
+  closures_were_checked: 1439
   earliest_issue_was_found: 1
   events_were_scanned: 31537276612
   issues_were_scanned: 1396
-  labels_were_scanned: 2270
+  labels_were_scanned: 1899
   latest_issue_was_found: 315
-  merges_were_scanned: 1984
+  merges_were_scanned: 2249
   min_issue_was_found: 2153
   min_pull_was_found: 864
   repository: 798641472
-  types_were_scanned: 1766
+  types_were_scanned: 2153
   what: iterate
   where: github
 - _id: 2629842
@@ -137972,13 +137972,13 @@
   earliest_issue_was_found: 1
   events_were_scanned: 31517646052
   issues_were_scanned: 0
-  labels_were_scanned: 755
+  labels_were_scanned: 0
   latest_issue_was_found: 156
   merges_were_scanned: 0
-  min_issue_was_found: 664
+  min_issue_was_found: 671
   min_pull_was_found: 252
   repository: 840215648
-  types_were_scanned: 0
+  types_were_scanned: 676
   what: iterate
   where: github
 - _id: 2629843
@@ -137993,7 +137993,7 @@
   labels_were_scanned: 0
   latest_issue_was_found: 115
   merges_were_scanned: 0
-  min_issue_was_found: 0
+  min_issue_was_found: 3
   min_pull_was_found: 159
   repository: 857659265
   types_were_scanned: 0
@@ -138379,18 +138379,18 @@
   _job: 28962790843
   _time: 2026-07-08 17:35:40.165080474 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 1581
-  closures_were_checked: 955
+  assignees_were_scanned: 2312
+  closures_were_checked: 0
   earliest_issue_was_found: 1
   events_were_scanned: 25094361219
   issues_were_scanned: 1225
-  labels_were_scanned: 1978
+  labels_were_scanned: 0
   latest_issue_was_found: 317
-  merges_were_scanned: 1475
+  merges_were_scanned: 2004
   min_issue_was_found: 2391
   min_pull_was_found: 872
   repository: 820463873
-  types_were_scanned: 1692
+  types_were_scanned: 1858
   what: iterate
   where: github
 - _id: 2629882
@@ -139036,18 +139036,18 @@
   _job: 28967875038
   _time: 2026-07-08 18:58:43.857993998 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 986
+  assignees_were_scanned: 1390
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 25119877591
+  events_were_scanned: 25131641875
   issues_were_scanned: 1382
-  labels_were_scanned: 1782
+  labels_were_scanned: 0
   latest_issue_was_found: 386
-  merges_were_scanned: 1202
-  min_issue_was_found: 1836
+  merges_were_scanned: 1832
+  min_issue_was_found: 1838
   min_pull_was_found: 756
   repository: 802720676
-  types_were_scanned: 740
+  types_were_scanned: 991
   what: iterate
   where: github
 - _id: 2629939
@@ -139182,18 +139182,18 @@
   _job: 28989295262
   _time: 2026-07-09 02:17:35.311871794 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 621
+  assignees_were_scanned: 919
   closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 25115564151
+  events_were_scanned: 25130844331
   issues_were_scanned: 0
   labels_were_scanned: 0
   latest_issue_was_found: 299
-  merges_were_scanned: 0
-  min_issue_was_found: 1532
+  merges_were_scanned: 1134
+  min_issue_was_found: 1534
   min_pull_was_found: 835
   repository: 799113787
-  types_were_scanned: 725
+  types_were_scanned: 1062
   what: iterate
   where: github
 - _id: 2630023
@@ -139218,18 +139218,18 @@
   _job: 29025041680
   _time: 2026-07-09 14:23:40.207441243 Z
   _version: 0.19.9/0.60.2/0.17.17
-  assignees_were_scanned: 3005
-  closures_were_checked: 1747
+  assignees_were_scanned: 3614
+  closures_were_checked: 0
   earliest_issue_was_found: 1
-  events_were_scanned: 25120143500
+  events_were_scanned: 25131737531
   issues_were_scanned: 2725
-  labels_were_scanned: 2973
+  labels_were_scanned: 1702
   latest_issue_was_found: 1073
-  merges_were_scanned: 2565
-  min_issue_was_found: 3512
+  merges_were_scanned: 2896
+  min_issue_was_found: 3514
   min_pull_was_found: 1626
   repository: 799177290
-  types_were_scanned: 3590
+  types_were_scanned: 1513
   what: iterate
   where: github
 - _id: 2630036
@@ -139247,7 +139247,7 @@
   min_issue_was_found: 23
   min_pull_was_found: 43
   repository: 1081929119
-  types_were_scanned: 0
+  types_were_scanned: 55
   what: iterate
   where: github
 - _id: 2630037
@@ -139262,10 +139262,10 @@
   labels_were_scanned: 0
   latest_issue_was_found: 888
   merges_were_scanned: 0
-  min_issue_was_found: 1259
+  min_issue_was_found: 1261
   min_pull_was_found: 1215
   repository: 728758275
-  types_were_scanned: 1327
+  types_were_scanned: 1475
   what: iterate
   where: github
 - _id: 2630038
@@ -720726,7 +720726,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:42:31.000000000 Z
+  when: &9374 2026-12-28 02:42:31.000000000 Z
   where: github
   who: 526301
 - _id: 2665492
@@ -720746,7 +720746,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 02:40:49.000000000 Z
+  when: &9375 2026-12-28 02:40:49.000000000 Z
   where: github
   who: 526301
 - _id: 2665493
@@ -720766,7 +720766,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:38:40.000000000 Z
+  when: &9376 2026-12-28 02:38:40.000000000 Z
   where: github
   who: 526301
 - _id: 2665494
@@ -720786,7 +720786,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:35:38.000000000 Z
+  when: &9377 2026-12-28 02:35:38.000000000 Z
   where: github
   who: 526301
 - _id: 2665495
@@ -720806,7 +720806,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:31:34.000000000 Z
+  when: &9378 2026-12-28 02:31:34.000000000 Z
   where: github
   who: 526301
 - _id: 2665496
@@ -720826,7 +720826,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 02:31:31.000000000 Z
+  when: &9379 2026-12-28 02:31:31.000000000 Z
   where: github
   who: 526301
 - _id: 2665497
@@ -720846,7 +720846,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:28:59.000000000 Z
+  when: &9380 2026-12-28 02:28:59.000000000 Z
   where: github
   who: 526301
 - _id: 2665498
@@ -720866,7 +720866,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:28:56.000000000 Z
+  when: &9381 2026-12-28 02:28:56.000000000 Z
   where: github
   who: 526301
 - _id: 2665499
@@ -720886,7 +720886,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:28:46.000000000 Z
+  when: &9382 2026-12-28 02:28:46.000000000 Z
   where: github
   who: 526301
 - _id: 2665500
@@ -720906,7 +720906,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:28:35.000000000 Z
+  when: &9383 2026-12-28 02:28:35.000000000 Z
   where: github
   who: 526301
 - _id: 2665501
@@ -720926,7 +720926,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:28:32.000000000 Z
+  when: &9384 2026-12-28 02:28:32.000000000 Z
   where: github
   who: 526301
 - _id: 2665502
@@ -720946,7 +720946,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 02:27:19.000000000 Z
+  when: &9385 2026-12-28 02:27:19.000000000 Z
   where: github
   who: 526301
 - _id: 2665503
@@ -720966,7 +720966,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:27:03.000000000 Z
+  when: &9386 2026-12-28 02:27:03.000000000 Z
   where: github
   who: 526301
 - _id: 2665504
@@ -720986,7 +720986,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 02:25:29.000000000 Z
+  when: &9387 2026-12-28 02:25:29.000000000 Z
   where: github
   who: 526301
 - _id: 2665505
@@ -721006,7 +721006,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 02:25:28.000000000 Z
+  when: &9388 2026-12-28 02:25:28.000000000 Z
   where: github
   who: 526301
 - _id: 2665506
@@ -721026,7 +721026,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:24:15.000000000 Z
+  when: &9389 2026-12-28 02:24:15.000000000 Z
   where: github
   who: 526301
 - _id: 2665507
@@ -721046,7 +721046,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:12:54.000000000 Z
+  when: &9390 2026-12-28 02:12:54.000000000 Z
   where: github
   who: 526301
 - _id: 2665508
@@ -721066,7 +721066,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 00:54:05.000000000 Z
+  when: &9391 2026-12-28 00:54:05.000000000 Z
   where: github
   who: 526301
 - _id: 2665509
@@ -721086,7 +721086,7 @@
   repository: 802720676
   review_comments: 4
   what: pull-was-reviewed
-  when: 2026-12-28 00:51:57.000000000 Z
+  when: &9392 2026-12-28 00:51:57.000000000 Z
   where: github
   who: 526301
 - _id: 2665510
@@ -721106,7 +721106,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:47:05.000000000 Z
+  when: &9393 2026-12-28 00:47:05.000000000 Z
   where: github
   who: 526301
 - _id: 2665511
@@ -721126,7 +721126,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:45:50.000000000 Z
+  when: &9394 2026-12-28 00:45:50.000000000 Z
   where: github
   who: 526301
 - _id: 2665512
@@ -721146,7 +721146,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:41:38.000000000 Z
+  when: &9395 2026-12-28 00:41:38.000000000 Z
   where: github
   who: 526301
 - _id: 2665513
@@ -721166,7 +721166,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:37:32.000000000 Z
+  when: &9396 2026-12-28 00:37:32.000000000 Z
   where: github
   who: 526301
 - _id: 2665514
@@ -721186,7 +721186,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:37:01.000000000 Z
+  when: &9397 2026-12-28 00:37:01.000000000 Z
   where: github
   who: 526301
 - _id: 2665515
@@ -721206,7 +721206,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:35:40.000000000 Z
+  when: &9398 2026-12-28 00:35:40.000000000 Z
   where: github
   who: 526301
 - _id: 2665516
@@ -721226,7 +721226,7 @@
   repository: 802720676
   review_comments: 1
   what: pull-was-reviewed
-  when: 2026-12-28 00:28:28.000000000 Z
+  when: &9399 2026-12-28 00:28:28.000000000 Z
   where: github
   who: 526301
 - _id: 2665517
@@ -721246,7 +721246,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:21:05.000000000 Z
+  when: &9400 2026-12-28 00:21:05.000000000 Z
   where: github
   who: 526301
 - _id: 2665518
@@ -721266,7 +721266,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:20:02.000000000 Z
+  when: &9401 2026-12-28 00:20:02.000000000 Z
   where: github
   who: 526301
 - _id: 2665519
@@ -721286,7 +721286,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:13:45.000000000 Z
+  when: &9402 2026-12-28 00:13:45.000000000 Z
   where: github
   who: 526301
 - _id: 2665520
@@ -721320,7 +721320,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-27 23:33:05.000000000 Z
+  when: &9403 2026-12-27 23:33:05.000000000 Z
   where: github
   who: 526301
 - _id: 2665522
@@ -721340,7 +721340,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-27 23:32:23.000000000 Z
+  when: &9404 2026-12-27 23:32:23.000000000 Z
   where: github
   who: 526301
 - _id: 2665523
@@ -721360,7 +721360,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-27 23:16:25.000000000 Z
+  when: &9405 2026-12-27 23:16:25.000000000 Z
   where: github
   who: 526301
 - _id: 2665524
@@ -721380,7 +721380,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-27 23:15:09.000000000 Z
+  when: &9446 2026-12-27 23:15:09.000000000 Z
   where: github
   who: 526301
 - _id: 2665525
@@ -721400,7 +721400,7 @@
   repository: 802720676
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-27 23:08:47.000000000 Z
+  when: &9447 2026-12-27 23:08:47.000000000 Z
   where: github
   who: 526301
 - _id: 2665526
@@ -721420,7 +721420,7 @@
   repository: 1246623470
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 03:03:16.000000000 Z
+  when: &9448 2026-12-28 03:03:16.000000000 Z
   where: github
   who: 526301
 - _id: 2665527
@@ -721440,7 +721440,7 @@
   repository: 1246623470
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 02:40:33.000000000 Z
+  when: &9449 2026-12-28 02:40:33.000000000 Z
   where: github
   who: 526301
 - _id: 2665528
@@ -721460,7 +721460,7 @@
   repository: 1246623470
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:39:57.000000000 Z
+  when: &9450 2026-12-28 00:39:57.000000000 Z
   where: github
   who: 526301
 - _id: 2665529
@@ -721480,7 +721480,7 @@
   repository: 1246623470
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 00:29:20.000000000 Z
+  when: &9451 2026-12-28 00:29:20.000000000 Z
   where: github
   who: 526301
 - _id: 2665530
@@ -721500,7 +721500,7 @@
   repository: 1246623470
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-27 23:51:19.000000000 Z
+  when: &9452 2026-12-27 23:51:19.000000000 Z
   where: github
   who: 526301
 - _id: 2665531
@@ -721520,7 +721520,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:33:43.000000000 Z
+  when: &9453 2026-12-28 04:33:43.000000000 Z
   where: github
   who: 526301
 - _id: 2665532
@@ -721540,7 +721540,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:46.000000000 Z
+  when: &9454 2026-12-28 04:31:46.000000000 Z
   where: github
   who: 526301
 - _id: 2665533
@@ -721560,7 +721560,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:45.000000000 Z
+  when: &9455 2026-12-28 04:31:45.000000000 Z
   where: github
   who: 526301
 - _id: 2665534
@@ -721580,7 +721580,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:38.000000000 Z
+  when: &9456 2026-12-28 04:31:38.000000000 Z
   where: github
   who: 526301
 - _id: 2665535
@@ -721600,7 +721600,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:37.000000000 Z
+  when: &9457 2026-12-28 04:31:37.000000000 Z
   where: github
   who: 526301
 - _id: 2665536
@@ -721620,7 +721620,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:37.000000000 Z
+  when: &9458 2026-12-28 04:31:37.000000000 Z
   where: github
   who: 526301
 - _id: 2665537
@@ -721640,7 +721640,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:37.000000000 Z
+  when: &9459 2026-12-28 04:31:37.000000000 Z
   where: github
   who: 526301
 - _id: 2665538
@@ -721660,7 +721660,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:31:37.000000000 Z
+  when: &9460 2026-12-28 04:31:37.000000000 Z
   where: github
   who: 526301
 - _id: 2665539
@@ -721680,7 +721680,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:25:56.000000000 Z
+  when: &9461 2026-12-28 04:25:56.000000000 Z
   where: github
   who: 526301
 - _id: 2665540
@@ -721700,7 +721700,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:20:26.000000000 Z
+  when: &9462 2026-12-28 04:20:26.000000000 Z
   where: github
   who: 526301
 - _id: 2665541
@@ -721720,7 +721720,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:20:03.000000000 Z
+  when: &9463 2026-12-28 04:20:03.000000000 Z
   where: github
   who: 526301
 - _id: 2665542
@@ -721740,7 +721740,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 04:15:07.000000000 Z
+  when: &9464 2026-12-28 04:15:07.000000000 Z
   where: github
   who: 526301
 - _id: 2665543
@@ -721760,7 +721760,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 03:28:40.000000000 Z
+  when: &9465 2026-12-28 03:28:40.000000000 Z
   where: github
   who: 526301
 - _id: 2665544
@@ -721780,7 +721780,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 03:27:51.000000000 Z
+  when: &9466 2026-12-28 03:27:51.000000000 Z
   where: github
   who: 526301
 - _id: 2665545
@@ -721800,7 +721800,7 @@
   repository: 799177290
   review_comments: 0
   what: pull-was-reviewed
-  when: 2026-12-28 03:20:22.000000000 Z
+  when: &9467 2026-12-28 03:20:22.000000000 Z
   where: github
   who: 526301
 - _id: 2665546
@@ -722149,7 +722149,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:05:41.000000000 Z
+  when: &9406 2026-12-27 23:05:41.000000000 Z
   where: github
   who: 526301
 - _id: 2665570
@@ -722175,7 +722175,7 @@
   succeeded_builds: 8
   suggestions: 1
   what: pull-was-merged
-  when: 2026-12-27 23:00:19.000000000 Z
+  when: &9407 2026-12-27 23:00:19.000000000 Z
   where: github
   who: 526301
 - _id: 2665571
@@ -722201,7 +722201,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:05:48.000000000 Z
+  when: &9408 2026-12-27 23:05:48.000000000 Z
   where: github
   who: 526301
 - _id: 2665572
@@ -722227,7 +722227,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:23:48.000000000 Z
+  when: &9409 2026-12-27 21:23:48.000000000 Z
   where: github
   who: 526301
 - _id: 2665573
@@ -722253,7 +722253,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:05:55.000000000 Z
+  when: &9410 2026-12-27 23:05:55.000000000 Z
   where: github
   who: 526301
 - _id: 2665574
@@ -722279,7 +722279,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:23:57.000000000 Z
+  when: &9411 2026-12-27 21:23:57.000000000 Z
   where: github
   who: 526301
 - _id: 2665575
@@ -722305,7 +722305,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:24:07.000000000 Z
+  when: &9412 2026-12-27 21:24:07.000000000 Z
   where: github
   who: 526301
 - _id: 2665576
@@ -722330,7 +722330,7 @@
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-24 00:41:54.000000000 Z
+  when: &9413 2026-12-24 00:41:54.000000000 Z
   where: github
   who: 29139614
 - _id: 2665577
@@ -722356,7 +722356,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:24:18.000000000 Z
+  when: &9414 2026-12-27 21:24:18.000000000 Z
   where: github
   who: 526301
 - _id: 2665578
@@ -722381,7 +722381,7 @@
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-24 06:31:29.000000000 Z
+  when: &9415 2026-12-24 06:31:29.000000000 Z
   where: github
   who: 29139614
 - _id: 2665579
@@ -722407,7 +722407,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:24:27.000000000 Z
+  when: &9416 2026-12-27 21:24:27.000000000 Z
   where: github
   who: 526301
 - _id: 2665580
@@ -722432,7 +722432,7 @@
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-24 19:07:44.000000000 Z
+  when: &9417 2026-12-24 19:07:44.000000000 Z
   where: github
   who: 29139614
 - _id: 2665581
@@ -722458,7 +722458,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:24:38.000000000 Z
+  when: &9418 2026-12-27 21:24:38.000000000 Z
   where: github
   who: 526301
 - _id: 2665582
@@ -722483,7 +722483,7 @@
   succeeded_builds: 12
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-25 00:17:02.000000000 Z
+  when: &9419 2026-12-25 00:17:02.000000000 Z
   where: github
   who: 29139614
 - _id: 2665583
@@ -722509,7 +722509,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:24:48.000000000 Z
+  when: &9420 2026-12-27 21:24:48.000000000 Z
   where: github
   who: 526301
 - _id: 2665584
@@ -722535,7 +722535,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:24:58.000000000 Z
+  when: &9421 2026-12-27 21:24:58.000000000 Z
   where: github
   who: 526301
 - _id: 2665585
@@ -722561,7 +722561,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:25:08.000000000 Z
+  when: &9422 2026-12-27 21:25:08.000000000 Z
   where: github
   who: 526301
 - _id: 2665586
@@ -722587,7 +722587,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:25:18.000000000 Z
+  when: &9423 2026-12-27 21:25:18.000000000 Z
   where: github
   who: 526301
 - _id: 2665587
@@ -722613,7 +722613,7 @@
   succeeded_builds: 9
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:26:33.000000000 Z
+  when: &9424 2026-12-27 23:26:33.000000000 Z
   where: github
   who: 526301
 - _id: 2665588
@@ -722639,7 +722639,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 00:40:54.000000000 Z
+  when: &9425 2026-12-28 00:40:54.000000000 Z
   where: github
   who: 526301
 - _id: 2665589
@@ -722665,7 +722665,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:36:52.000000000 Z
+  when: &9426 2026-12-27 23:36:52.000000000 Z
   where: github
   who: 526301
 - _id: 2665590
@@ -722691,7 +722691,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 02:46:58.000000000 Z
+  when: &9427 2026-12-28 02:46:58.000000000 Z
   where: github
   who: 526301
 - _id: 2665591
@@ -722717,7 +722717,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 00:04:34.000000000 Z
+  when: &9428 2026-12-28 00:04:34.000000000 Z
   where: github
   who: 526301
 - _id: 2665592
@@ -722743,7 +722743,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 00:44:35.000000000 Z
+  when: &9429 2026-12-28 00:44:35.000000000 Z
   where: github
   who: 526301
 - _id: 2665593
@@ -722769,7 +722769,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 02:33:18.000000000 Z
+  when: &9430 2026-12-28 02:33:18.000000000 Z
   where: github
   who: 526301
 - _id: 2665594
@@ -722794,7 +722794,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 21:49:40.000000000 Z
+  when: &9431 2026-12-27 21:49:40.000000000 Z
   where: github
   who: 526301
 - _id: 2665595
@@ -722820,7 +722820,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 02:58:52.000000000 Z
+  when: &9432 2026-12-28 02:58:52.000000000 Z
   where: github
   who: 526301
 - _id: 2665596
@@ -722846,7 +722846,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:05:59.000000000 Z
+  when: &9433 2026-12-27 23:05:59.000000000 Z
   where: github
   who: 526301
 - _id: 2665597
@@ -722872,7 +722872,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:06:11.000000000 Z
+  when: &9434 2026-12-27 23:06:11.000000000 Z
   where: github
   who: 526301
 - _id: 2665598
@@ -722898,7 +722898,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:06:23.000000000 Z
+  when: &9435 2026-12-27 23:06:23.000000000 Z
   where: github
   who: 526301
 - _id: 2665599
@@ -722924,7 +722924,7 @@
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 23:06:35.000000000 Z
+  when: &9436 2026-12-27 23:06:35.000000000 Z
   where: github
   who: 526301
 - _id: 2665600
@@ -725384,10 +725384,11 @@
   issue: 1529
   repository: 799113787
   review: 2026-12-28 03:07:48.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 03:07:51.000000000 Z
+  when: &9469 2026-12-28 03:07:51.000000000 Z
   where: github
   who: 526301
 - _id: 2665761
@@ -725409,10 +725410,11 @@
   issue: 1535
   repository: 799113787
   review: 2026-12-28 04:18:29.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 04:18:33.000000000 Z
+  when: &9470 2026-12-28 04:18:33.000000000 Z
   where: github
   who: 526301
 - _id: 2665762
@@ -725434,10 +725436,11 @@
   issue: 1537
   repository: 799113787
   review: 2026-12-28 00:50:13.000000000 Z
+  review_comments: 0
   succeeded_builds: 8
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 00:50:16.000000000 Z
+  when: &9471 2026-12-28 00:50:16.000000000 Z
   where: github
   who: 526301
 - _id: 2665763
@@ -725458,10 +725461,11 @@
   is_human: 0
   issue: 222
   repository: 805238060
+  review_comments: 0
   succeeded_builds: 5
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-27 22:55:36.000000000 Z
+  when: &9472 2026-12-27 22:55:36.000000000 Z
   where: github
   who: 29139614
 - _id: 2665764
@@ -725483,10 +725487,11 @@
   issue: 1112
   repository: 802720676
   review: 2026-11-06 15:37:00.000000000 Z
+  review_comments: 0
   succeeded_builds: 10
   suggestions: 0
   what: pull-was-merged
-  when: 2026-12-28 03:13:53.000000000 Z
+  when: &9473 2026-12-28 03:13:53.000000000 Z
   where: github
   who: 526301
 - _id: 2665765
@@ -725499,7 +725504,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:05:34.000000000 Z
+  when: &9437 2026-12-28 03:05:34.000000000 Z
   where: github
   who: 526301
 - _id: 2665766
@@ -725512,7 +725517,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:09:21.000000000 Z
+  when: &9438 2026-12-28 03:09:21.000000000 Z
   where: github
   who: 526301
 - _id: 2665767
@@ -725525,7 +725530,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:14:56.000000000 Z
+  when: &9439 2026-12-28 03:14:56.000000000 Z
   where: github
   who: 526301
 - _id: 2665768
@@ -725538,7 +725543,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:10:31.000000000 Z
+  when: &9440 2026-12-28 03:10:31.000000000 Z
   where: github
   who: 526301
 - _id: 2665769
@@ -725551,7 +725556,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:10:31.000000000 Z
+  when: &9441 2026-12-28 03:10:31.000000000 Z
   where: github
   who: 526301
 - _id: 2665770
@@ -725564,7 +725569,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:23:17.000000000 Z
+  when: &9442 2026-12-28 03:23:17.000000000 Z
   where: github
   who: 526301
 - _id: 2665771
@@ -725577,7 +725582,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 02:58:55.000000000 Z
+  when: &9443 2026-12-28 02:58:55.000000000 Z
   where: github
   who: 526301
 - _id: 2665772
@@ -725590,7 +725595,7 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 03:01:26.000000000 Z
+  when: &9444 2026-12-28 03:01:26.000000000 Z
   where: github
   who: 526301
 - _id: 2665773
@@ -725603,6 +725608,4909 @@
   label: bug
   repository: 802720676
   what: label-was-attached
-  when: 2026-12-28 04:15:02.000000000 Z
+  when: &9445 2026-12-28 04:15:02.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665774
+  _job: 121808
+  _time: 2026-12-28 05:23:59.344303026 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1783 with 19 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 19
+  is_human: 1
+  issue: 1783
+  repository: 802720676
+  review_comments: 0
+  seconds: 1249026
+  what: code-was-reviewed
+  when: *9374
+  where: github
+  who: 526301
+- _id: 2665775
+  _job: 121808
+  _time: 2026-12-28 05:24:00.804338135 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 276356426
+  comments: 2
+  details: The pull request zerocracy/pages-action#1484 with 78 HoC created by @opusstudiohq-max
+    was reviewed by @yegor256 after 1mo2w and 2 comments.
+  hoc: 78
+  is_human: 1
+  issue: 1484
+  repository: 802720676
+  review_comments: 1
+  seconds: 3806762
+  what: code-was-reviewed
+  when: *9375
+  where: github
+  who: 526301
+- _id: 2665776
+  _job: 121808
+  _time: 2026-12-28 05:24:01.765828542 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 4
+  details: The pull request zerocracy/pages-action#1112 with 41 HoC created by @morphqdd
+    was reviewed by @yegor256 after 2mo1w and 4 comments.
+  hoc: 41
+  is_human: 1
+  issue: 1112
+  repository: 802720676
+  review_comments: 0
+  seconds: 6376039
+  what: code-was-reviewed
+  when: *9376
+  where: github
+  who: 526301
+- _id: 2665777
+  _job: 121808
+  _time: 2026-12-28 05:24:02.656209873 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1841 with 39 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w5d and 0 comments.
+  hoc: 39
+  is_human: 1
+  issue: 1841
+  repository: 802720676
+  review_comments: 0
+  seconds: 1079088
+  what: code-was-reviewed
+  when: *9377
+  where: github
+  who: 526301
+- _id: 2665778
+  _job: 121808
+  _time: 2026-12-28 05:24:03.327228153 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1864 with 70 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 70
+  is_human: 1
+  issue: 1864
+  repository: 802720676
+  review_comments: 0
+  seconds: 741011
+  what: code-was-reviewed
+  when: *9378
+  where: github
+  who: 526301
+- _id: 2665779
+  _job: 121808
+  _time: 2026-12-28 05:24:04.023374591 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 2
+  details: The pull request zerocracy/pages-action#1732 with 21 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w1d and 2 comments.
+  hoc: 21
+  is_human: 1
+  issue: 1732
+  repository: 802720676
+  review_comments: 1
+  seconds: 1379175
+  what: code-was-reviewed
+  when: *9379
+  where: github
+  who: 526301
+- _id: 2665780
+  _job: 121808
+  _time: 2026-12-28 05:24:04.790700545 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 29139614
+  comments: 3
+  details: The pull request zerocracy/pages-action#1844 with 8 HoC created by @renovate[bot]
+    was reviewed by @yegor256 after 1w3d and 3 comments.
+  hoc: 8
+  is_human: 1
+  issue: 1844
+  repository: 802720676
+  review_comments: 0
+  seconds: 919160
+  what: code-was-reviewed
+  when: *9380
+  where: github
+  who: 526301
+- _id: 2665781
+  _job: 121808
+  _time: 2026-12-28 05:24:05.683250359 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 29139614
+  comments: 3
+  details: The pull request zerocracy/pages-action#1845 with 2 HoC created by @renovate[bot]
+    was reviewed by @yegor256 after 1w3d and 3 comments.
+  hoc: 2
+  is_human: 1
+  issue: 1845
+  repository: 802720676
+  review_comments: 0
+  seconds: 877081
+  what: code-was-reviewed
+  when: *9381
+  where: github
+  who: 526301
+- _id: 2665782
+  _job: 121808
+  _time: 2026-12-28 05:24:06.348612802 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 29139614
+  comments: 2
+  details: The pull request zerocracy/pages-action#1881 with 14 HoC created by @renovate[bot]
+    was reviewed by @yegor256 after 6d11h and 2 comments.
+  hoc: 14
+  is_human: 1
+  issue: 1881
+  repository: 802720676
+  review_comments: 0
+  seconds: 560686
+  what: code-was-reviewed
+  when: *9382
+  where: github
+  who: 526301
+- _id: 2665783
+  _job: 121808
+  _time: 2026-12-28 05:24:07.045553020 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 29139614
+  comments: 3
+  details: The pull request zerocracy/pages-action#1923 with 6 HoC created by @renovate[bot]
+    was reviewed by @yegor256 after 1d23h and 3 comments.
+  hoc: 6
+  is_human: 1
+  issue: 1923
+  repository: 802720676
+  review_comments: 0
+  seconds: 170786
+  what: code-was-reviewed
+  when: *9383
+  where: github
+  who: 526301
+- _id: 2665784
+  _job: 121808
+  _time: 2026-12-28 05:24:07.742257588 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 29139614
+  comments: 3
+  details: The pull request zerocracy/pages-action#1924 with 17 HoC created by @renovate[bot]
+    was reviewed by @yegor256 after 1d11h and 3 comments.
+  hoc: 17
+  is_human: 1
+  issue: 1924
+  repository: 802720676
+  review_comments: 0
+  seconds: 127561
+  what: code-was-reviewed
+  when: *9384
+  where: github
+  who: 526301
+- _id: 2665785
+  _job: 121808
+  _time: 2026-12-28 05:24:08.421195956 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 276356426
+  comments: 4
+  details: The pull request zerocracy/pages-action#1440 with 88 HoC created by @opusstudiohq-max
+    was reviewed by @yegor256 after 1mo3w and 4 comments.
+  hoc: 88
+  is_human: 1
+  issue: 1440
+  repository: 802720676
+  review_comments: 1
+  seconds: 4519155
+  what: code-was-reviewed
+  when: *9385
+  where: github
+  who: 526301
+- _id: 2665786
+  _job: 121808
+  _time: 2026-12-28 05:24:09.195945931 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1839 with 172 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w5d and 0 comments.
+  hoc: 172
+  is_human: 1
+  issue: 1839
+  repository: 802720676
+  review_comments: 0
+  seconds: 1078746
+  what: code-was-reviewed
+  when: *9386
+  where: github
+  who: 526301
+- _id: 2665787
+  _job: 121808
+  _time: 2026-12-28 05:24:09.877338770 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pages-action#1674 with 37 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w6d and 1 comments.
+  hoc: 37
+  is_human: 1
+  issue: 1674
+  repository: 802720676
+  review_comments: 1
+  seconds: 1750100
+  what: code-was-reviewed
+  when: *9387
+  where: github
+  who: 526301
+- _id: 2665788
+  _job: 121808
+  _time: 2026-12-28 05:24:10.639578177 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pages-action#1672 with 14 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w6d and 1 comments.
+  hoc: 14
+  is_human: 1
+  issue: 1672
+  repository: 802720676
+  review_comments: 1
+  seconds: 1750123
+  what: code-was-reviewed
+  when: *9388
+  where: github
+  who: 526301
+- _id: 2665789
+  _job: 121808
+  _time: 2026-12-28 05:24:11.415051493 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1818 with 14 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 14
+  is_human: 1
+  issue: 1818
+  repository: 802720676
+  review_comments: 0
+  seconds: 1166169
+  what: code-was-reviewed
+  when: *9389
+  where: github
+  who: 526301
+- _id: 2665790
+  _job: 121808
+  _time: 2026-12-28 05:24:12.090805074 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1797 with 40 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 40
+  is_human: 1
+  issue: 1797
+  repository: 802720676
+  review_comments: 0
+  seconds: 1245272
+  what: code-was-reviewed
+  when: *9390
+  where: github
+  who: 526301
+- _id: 2665791
+  _job: 121808
+  _time: 2026-12-28 05:24:12.767145624 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pages-action#1662 with 97 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w6d and 1 comments.
+  hoc: 97
+  is_human: 1
+  issue: 1662
+  repository: 802720676
+  review_comments: 1
+  seconds: 1748498
+  what: code-was-reviewed
+  when: *9391
+  where: github
+  who: 526301
+- _id: 2665792
+  _job: 121808
+  _time: 2026-12-28 05:24:13.570121141 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 4
+  details: The pull request zerocracy/pages-action#1462 with 61 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1mo2w and 4 comments.
+  hoc: 61
+  is_human: 1
+  issue: 1462
+  repository: 802720676
+  review_comments: 2
+  seconds: 4396751
+  what: code-was-reviewed
+  when: *9392
+  where: github
+  who: 526301
+- _id: 2665793
+  _job: 121808
+  _time: 2026-12-28 05:24:14.329397747 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1834 with 39 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 39
+  is_human: 1
+  issue: 1834
+  repository: 802720676
+  review_comments: 0
+  seconds: 1158945
+  what: code-was-reviewed
+  when: *9393
+  where: github
+  who: 526301
+- _id: 2665794
+  _job: 121808
+  _time: 2026-12-28 05:24:15.137435010 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1816 with 48 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 48
+  is_human: 1
+  issue: 1816
+  repository: 802720676
+  review_comments: 0
+  seconds: 1160305
+  what: code-was-reviewed
+  when: *9394
+  where: github
+  who: 526301
+- _id: 2665795
+  _job: 121808
+  _time: 2026-12-28 05:24:15.806573985 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1814 with 48 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 48
+  is_human: 1
+  issue: 1814
+  repository: 802720676
+  review_comments: 0
+  seconds: 1160071
+  what: code-was-reviewed
+  when: *9395
+  where: github
+  who: 526301
+- _id: 2665796
+  _job: 121808
+  _time: 2026-12-28 05:24:16.503378674 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1812 with 28 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 28
+  is_human: 1
+  issue: 1812
+  repository: 802720676
+  review_comments: 0
+  seconds: 1159864
+  what: code-was-reviewed
+  when: *9396
+  where: github
+  who: 526301
+- _id: 2665797
+  _job: 121808
+  _time: 2026-12-28 05:24:17.188795987 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1795 with 21 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 21
+  is_human: 1
+  issue: 1795
+  repository: 802720676
+  review_comments: 0
+  seconds: 1239551
+  what: code-was-reviewed
+  when: *9397
+  where: github
+  who: 526301
+- _id: 2665798
+  _job: 121808
+  _time: 2026-12-28 05:24:17.859603135 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1791 with 52 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 52
+  is_human: 1
+  issue: 1791
+  repository: 802720676
+  review_comments: 0
+  seconds: 1239529
+  what: code-was-reviewed
+  when: *9398
+  where: github
+  who: 526301
+- _id: 2665799
+  _job: 121808
+  _time: 2026-12-28 05:24:18.575431211 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pages-action#1659 with 82 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w6d and 1 comments.
+  hoc: 82
+  is_human: 1
+  issue: 1659
+  repository: 802720676
+  review_comments: 1
+  seconds: 1747257
+  what: code-was-reviewed
+  when: *9399
+  where: github
+  who: 526301
+- _id: 2665800
+  _job: 121808
+  _time: 2026-12-28 05:24:19.302013963 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1785 with 20 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 20
+  is_human: 1
+  issue: 1785
+  repository: 802720676
+  review_comments: 0
+  seconds: 1240514
+  what: code-was-reviewed
+  when: *9400
+  where: github
+  who: 526301
+- _id: 2665801
+  _job: 121808
+  _time: 2026-12-28 05:24:19.984588376 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pages-action#1727 with 58 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w2d and 1 comments.
+  hoc: 58
+  is_human: 1
+  issue: 1727
+  repository: 802720676
+  review_comments: 0
+  seconds: 1400602
+  what: code-was-reviewed
+  when: *9401
+  where: github
+  who: 526301
+- _id: 2665802
+  _job: 121808
+  _time: 2026-12-28 05:24:20.658375812 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1781 with 30 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 30
+  is_human: 1
+  issue: 1781
+  repository: 802720676
+  review_comments: 0
+  seconds: 1240123
+  what: code-was-reviewed
+  when: *9402
+  where: github
+  who: 526301
+- _id: 2665803
+  _job: 121808
+  _time: 2026-12-28 05:24:21.338351697 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1799 with 54 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 54
+  is_human: 1
+  issue: 1799
+  repository: 802720676
+  review_comments: 0
+  seconds: 1235655
+  what: code-was-reviewed
+  when: *9403
+  where: github
+  who: 526301
+- _id: 2665804
+  _job: 121808
+  _time: 2026-12-28 05:24:22.016063096 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1802 with 60 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 60
+  is_human: 1
+  issue: 1802
+  repository: 802720676
+  review_comments: 0
+  seconds: 1158342
+  what: code-was-reviewed
+  when: *9404
+  where: github
+  who: 526301
+- _id: 2665805
+  _job: 121808
+  _time: 2026-12-28 05:24:22.706290291 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1789 with 28 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 28
+  is_human: 1
+  issue: 1789
+  repository: 802720676
+  review_comments: 0
+  seconds: 1236585
+  what: code-was-reviewed
+  when: *9405
+  where: github
+  who: 526301
+- _id: 2665806
+  _job: 121808
+  _time: 2026-12-28 05:24:23.890953467 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 5
+  details: It's time to reward @yegor256 for the bug resolved in zerocracy/pages-action#1596
+    in 343 hours, the reward amount is 5.
+  href: https://github.com/zerocracy/pages-action/issues/1596/#issuecomment-8140206624
+  is_human: 1
+  issue: 1596
+  repository: 802720676
+  what: resolved-bug-was-rewarded
+  when: 2026-12-28 05:24:23.898152061 Z
+  where: github
+  who: 526301
+  why: Resolved bug in zerocracy/pages-action#1596
+- _id: 2665807
+  _job: 121808
+  _time: 2026-12-28 05:24:29.085200497 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 4
+  details: It's time to reward @yegor256 for the bug resolved in zerocracy/pages-action#700
+    in 1036 hours, the reward amount is 4.
+  href: https://github.com/zerocracy/pages-action/issues/700/#issuecomment-8140207119
+  is_human: 1
+  issue: 700
+  repository: 802720676
+  what: resolved-bug-was-rewarded
+  when: 2026-12-28 05:24:29.088632526 Z
+  where: github
+  who: 526301
+  why: Resolved bug in zerocracy/pages-action#700
+- _id: 2665808
+  _job: 121808
+  _time: 2026-12-28 05:24:35.276246667 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 4
+  details: It's time to reward @yegor256 for the bug resolved in zerocracy/pages-action#1070
+    in 1772 hours, the reward amount is 4.
+  href: https://github.com/zerocracy/pages-action/issues/1070/#issuecomment-8140207617
+  is_human: 1
+  issue: 1070
+  repository: 802720676
+  what: resolved-bug-was-rewarded
+  when: 2026-12-28 05:24:35.279350123 Z
+  where: github
+  who: 526301
+  why: Resolved bug in zerocracy/pages-action#1070
+- _id: 2665809
+  _job: 121808
+  _time: 2026-12-28 05:24:40.623483052 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 4
+  details: It's time to reward @yegor256 for the bug resolved in zerocracy/judges-action#2176
+    in 1769 hours, the reward amount is 4.
+  href: https://github.com/zerocracy/judges-action/issues/2176/#issuecomment-8140208213
+  is_human: 1
+  issue: 2176
+  repository: 799177290
+  what: resolved-bug-was-rewarded
+  when: 2026-12-28 05:24:40.627092491 Z
+  where: github
+  who: 526301
+  why: Resolved bug in zerocracy/judges-action#2176
+- _id: 2665810
+  _job: 121808
+  _time: 2026-12-28 05:25:04.202349493 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1421 with 14 HoC created by @eazyhood
+    was merged by @yegor256 after 2w6d of being in review and 1 comments.
+  hoc: 14
+  is_human: 1
+  issue: 1421
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1741269
+  what: code-was-contributed
+  when: *9406
+  where: github
+  who: 209367218
+- _id: 2665811
+  _job: 121808
+  _time: 2026-12-28 05:25:05.417006446 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1424 with 12 HoC created by @eazyhood
+    was merged by @yegor256 after 2w6d of being in review and 1 comments.
+  hoc: 12
+  is_human: 1
+  issue: 1424
+  merger: 526301
+  repository: 799113787
+  review_comments: 1
+  seconds: 1740149
+  what: code-was-contributed
+  when: *9407
+  where: github
+  who: 209367218
+- _id: 2665812
+  _job: 121808
+  _time: 2026-12-28 05:25:05.923559853 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1427 with 23 HoC created by @eazyhood
+    was merged by @yegor256 after 2w6d of being in review and 1 comments.
+  hoc: 23
+  is_human: 1
+  issue: 1427
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1739712
+  what: code-was-contributed
+  when: *9408
+  where: github
+  who: 209367218
+- _id: 2665813
+  _job: 121808
+  _time: 2026-12-28 05:25:06.557484668 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1430 with 22 HoC created by @eazyhood
+    was merged by @yegor256 after 2w6d of being in review and 1 comments.
+  hoc: 22
+  is_human: 1
+  issue: 1430
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1732357
+  what: code-was-contributed
+  when: *9409
+  where: github
+  who: 209367218
+- _id: 2665814
+  _job: 121808
+  _time: 2026-12-28 05:25:07.065540937 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 3
+  details: The pull request yegor256/judges#1443 with 34 HoC created by @eazyhood
+    was merged by @yegor256 after 2w2d of being in review and 3 comments.
+  hoc: 34
+  is_human: 1
+  issue: 1443
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1397416
+  what: code-was-contributed
+  when: *9410
+  where: github
+  who: 209367218
+- _id: 2665815
+  _job: 121808
+  _time: 2026-12-28 05:25:07.583153856 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1452 with 30 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 30
+  is_human: 1
+  issue: 1452
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1232856
+  what: code-was-contributed
+  when: *9411
+  where: github
+  who: 209367218
+- _id: 2665816
+  _job: 121808
+  _time: 2026-12-28 05:25:08.097417414 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1454 with 56 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 56
+  is_human: 1
+  issue: 1454
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1232841
+  what: code-was-contributed
+  when: *9412
+  where: github
+  who: 209367218
+- _id: 2665817
+  _job: 121808
+  _time: 2026-12-28 05:25:08.603767947 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/baza#1511 with 8 HoC created by @renovate[bot]
+    was merged by @renovate[bot] after 8h50m of being in review and 0 comments.
+  hoc: 8
+  is_human: 0
+  issue: 1511
+  merger: 29139614
+  repository: 728758275
+  review_comments: 0
+  seconds: 31805
+  what: code-was-contributed
+  when: *9413
+  where: github
+  who: 29139614
+- _id: 2665818
+  _job: 121808
+  _time: 2026-12-28 05:25:09.706683375 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1456 with 43 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 43
+  is_human: 1
+  issue: 1456
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1231795
+  what: code-was-contributed
+  when: *9414
+  where: github
+  who: 209367218
+- _id: 2665819
+  _job: 121808
+  _time: 2026-12-28 05:25:10.217847007 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/baza#1512 with 4 HoC created by @renovate[bot]
+    was merged by @renovate[bot] after 5h48m of being in review and 0 comments.
+  hoc: 4
+  is_human: 0
+  issue: 1512
+  merger: 29139614
+  repository: 728758275
+  review_comments: 0
+  seconds: 20924
+  what: code-was-contributed
+  when: *9415
+  where: github
+  who: 29139614
+- _id: 2665820
+  _job: 121808
+  _time: 2026-12-28 05:25:10.721712704 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1458 with 23 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 23
+  is_human: 1
+  issue: 1458
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1231768
+  what: code-was-contributed
+  when: *9416
+  where: github
+  who: 209367218
+- _id: 2665821
+  _job: 121808
+  _time: 2026-12-28 05:25:11.229390599 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/baza#1513 with 2 HoC created by @renovate[bot]
+    was merged by @renovate[bot] after 12h35m of being in review and 0 comments.
+  hoc: 2
+  is_human: 0
+  issue: 1513
+  merger: 29139614
+  repository: 728758275
+  review_comments: 0
+  seconds: 45321
+  what: code-was-contributed
+  when: *9417
+  where: github
+  who: 29139614
+- _id: 2665822
+  _job: 121808
+  _time: 2026-12-28 05:25:11.735105082 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1460 with 16 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 16
+  is_human: 1
+  issue: 1460
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1231743
+  what: code-was-contributed
+  when: *9418
+  where: github
+  who: 209367218
+- _id: 2665823
+  _job: 121808
+  _time: 2026-12-28 05:25:12.247788155 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/baza#1514 with 2 HoC created by @renovate[bot]
+    was merged by @renovate[bot] after 5h8m of being in review and 0 comments.
+  hoc: 2
+  is_human: 0
+  issue: 1514
+  merger: 29139614
+  repository: 728758275
+  review_comments: 0
+  seconds: 18491
+  what: code-was-contributed
+  when: *9419
+  where: github
+  who: 29139614
+- _id: 2665824
+  _job: 121808
+  _time: 2026-12-28 05:25:12.756537573 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1462 with 21 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 21
+  is_human: 1
+  issue: 1462
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1231717
+  what: code-was-contributed
+  when: *9420
+  where: github
+  who: 209367218
+- _id: 2665825
+  _job: 121808
+  _time: 2026-12-28 05:25:13.261038218 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1464 with 19 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 19
+  is_human: 1
+  issue: 1464
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1231683
+  what: code-was-contributed
+  when: *9421
+  where: github
+  who: 209367218
+- _id: 2665826
+  _job: 121808
+  _time: 2026-12-28 05:25:13.766723472 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1466 with 15 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 15
+  is_human: 1
+  issue: 1466
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1231661
+  what: code-was-contributed
+  when: *9422
+  where: github
+  who: 209367218
+- _id: 2665827
+  _job: 121808
+  _time: 2026-12-28 05:25:14.288087316 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  details: The pull request yegor256/judges#1470 with 43 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 1 comments.
+  hoc: 43
+  is_human: 1
+  issue: 1470
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1229193
+  what: code-was-contributed
+  when: *9423
+  where: github
+  who: 209367218
+- _id: 2665828
+  _job: 121808
+  _time: 2026-12-28 05:25:14.797846915 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1472 with 51 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 0 comments.
+  hoc: 51
+  is_human: 1
+  issue: 1472
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1236445
+  what: code-was-contributed
+  when: *9424
+  where: github
+  who: 209367218
+- _id: 2665829
+  _job: 121808
+  _time: 2026-12-28 05:25:15.302879219 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1474 with 15 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 0 comments.
+  hoc: 15
+  is_human: 1
+  issue: 1474
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1240873
+  what: code-was-contributed
+  when: *9425
+  where: github
+  who: 209367218
+- _id: 2665830
+  _job: 121808
+  _time: 2026-12-28 05:25:15.817390391 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1476 with 21 HoC created by @eazyhood
+    was merged by @yegor256 after 2w of being in review and 0 comments.
+  hoc: 21
+  is_human: 1
+  issue: 1476
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1236994
+  what: code-was-contributed
+  when: *9426
+  where: github
+  who: 209367218
+- _id: 2665831
+  _job: 121808
+  _time: 2026-12-28 05:25:16.318471795 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1480 with 38 HoC created by @eazyhood
+    was merged by @yegor256 after 1w6d of being in review and 0 comments.
+  hoc: 38
+  is_human: 1
+  issue: 1480
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 1168774
+  what: code-was-contributed
+  when: *9427
+  where: github
+  who: 209367218
+- _id: 2665832
+  _job: 121808
+  _time: 2026-12-28 05:25:16.822754517 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1491 with 20 HoC created by @eazyhood
+    was merged by @yegor256 after 1w1d of being in review and 0 comments.
+  hoc: 20
+  is_human: 1
+  issue: 1491
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 732463
+  what: code-was-contributed
+  when: *9428
+  where: github
+  who: 209367218
+- _id: 2665833
+  _job: 121808
+  _time: 2026-12-28 05:25:17.341180129 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1493 with 19 HoC created by @eazyhood
+    was merged by @yegor256 after 1w1d of being in review and 0 comments.
+  hoc: 19
+  is_human: 1
+  issue: 1493
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 734621
+  what: code-was-contributed
+  when: *9429
+  where: github
+  who: 209367218
+- _id: 2665834
+  _job: 121808
+  _time: 2026-12-28 05:25:17.843325983 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1497 with 12 HoC created by @eazyhood
+    was merged by @yegor256 after 1w1d of being in review and 0 comments.
+  hoc: 12
+  is_human: 1
+  issue: 1497
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 741104
+  what: code-was-contributed
+  when: *9430
+  where: github
+  who: 209367218
+- _id: 2665835
+  _job: 121808
+  _time: 2026-12-28 05:25:18.349874660 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1503 with 67 HoC created by @eazyhood
+    was merged by @yegor256 after 4d2h of being in review and 0 comments.
+  hoc: 67
+  is_human: 1
+  issue: 1503
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 353634
+  what: code-was-contributed
+  when: *9431
+  where: github
+  who: 209367218
+- _id: 2665836
+  _job: 121808
+  _time: 2026-12-28 05:25:18.848718819 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1509 with 101 HoC created by @eazyhood
+    was merged by @yegor256 after 2d12h of being in review and 0 comments.
+  hoc: 101
+  is_human: 1
+  issue: 1509
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 217896
+  what: code-was-contributed
+  when: *9432
+  where: github
+  who: 209367218
+- _id: 2665837
+  _job: 121808
+  _time: 2026-12-28 05:25:19.349227830 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1513 with 98 HoC created by @eazyhood
+    was merged by @yegor256 after 2d8h of being in review and 0 comments.
+  hoc: 98
+  is_human: 1
+  issue: 1513
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 202772
+  what: code-was-contributed
+  when: *9433
+  where: github
+  who: 209367218
+- _id: 2665838
+  _job: 121808
+  _time: 2026-12-28 05:25:19.859523558 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1515 with 94 HoC created by @eazyhood
+    was merged by @yegor256 after 2d8h of being in review and 0 comments.
+  hoc: 94
+  is_human: 1
+  issue: 1515
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 202723
+  what: code-was-contributed
+  when: *9434
+  where: github
+  who: 209367218
+- _id: 2665839
+  _job: 121808
+  _time: 2026-12-28 05:25:20.363002531 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1519 with 100 HoC created by @eazyhood
+    was merged by @yegor256 after 2d8h of being in review and 0 comments.
+  hoc: 100
+  is_human: 1
+  issue: 1519
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 202302
+  what: code-was-contributed
+  when: *9435
+  where: github
+  who: 209367218
+- _id: 2665840
+  _job: 121808
+  _time: 2026-12-28 05:25:20.868884481 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1523 with 77 HoC created by @eazyhood
+    was merged by @yegor256 after 2d7h of being in review and 0 comments.
+  hoc: 77
+  is_human: 1
+  issue: 1523
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 201304
+  what: code-was-contributed
+  when: *9436
+  where: github
+  who: 209367218
+- _id: 2665841
+  _job: 121808
+  _time: 2026-12-28 05:25:25.523939725 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1748 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1748
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9437
+  where: github
+  who: 526301
+- _id: 2665842
+  _job: 121808
+  _time: 2026-12-28 05:25:26.439724755 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1750 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1750
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9438
+  where: github
+  who: 526301
+- _id: 2665843
+  _job: 121808
+  _time: 2026-12-28 05:25:26.925369280 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1751 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1751
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9439
+  where: github
+  who: 526301
+- _id: 2665844
+  _job: 121808
+  _time: 2026-12-28 05:25:27.409410770 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1754 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1754
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9440
+  where: github
+  who: 526301
+- _id: 2665845
+  _job: 121808
+  _time: 2026-12-28 05:25:27.897825514 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1760 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1760
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9441
+  where: github
+  who: 526301
+- _id: 2665846
+  _job: 121808
+  _time: 2026-12-28 05:25:28.484522798 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1762 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1762
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9442
+  where: github
+  who: 526301
+- _id: 2665847
+  _job: 121808
+  _time: 2026-12-28 05:25:28.957902946 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1774 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1774
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9443
+  where: github
+  who: 526301
+- _id: 2665848
+  _job: 121808
+  _time: 2026-12-28 05:25:29.461143792 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1776 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1776
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9444
+  where: github
+  who: 526301
+- _id: 2665849
+  _job: 121808
+  _time: 2026-12-28 05:25:29.947398787 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/pages-action#1780 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 1780
+  reporter: 209367218
+  repository: 802720676
+  what: bug-was-accepted
+  when: *9445
+  where: github
+  who: 526301
+- _id: 2665850
+  _job: 121808
+  _time: 2026-12-28 05:25:32.703153402 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the enhancement suggested in zerocracy/judges-action#3498,
+    the reward amount is 18.
+  href: https://github.com/zerocracy/judges-action/issues/3498/#issuecomment-8140793317
+  is_human: 1
+  issue: 3498
+  receipt: receipt-#114608
+  repository: 799177290
+  what: enhancement-suggestion-was-rewarded
+  when: 2026-12-28 05:25:32.704803325 Z
+  where: github
+  who: 209367218
+  why: Suggested enhancement in zerocracy/judges-action#3498
+- _id: 2665851
+  _job: 121808
+  _time: 2026-12-28 05:25:35.825407958 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the enhancement suggested in zerocracy/judges-action#3543,
+    the reward amount is 18.
+  href: https://github.com/zerocracy/judges-action/issues/3543/#issuecomment-8140793835
+  is_human: 1
+  issue: 3543
+  receipt: receipt-#114607
+  repository: 799177290
+  what: enhancement-suggestion-was-rewarded
+  when: 2026-12-28 05:25:35.827199545 Z
+  where: github
+  who: 209367218
+  why: Suggested enhancement in zerocracy/judges-action#3543
+- _id: 2665852
+  _job: 121808
+  _time: 2026-12-28 05:25:39.161386244 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @sherenkov for the enhancement suggested in yegor256/judges#1467,
+    the reward amount is 18.
+  href: https://github.com/yegor256/judges/issues/1467/#issuecomment-8140794478
+  is_human: 1
+  issue: 1467
+  receipt: receipt-#114623
+  repository: 799113787
+  what: enhancement-suggestion-was-rewarded
+  when: 2026-12-28 05:25:39.163159796 Z
+  where: github
+  who: 699111
+  why: Suggested enhancement in yegor256/judges#1467
+- _id: 2665853
+  _job: 121808
+  _time: 2026-12-28 05:25:42.840425774 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the enhancement suggested in zerocracy/pages-action#1867,
+    the reward amount is 18.
+  href: https://github.com/zerocracy/pages-action/issues/1867/#issuecomment-8140795103
+  is_human: 1
+  issue: 1867
+  receipt: receipt-#114611
+  repository: 802720676
+  what: enhancement-suggestion-was-rewarded
+  when: 2026-12-28 05:25:42.842145591 Z
+  where: github
+  who: 209367218
+  why: Suggested enhancement in zerocracy/pages-action#1867
+- _id: 2665854
+  _job: 121808
+  _time: 2026-12-28 05:25:46.721189946 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the enhancement suggested in zerocracy/pages-action#1869,
+    the reward amount is 18.
+  href: https://github.com/zerocracy/pages-action/issues/1869/#issuecomment-8140795605
+  is_human: 1
+  issue: 1869
+  receipt: receipt-#114609
+  repository: 802720676
+  what: enhancement-suggestion-was-rewarded
+  when: 2026-12-28 05:25:46.722913949 Z
+  where: github
+  who: 209367218
+  why: Suggested enhancement in zerocracy/pages-action#1869
+- _id: 2665855
+  _job: 121808
+  _time: 2026-12-28 05:25:50.121395740 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the enhancement suggested in zerocracy/pages-action#1871,
+    the reward amount is 18.
+  href: https://github.com/zerocracy/pages-action/issues/1871/#issuecomment-8140796084
+  is_human: 1
+  issue: 1871
+  receipt: receipt-#114610
+  repository: 802720676
+  what: enhancement-suggestion-was-rewarded
+  when: 2026-12-28 05:25:50.123144621 Z
+  where: github
+  who: 209367218
+  why: Suggested enhancement in zerocracy/pages-action#1871
+- _id: 2665856
+  _job: 121808
+  _time: 2026-12-28 05:25:54.748984800 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3473,
+    the reward amount is 18.
+  href: https://github.com/zerocracy/judges-action/issues/3473/#issuecomment-8140796590
+  is_human: 1
+  issue: 3473
+  receipt: receipt-#114606
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 05:25:54.750820035 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3473
+- _id: 2665857
+  _job: 52232138966
+  _time: 2026-12-28 05:32:07.594847033 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The issue yegor256/judges#1534 has been closed by @yegor256.
+  event_id: 25118718827
+  event_type: IssuesEvent
+  is_human: 1
+  issue: 1534
+  repository: 799113787
+  what: issue-was-closed
+  when: 2026-12-28 04:18:35.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665858
+  _job: 52232138966
+  _time: 2026-12-28 05:32:09.366219182 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 3
+  details: The pull request yegor256/judges#1535 has been reviewed by @yegor256 with
+    83 HoC and 0 comments.
+  event_id: 25118713700
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 83
+  is_human: 1
+  issue: 1535
+  repository: 799113787
+  review_comments: 0
+  what: pull-was-reviewed
+  when: &9468 2026-12-28 04:18:31.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665859
+  _job: 52232138966
+  _time: 2026-12-28 05:38:05.754273672 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '504'
+  comments: 3
+  comments_appreciated: 0
+  comments_by_author: 1
+  comments_by_reviewers: 2
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, yegor256/judges#510 has been "pull-was-merged".
+  failed_builds: 0
+  files: 3
+  hoc: 17
+  is_human: 1
+  issue: 510
+  repository: 799113787
+  review: 2026-11-10 23:52:16.000000000 Z
+  review_comments: 0
+  succeeded_builds: 12
+  suggestions: 0
+  what: pull-was-merged
+  when: &9498 2026-12-27 21:23:08.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665860
+  _job: 52232138966
+  _time: 2026-12-28 05:44:31.357912575 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3459.
+  is_human: 1
+  issue: 3459
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9474 2026-12-28 04:17:58.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665861
+  _job: 52232138966
+  _time: 2026-12-28 05:44:32.483693981 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3461.
+  is_human: 1
+  issue: 3461
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9475 2026-12-28 03:07:40.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665862
+  _job: 52232138966
+  _time: 2026-12-28 05:44:33.576976676 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3463.
+  is_human: 1
+  issue: 3463
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9476 2026-12-28 02:38:11.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665863
+  _job: 52232138966
+  _time: 2026-12-28 05:44:34.630409666 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3465.
+  is_human: 1
+  issue: 3465
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9477 2026-12-28 03:04:51.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665864
+  _job: 52232138966
+  _time: 2026-12-28 05:44:35.682934280 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3467.
+  is_human: 1
+  issue: 3467
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9478 2026-12-28 03:05:10.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665865
+  _job: 52232138966
+  _time: 2026-12-28 05:44:36.706110865 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3469.
+  is_human: 1
+  issue: 3469
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9479 2026-12-28 04:30:13.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665866
+  _job: 52232138966
+  _time: 2026-12-28 05:44:37.745095985 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3471.
+  is_human: 1
+  issue: 3471
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9480 2026-12-28 03:31:18.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665867
+  _job: 52232138966
+  _time: 2026-12-28 05:44:38.859341746 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3479.
+  is_human: 1
+  issue: 3479
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9481 2026-12-27 23:49:18.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665868
+  _job: 52232138966
+  _time: 2026-12-28 05:44:39.984972836 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3486.
+  is_human: 1
+  issue: 3486
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9482 2026-12-28 00:22:56.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665869
+  _job: 52232138966
+  _time: 2026-12-28 05:44:40.995532608 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3488.
+  is_human: 1
+  issue: 3488
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9483 2026-12-28 02:36:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665870
+  _job: 52232138966
+  _time: 2026-12-28 05:44:42.478244857 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3510.
+  is_human: 1
+  issue: 3510
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9484 2026-12-28 00:34:52.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665871
+  _job: 52232138966
+  _time: 2026-12-28 05:44:43.584445125 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3512.
+  is_human: 1
+  issue: 3512
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9485 2026-12-27 23:59:39.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665872
+  _job: 52232138966
+  _time: 2026-12-28 05:44:44.594123383 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3514.
+  is_human: 1
+  issue: 3514
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9486 2026-12-28 00:20:39.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665873
+  _job: 52232138966
+  _time: 2026-12-28 05:44:45.650216571 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3516.
+  is_human: 1
+  issue: 3516
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9487 2026-12-27 23:58:00.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665874
+  _job: 52232138966
+  _time: 2026-12-28 05:44:46.751671951 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3518.
+  is_human: 1
+  issue: 3518
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9488 2026-12-27 23:56:08.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665875
+  _job: 52232138966
+  _time: 2026-12-28 05:44:47.810195547 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3520.
+  is_human: 1
+  issue: 3520
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9489 2026-12-28 00:25:17.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665876
+  _job: 52232138966
+  _time: 2026-12-28 05:44:48.832375698 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3522.
+  is_human: 1
+  issue: 3522
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9490 2026-12-27 23:52:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665877
+  _job: 52232138966
+  _time: 2026-12-28 05:44:49.969771380 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3524.
+  is_human: 1
+  issue: 3524
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9491 2026-12-28 00:21:52.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665878
+  _job: 52232138966
+  _time: 2026-12-28 05:44:51.048347887 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3526.
+  is_human: 1
+  issue: 3526
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9492 2026-12-28 04:17:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665879
+  _job: 52232138966
+  _time: 2026-12-28 05:44:51.962402572 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3528.
+  is_human: 1
+  issue: 3528
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9493 2026-12-28 04:17:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665880
+  _job: 52232138966
+  _time: 2026-12-28 05:44:53.047180194 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3530.
+  is_human: 1
+  issue: 3530
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9494 2026-12-28 04:17:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665881
+  _job: 52232138966
+  _time: 2026-12-28 05:44:54.150896836 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3532.
+  is_human: 1
+  issue: 3532
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9495 2026-12-28 03:17:02.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665882
+  _job: 52232138966
+  _time: 2026-12-28 05:44:55.641201398 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3536.
+  is_human: 1
+  issue: 3536
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9496 2026-12-28 03:35:06.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665883
+  _job: 52232138966
+  _time: 2026-12-28 05:44:57.086812168 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3545.
+  is_human: 1
+  issue: 3545
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9497 2026-12-28 00:49:58.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665884
+  _job: 121810
+  _time: 2026-12-28 05:53:17.251240948 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1793 with 12 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 12
+  is_human: 1
+  issue: 1793
+  repository: 802720676
+  review_comments: 0
+  seconds: 1234667
+  what: code-was-reviewed
+  when: *9446
+  where: github
+  who: 526301
+- _id: 2665885
+  _job: 121810
+  _time: 2026-12-28 05:53:18.531032193 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/pages-action#1804 with 57 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 57
+  is_human: 1
+  issue: 1804
+  repository: 802720676
+  review_comments: 0
+  seconds: 1156639
+  what: code-was-reviewed
+  when: *9447
+  where: github
+  who: 526301
+- _id: 2665886
+  _job: 121810
+  _time: 2026-12-28 05:53:19.313498551 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pgtk#100 with 41 HoC created by @eazyhood was
+    reviewed by @yegor256 after 2w2d and 1 comments.
+  hoc: 41
+  is_human: 1
+  issue: 100
+  repository: 1246623470
+  review_comments: 0
+  seconds: 1408549
+  what: code-was-reviewed
+  when: *9448
+  where: github
+  who: 526301
+- _id: 2665887
+  _job: 121810
+  _time: 2026-12-28 05:53:20.524039049 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pgtk#68 with 17 HoC created by @eazyhood was
+    reviewed by @yegor256 after 2w2d and 1 comments.
+  hoc: 17
+  is_human: 1
+  issue: 68
+  repository: 1246623470
+  review_comments: 0
+  seconds: 1412823
+  what: code-was-reviewed
+  when: *9449
+  where: github
+  who: 526301
+- _id: 2665888
+  _job: 121810
+  _time: 2026-12-28 05:53:21.287398757 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pgtk#70 with 37 HoC created by @eazyhood was
+    reviewed by @yegor256 after 2w2d and 1 comments.
+  hoc: 37
+  is_human: 1
+  issue: 70
+  repository: 1246623470
+  review_comments: 0
+  seconds: 1405559
+  what: code-was-reviewed
+  when: *9450
+  where: github
+  who: 526301
+- _id: 2665889
+  _job: 121810
+  _time: 2026-12-28 05:53:22.008405609 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pgtk#72 with 37 HoC created by @eazyhood was
+    reviewed by @yegor256 after 2w2d and 1 comments.
+  hoc: 37
+  is_human: 1
+  issue: 72
+  repository: 1246623470
+  review_comments: 0
+  seconds: 1404468
+  what: code-was-reviewed
+  when: *9451
+  where: github
+  who: 526301
+- _id: 2665890
+  _job: 121810
+  _time: 2026-12-28 05:53:22.776269428 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 1
+  details: The pull request zerocracy/pgtk#74 with 10 HoC created by @eazyhood was
+    reviewed by @yegor256 after 2w2d and 1 comments.
+  hoc: 10
+  is_human: 1
+  issue: 74
+  repository: 1246623470
+  review_comments: 0
+  seconds: 1402164
+  what: code-was-reviewed
+  when: *9452
+  where: github
+  who: 526301
+- _id: 2665891
+  _job: 121810
+  _time: 2026-12-28 05:53:23.538642609 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3499 with 7 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w6d and 0 comments.
+  hoc: 7
+  is_human: 1
+  issue: 3499
+  repository: 799177290
+  review_comments: 0
+  seconds: 1175405
+  what: code-was-reviewed
+  when: *9453
+  where: github
+  who: 526301
+- _id: 2665892
+  _job: 121810
+  _time: 2026-12-28 05:53:24.552233320 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 1
+  details: The pull request zerocracy/judges-action#2283 with 20 HoC created by @morphqdd
+    was reviewed by @yegor256 after 3mo1w and 1 comments.
+  hoc: 20
+  is_human: 1
+  issue: 2283
+  repository: 799177290
+  review_comments: 0
+  seconds: 8966928
+  what: code-was-reviewed
+  when: *9454
+  where: github
+  who: 526301
+- _id: 2665893
+  _job: 121810
+  _time: 2026-12-28 05:53:25.500146156 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 3
+  details: The pull request zerocracy/judges-action#2066 with 77 HoC created by @morphqdd
+    was reviewed by @yegor256 after 3mo3w and 3 comments.
+  hoc: 77
+  is_human: 1
+  issue: 2066
+  repository: 799177290
+  review_comments: 0
+  seconds: 9622575
+  what: code-was-reviewed
+  when: *9455
+  where: github
+  who: 526301
+- _id: 2665894
+  _job: 121810
+  _time: 2026-12-28 05:53:26.214233826 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 1
+  details: The pull request zerocracy/judges-action#2684 with 103 HoC created by @morphqdd
+    was reviewed by @yegor256 after 2mo3w and 1 comments.
+  hoc: 103
+  is_human: 1
+  issue: 2684
+  repository: 799177290
+  review_comments: 0
+  seconds: 7322679
+  what: code-was-reviewed
+  when: *9456
+  where: github
+  who: 526301
+- _id: 2665895
+  _job: 121810
+  _time: 2026-12-28 05:53:26.948431452 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 2
+  details: The pull request zerocracy/judges-action#2346 with 80 HoC created by @morphqdd
+    was reviewed by @yegor256 after 3mo1w and 2 comments.
+  hoc: 80
+  is_human: 1
+  issue: 2346
+  repository: 799177290
+  review_comments: 0
+  seconds: 8799791
+  what: code-was-reviewed
+  when: *9457
+  where: github
+  who: 526301
+- _id: 2665896
+  _job: 121810
+  _time: 2026-12-28 05:53:27.682641370 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 1
+  details: The pull request zerocracy/judges-action#2686 with 84 HoC created by @morphqdd
+    was reviewed by @yegor256 after 2mo3w and 1 comments.
+  hoc: 84
+  is_human: 1
+  issue: 2686
+  repository: 799177290
+  review_comments: 0
+  seconds: 7322431
+  what: code-was-reviewed
+  when: *9458
+  where: github
+  who: 526301
+- _id: 2665897
+  _job: 121810
+  _time: 2026-12-28 05:53:28.389894340 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 1
+  details: The pull request zerocracy/judges-action#2561 with 43 HoC created by @morphqdd
+    was reviewed by @yegor256 after 2mo3w and 1 comments.
+  hoc: 43
+  is_human: 1
+  issue: 2561
+  repository: 799177290
+  review_comments: 0
+  seconds: 7488040
+  what: code-was-reviewed
+  when: *9459
+  where: github
+  who: 526301
+- _id: 2665898
+  _job: 121810
+  _time: 2026-12-28 05:53:29.175972436 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 125282851
+  comments: 1
+  details: The pull request zerocracy/judges-action#2682 with 36 HoC created by @morphqdd
+    was reviewed by @yegor256 after 2mo3w and 1 comments.
+  hoc: 36
+  is_human: 1
+  issue: 2682
+  repository: 799177290
+  review_comments: 0
+  seconds: 7322794
+  what: code-was-reviewed
+  when: *9460
+  where: github
+  who: 526301
+- _id: 2665899
+  _job: 121810
+  _time: 2026-12-28 05:53:29.913828631 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3476 with 30 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2w and 0 comments.
+  hoc: 30
+  is_human: 1
+  issue: 3476
+  repository: 799177290
+  review_comments: 0
+  seconds: 1253086
+  what: code-was-reviewed
+  when: *9461
+  where: github
+  who: 526301
+- _id: 2665900
+  _job: 121810
+  _time: 2026-12-28 05:53:30.624687545 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3544 with 46 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 46
+  is_human: 1
+  issue: 3544
+  repository: 799177290
+  review_comments: 0
+  seconds: 748780
+  what: code-was-reviewed
+  when: *9462
+  where: github
+  who: 526301
+- _id: 2665901
+  _job: 121810
+  _time: 2026-12-28 05:53:31.374675167 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3542 with 21 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 21
+  is_human: 1
+  issue: 3542
+  repository: 799177290
+  review_comments: 0
+  seconds: 748776
+  what: code-was-reviewed
+  when: *9463
+  where: github
+  who: 526301
+- _id: 2665902
+  _job: 121810
+  _time: 2026-12-28 05:53:32.112219686 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3540 with 37 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 37
+  is_human: 1
+  issue: 3540
+  repository: 799177290
+  review_comments: 0
+  seconds: 748512
+  what: code-was-reviewed
+  when: *9464
+  where: github
+  who: 526301
+- _id: 2665903
+  _job: 121810
+  _time: 2026-12-28 05:53:32.988991351 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3582 with 39 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 39
+  is_human: 1
+  issue: 3582
+  repository: 799177290
+  review_comments: 0
+  seconds: 742975
+  what: code-was-reviewed
+  when: *9465
+  where: github
+  who: 526301
+- _id: 2665904
+  _job: 121810
+  _time: 2026-12-28 05:53:33.706319228 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3546 with 24 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 24
+  is_human: 1
+  issue: 3546
+  repository: 799177290
+  review_comments: 0
+  seconds: 745586
+  what: code-was-reviewed
+  when: *9466
+  where: github
+  who: 526301
+- _id: 2665905
+  _job: 121810
+  _time: 2026-12-28 05:53:34.442874282 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request zerocracy/judges-action#3550 with 21 HoC created by @eazyhood
+    was reviewed by @yegor256 after 1w1d and 0 comments.
+  hoc: 21
+  is_human: 1
+  issue: 3550
+  repository: 799177290
+  review_comments: 0
+  seconds: 744873
+  what: code-was-reviewed
+  when: *9467
+  where: github
+  who: 526301
+- _id: 2665906
+  _job: 121810
+  _time: 2026-12-28 05:53:35.184939562 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  author: 209367218
+  comments: 0
+  details: The pull request yegor256/judges#1535 with 83 HoC created by @eazyhood
+    was reviewed by @yegor256 after 2d12h and 0 comments.
+  hoc: 83
+  is_human: 1
+  issue: 1535
+  repository: 799113787
+  review_comments: 0
+  seconds: 217705
+  what: code-was-reviewed
+  when: *9468
+  where: github
+  who: 526301
+- _id: 2665907
+  _job: 121810
+  _time: 2026-12-28 05:53:36.698719624 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 4
+  details: It's time to reward @yegor256 for the bug resolved in zerocracy/judges-action#2746
+    in 1769 hours, the reward amount is 4.
+  href: https://github.com/zerocracy/judges-action/issues/2746/#issuecomment-8140797114
+  is_human: 1
+  issue: 2746
+  repository: 799177290
+  what: resolved-bug-was-rewarded
+  when: 2026-12-28 05:53:36.703385008 Z
+  where: github
+  who: 526301
+  why: Resolved bug in zerocracy/judges-action#2746
+- _id: 2665908
+  _job: 121810
+  _time: 2026-12-28 05:54:00.807839051 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1529 with 96 HoC created by @eazyhood
+    was merged by @yegor256 after 2d11h of being in review and 0 comments.
+  hoc: 96
+  is_human: 1
+  issue: 1529
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 213954
+  what: code-was-contributed
+  when: *9469
+  where: github
+  who: 209367218
+- _id: 2665909
+  _job: 121810
+  _time: 2026-12-28 05:54:01.703132688 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1535 with 83 HoC created by @eazyhood
+    was merged by @yegor256 after 2d12h of being in review and 0 comments.
+  hoc: 83
+  is_human: 1
+  issue: 1535
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 217707
+  what: code-was-contributed
+  when: *9470
+  where: github
+  who: 209367218
+- _id: 2665910
+  _job: 121810
+  _time: 2026-12-28 05:54:02.248998736 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request yegor256/judges#1537 with 81 HoC created by @eazyhood
+    was merged by @yegor256 after 2d5h of being in review and 0 comments.
+  hoc: 81
+  is_human: 1
+  issue: 1537
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 190919
+  what: code-was-contributed
+  when: *9471
+  where: github
+  who: 209367218
+- _id: 2665911
+  _job: 121810
+  _time: 2026-12-28 05:54:02.788653725 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  details: The pull request zerocracy/j#222 with 2 HoC created by @renovate[bot] was
+    merged by @renovate[bot] after 1h24m of being in review and 0 comments.
+  hoc: 2
+  is_human: 0
+  issue: 222
+  merger: 29139614
+  repository: 805238060
+  review_comments: 0
+  seconds: 5066
+  what: code-was-contributed
+  when: *9472
+  where: github
+  who: 29139614
+- _id: 2665912
+  _job: 121810
+  _time: 2026-12-28 05:54:03.872854329 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 4
+  details: The pull request zerocracy/pages-action#1112 with 41 HoC created by @morphqdd
+    was merged by @yegor256 after 2mo1w of being in review and 4 comments.
+  hoc: 41
+  is_human: 1
+  issue: 1112
+  merger: 526301
+  repository: 802720676
+  review_comments: 0
+  seconds: 6378152
+  what: code-was-contributed
+  when: *9473
+  where: github
+  who: 125282851
+- _id: 2665913
+  _job: 121810
+  _time: 2026-12-28 05:54:10.449046560 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3459 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3459
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9474
+  where: github
+  who: 526301
+- _id: 2665914
+  _job: 121810
+  _time: 2026-12-28 05:54:10.972073101 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3461 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3461
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9475
+  where: github
+  who: 526301
+- _id: 2665915
+  _job: 121810
+  _time: 2026-12-28 05:54:11.545942145 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3463 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3463
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9476
+  where: github
+  who: 526301
+- _id: 2665916
+  _job: 121810
+  _time: 2026-12-28 05:54:12.081316962 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3465 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3465
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9477
+  where: github
+  who: 526301
+- _id: 2665917
+  _job: 121810
+  _time: 2026-12-28 05:54:12.664922465 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3467 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3467
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9478
+  where: github
+  who: 526301
+- _id: 2665918
+  _job: 121810
+  _time: 2026-12-28 05:54:13.218998581 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3469 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3469
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9479
+  where: github
+  who: 526301
+- _id: 2665919
+  _job: 121810
+  _time: 2026-12-28 05:54:13.762494367 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3471 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3471
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9480
+  where: github
+  who: 526301
+- _id: 2665920
+  _job: 121810
+  _time: 2026-12-28 05:54:14.431471648 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3479 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3479
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9481
+  where: github
+  who: 526301
+- _id: 2665921
+  _job: 121810
+  _time: 2026-12-28 05:54:14.965695605 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3486 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3486
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9482
+  where: github
+  who: 526301
+- _id: 2665922
+  _job: 121810
+  _time: 2026-12-28 05:54:15.500078952 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3488 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3488
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9483
+  where: github
+  who: 526301
+- _id: 2665923
+  _job: 121810
+  _time: 2026-12-28 05:54:16.056569358 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3510 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3510
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9484
+  where: github
+  who: 526301
+- _id: 2665924
+  _job: 121810
+  _time: 2026-12-28 05:54:16.587352405 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3512 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3512
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9485
+  where: github
+  who: 526301
+- _id: 2665925
+  _job: 121810
+  _time: 2026-12-28 05:54:17.126712297 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3514 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3514
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9486
+  where: github
+  who: 526301
+- _id: 2665926
+  _job: 121810
+  _time: 2026-12-28 05:54:17.868192167 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3516 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3516
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9487
+  where: github
+  who: 526301
+- _id: 2665927
+  _job: 121810
+  _time: 2026-12-28 05:54:18.428098113 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3518 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3518
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9488
+  where: github
+  who: 526301
+- _id: 2665928
+  _job: 121810
+  _time: 2026-12-28 05:54:18.990520916 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3520 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3520
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9489
+  where: github
+  who: 526301
+- _id: 2665929
+  _job: 121810
+  _time: 2026-12-28 05:54:19.531571635 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3522 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3522
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9490
+  where: github
+  who: 526301
+- _id: 2665930
+  _job: 121810
+  _time: 2026-12-28 05:54:20.068184664 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3524 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3524
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9491
+  where: github
+  who: 526301
+- _id: 2665931
+  _job: 121810
+  _time: 2026-12-28 05:54:20.623123105 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3526 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3526
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9492
+  where: github
+  who: 526301
+- _id: 2665932
+  _job: 121810
+  _time: 2026-12-28 05:54:21.177131995 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3528 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3528
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9493
+  where: github
+  who: 526301
+- _id: 2665933
+  _job: 121810
+  _time: 2026-12-28 05:54:21.732424926 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3530 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3530
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9494
+  where: github
+  who: 526301
+- _id: 2665934
+  _job: 121810
+  _time: 2026-12-28 05:54:22.289018750 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3532 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3532
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9495
+  where: github
+  who: 526301
+- _id: 2665935
+  _job: 121810
+  _time: 2026-12-28 05:54:22.842057099 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3536 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3536
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9496
+  where: github
+  who: 526301
+- _id: 2665936
+  _job: 121810
+  _time: 2026-12-28 05:54:23.395111358 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3545 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3545
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9497
+  where: github
+  who: 526301
+- _id: 2665937
+  _job: 121810
+  _time: 2026-12-28 05:54:27.510399639 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3477,
+    the reward amount is 18.
+  greeting: |-
+    Thanks for reporting a new bug! As per our policy, accepted bug reports earn a flat bonus of **+18 points**, which you've been awarded. Reporting bugs helps improve our project's quality, so if you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) right, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is now [+6642](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6642](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  href: https://github.com/zerocracy/judges-action/issues/3477/#issuecomment-8141393505
+  is_human: 1
+  issue: 3477
+  receipt: receipt-#114622
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 05:54:27.512344107 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3477
+- _id: 2665938
+  _job: 121810
+  _time: 2026-12-28 05:54:31.006007741 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3592,
+    the reward amount is 18.
+  greeting: "\U0001F389 Thanks for reporting a new bug! You've earned **+18 points**.
+    Bug reports like yours help keep our project in great shape — if you spot anything
+    else that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    quite right, [don't hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your running score is now [+6660](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — check your [Zerocracy account](https://www.zerocracy.com/) for details!\n\n<!--
+    Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you
+    help our project improve its quality. If you find anything else in the repository
+    that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6660](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  href: https://github.com/zerocracy/judges-action/issues/3592/#issuecomment-8141394095
+  is_human: 1
+  issue: 3592
+  receipt: receipt-#114621
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 05:54:31.007984986 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3592
+- _id: 2665939
+  _job: 121810
+  _time: 2026-12-28 05:54:34.661032101 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3594,
+    the reward amount is 18.
+  greeting: "Hey, nice catch on that bug! \U0001F389 Since the team accepted it, you've
+    bagged **+18** points, just for helping us keep things solid. Found something
+    else that [doesn't look right](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)?
+    [Don't be shy](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html), go
+    ahead and [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your score's now at [+6678](https://zerocracy.github.io/judges-action/zerocracy-vitals.html),
+    check your [Zerocracy account](https://www.zerocracy.com/) to see it for yourself!\n\n<!--
+    Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you
+    help our project improve its quality. If you find anything else in the repository
+    that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6678](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  href: https://github.com/zerocracy/judges-action/issues/3594/#issuecomment-8141394644
+  is_human: 1
+  issue: 3594
+  receipt: receipt-#114620
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 05:54:34.663178632 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3594
+- _id: 2665940
+  _job: 121810
+  _time: 2026-12-28 05:54:38.982021899 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3596,
+    the reward amount is 18.
+  greeting: "Hey, nice catch on that bug! \U0001F389 Since it got accepted by the
+    team, you've earned yourself **+18** points, just like the rules say. Keep an
+    eye out for anything in the repo that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    right, and [don't hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    when you spot it. Your score's now at [+6696](https://zerocracy.github.io/judges-action/zerocracy-vitals.html),
+    check out your [Zerocracy account](https://www.zerocracy.com/) for the full picture.
+    Keep it up!\n\n<!-- Thanks for reporting a new bug! You've earned +18 points.
+    By reporting bugs, you help our project improve its quality. If you find anything
+    else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6696](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  href: https://github.com/zerocracy/judges-action/issues/3596/#issuecomment-8141395190
+  is_human: 1
+  issue: 3596
+  receipt: receipt-#114619
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 05:54:38.984118245 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3596
+- _id: 2665941
+  _job: 121810
+  _time: 2026-12-28 05:54:43.114220629 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3622,
+    the reward amount is 18.
+  greeting: "\U0001F389 Thanks for reporting a new bug! You've earned **+18 points**.
+    Bug reports like yours help keep our project in top shape. If you spot anything
+    else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    quite right, [don't hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your running score is now [+6714](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — check your [Zerocracy account](https://www.zerocracy.com/) for more details.\n\n<!--
+    Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you
+    help our project improve its quality. If you find anything else in the repository
+    that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6714](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  href: https://github.com/zerocracy/judges-action/issues/3622/#issuecomment-8141395707
+  is_human: 1
+  issue: 3622
+  receipt: receipt-#114624
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 05:54:43.116273970 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3622
+- _id: 2665942
+  _job: 52235892690
+  _time: 2026-12-28 06:04:39.623593224 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1413'
+  comments: 4
+  comments_appreciated: 0
+  comments_by_author: 3
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, zerocracy/pages-action#1440 has been "pull-was-merged".
+  failed_builds: 0
+  files: 3
+  hoc: 88
+  is_human: 1
+  issue: 1440
+  repository: 802720676
+  review: 2026-11-06 15:27:44.000000000 Z
+  review_comments: 1
+  succeeded_builds: 12
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 03:13:59.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665943
+  _job: 52235892690
+  _time: 2026-12-28 06:05:16.797141012 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1070'
+  comments: 10
+  comments_appreciated: 0
+  comments_by_author: 9
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 9
+  details: Apparently, zerocracy/pages-action#1457 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 39
+  is_human: 1
+  issue: 1457
+  repository: 802720676
+  review: 2026-11-09 10:21:09.000000000 Z
+  review_comments: 9
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:14:04.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665944
+  _job: 52235892690
+  _time: 2026-12-28 06:05:34.649635509 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: codex2/pages-1433-20261106
+  comments: 4
+  comments_appreciated: 0
+  comments_by_author: 2
+  comments_by_reviewers: 2
+  comments_resolved: 0
+  comments_to_code: 4
+  details: Apparently, zerocracy/pages-action#1462 has been "pull-was-merged".
+  failed_builds: 0
+  files: 3
+  hoc: 61
+  is_human: 1
+  issue: 1462
+  repository: 802720676
+  review: 2026-11-13 22:42:17.000000000 Z
+  review_comments: 4
+  succeeded_builds: 10
+  suggestions: 2
+  what: pull-was-merged
+  when: 2026-12-28 03:14:10.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665945
+  _job: 52235892690
+  _time: 2026-12-28 06:06:04.409838947 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '700'
+  comments: 3
+  comments_appreciated: 0
+  comments_by_author: 2
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 2
+  details: Apparently, zerocracy/pages-action#1523 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 136
+  is_human: 1
+  issue: 1523
+  repository: 802720676
+  review: 2026-11-28 10:40:59.000000000 Z
+  review_comments: 2
+  succeeded_builds: 10
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 03:14:16.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665946
+  _job: 52235892690
+  _time: 2026-12-28 06:06:31.948480185 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1596'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1604 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 18
+  is_human: 1
+  issue: 1604
+  repository: 802720676
+  review: 2026-12-06 19:37:48.000000000 Z
+  review_comments: 0
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:14:22.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665947
+  _job: 52235892690
+  _time: 2026-12-28 06:06:42.902227988 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1597'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1605 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 34
+  is_human: 1
+  issue: 1605
+  repository: 802720676
+  review: 2026-12-10 16:26:19.000000000 Z
+  review_comments: 0
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:14:27.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665948
+  _job: 52235892690
+  _time: 2026-12-28 06:06:56.168910297 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1601'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1614 has been "pull-was-merged".
+  failed_builds: 0
+  files: 3
+  hoc: 34
+  is_human: 1
+  issue: 1614
+  repository: 802720676
+  review: 2026-12-11 00:35:30.000000000 Z
+  review_comments: 0
+  succeeded_builds: 13
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:14:33.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665949
+  _job: 52235892690
+  _time: 2026-12-28 06:07:21.519665051 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: eazyhood/zc-extra-1207-chart-motion
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, zerocracy/pages-action#1659 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 82
+  is_human: 1
+  issue: 1659
+  repository: 802720676
+  review: 2026-12-11 13:30:08.000000000 Z
+  review_comments: 1
+  succeeded_builds: 10
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 03:14:38.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665950
+  _job: 52235892690
+  _time: 2026-12-28 06:07:39.139235027 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: eazyhood/zc-extra-1207-summary-read-head
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, zerocracy/pages-action#1672 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 14
+  is_human: 1
+  issue: 1672
+  repository: 802720676
+  review: 2026-12-11 14:00:24.000000000 Z
+  review_comments: 1
+  succeeded_builds: 10
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 03:14:47.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665951
+  _job: 52235892690
+  _time: 2026-12-28 06:07:50.104772030 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: eazyhood/zc-extra-1207-stream-failed-entry-log
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, zerocracy/pages-action#1674 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 37
+  is_human: 1
+  issue: 1674
+  repository: 802720676
+  review: 2026-12-11 14:00:50.000000000 Z
+  review_comments: 1
+  succeeded_builds: 12
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 03:14:53.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665952
+  _job: 52235892690
+  _time: 2026-12-28 06:09:25.519869391 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3547.
+  is_human: 1
+  issue: 3547
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9499 2026-12-28 02:42:22.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665953
+  _job: 52235892690
+  _time: 2026-12-28 06:09:28.223168891 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3555.
+  is_human: 1
+  issue: 3555
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9500 2026-12-27 23:47:33.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665954
+  _job: 52235892690
+  _time: 2026-12-28 06:09:30.620954590 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3571.
+  is_human: 1
+  issue: 3571
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9501 2026-12-28 00:32:18.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665955
+  _job: 52235892690
+  _time: 2026-12-28 06:09:32.931285334 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3575.
+  is_human: 1
+  issue: 3575
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9502 2026-12-27 23:48:31.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665956
+  _job: 52235892690
+  _time: 2026-12-28 06:09:34.969554401 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3577.
+  is_human: 1
+  issue: 3577
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9503 2026-12-28 00:31:20.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665957
+  _job: 52235892690
+  _time: 2026-12-28 06:09:38.070836948 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3579.
+  is_human: 1
+  issue: 3579
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9504 2026-12-28 00:40:45.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665958
+  _job: 52235892690
+  _time: 2026-12-28 06:09:40.662996484 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3581.
+  is_human: 1
+  issue: 3581
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: &9505 2026-12-28 00:41:50.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665959
+  _job: 52235892690
+  _time: 2026-12-28 06:09:43.135021642 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/judges-action#3625.
+  is_human: 1
+  issue: 3625
+  label: bug
+  repository: 799177290
+  what: label-was-attached
+  when: 2026-12-27 23:51:10.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665960
+  _job: 121811
+  _time: 2026-12-28 06:22:28.397337353 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 3
+  details: The pull request yegor256/judges#510 with 17 HoC created by @morphqdd was
+    merged by @yegor256 after 3mo4w of being in review and 3 comments.
+  hoc: 17
+  is_human: 1
+  issue: 510
+  merger: 526301
+  repository: 799113787
+  review_comments: 0
+  seconds: 10218105
+  what: code-was-contributed
+  when: *9498
+  where: github
+  who: 125282851
+- _id: 2665961
+  _job: 121811
+  _time: 2026-12-28 06:22:34.964153132 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3547 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3547
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9499
+  where: github
+  who: 526301
+- _id: 2665962
+  _job: 121811
+  _time: 2026-12-28 06:22:35.525480896 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3555 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3555
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9500
+  where: github
+  who: 526301
+- _id: 2665963
+  _job: 121811
+  _time: 2026-12-28 06:22:36.090846163 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3571 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3571
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9501
+  where: github
+  who: 526301
+- _id: 2665964
+  _job: 121811
+  _time: 2026-12-28 06:22:36.625222160 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3575 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3575
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9502
+  where: github
+  who: 526301
+- _id: 2665965
+  _job: 121811
+  _time: 2026-12-28 06:22:37.144383748 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3577 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3577
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9503
+  where: github
+  who: 526301
+- _id: 2665966
+  _job: 121811
+  _time: 2026-12-28 06:22:37.683051308 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3579 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3579
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9504
+  where: github
+  who: 526301
+- _id: 2665967
+  _job: 121811
+  _time: 2026-12-28 06:22:38.201502698 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: "@yegor256 attached the '#bug' label to zerocracy/judges-action#3581 reported
+    by @eazyhood; this means that a bug was accepted as valid, by the project team."
+  is_human: 1
+  issue: 3581
+  reporter: 209367218
+  repository: 799177290
+  what: bug-was-accepted
+  when: *9505
+  where: github
+  who: 526301
+- _id: 2665968
+  _job: 121811
+  _time: 2026-12-28 06:22:41.833857835 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3492,
+    the reward amount is 18.
+  greeting: |-
+    Thanks for reporting a new bug! As per our [work policy](#), accepted bug reports earn a flat **+18 points** bonus, and this one's been credited to your score. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6732](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6732](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 3492
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 06:22:41.836318224 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3492
+- _id: 2665969
+  _job: 121811
+  _time: 2026-12-28 06:22:45.459251523 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3475,
+    the reward amount is 18.
+  greeting: |-
+    Thanks for reporting a new bug! As per team policy, you've earned **+18** points for this contribution. By reporting bugs, you help our project improve its quality—if you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6750](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6750](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 3475
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 06:22:45.461332872 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3475
+- _id: 2665970
+  _job: 121811
+  _time: 2026-12-28 06:22:48.693248450 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3600,
+    the reward amount is 18.
+  greeting: "Hey, nice catch on that bug! \U0001F389 Per our policy, every accepted
+    bug report earns a flat **+18 points**, and you've got them now. Keep [digging
+    for issues](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    in the repo — [bugs are always welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html),
+    so if something seems off, just [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your score is now sitting at [+6768](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — check your [Zerocracy account](https://www.zerocracy.com/) for the full picture.
+    Thanks for helping us keep the project solid!\n\n<!-- Thanks for reporting a new
+    bug! You've earned +18 points. By reporting bugs, you help our project improve
+    its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6768](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  is_human: 1
+  issue: 3600
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 06:22:48.701070865 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3600
+- _id: 2665971
+  _job: 121811
+  _time: 2026-12-28 06:22:53.367995488 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3502,
+    the reward amount is 18.
+  greeting: "Hey, nice catch on that bug! \U0001F389 You've earned **+18 points**
+    for getting it reported and accepted — that's just how we roll when bugs get squashed.
+    Keep an eye out for anything else that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    quite right in the repo, since [bugs are welcome](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    here — just make sure to [report them the right way](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your score's now at [+6786](https://zerocracy.github.io/judges-action/zerocracy-vitals.html),
+    so check it out, and don't forget to peek at your [Zerocracy account](https://www.zerocracy.com/)
+    too!\n\n<!-- Thanks for reporting a new bug! You've earned +18 points. By reporting
+    bugs, you help our project improve its quality. If you find anything else in the
+    repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6786](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  is_human: 1
+  issue: 3502
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 06:22:53.369988390 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3502
+- _id: 2665972
+  _job: 121811
+  _time: 2026-12-28 06:22:57.461135356 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3500,
+    the reward amount is 18.
+  greeting: |-
+    Thanks for reporting a new bug! As per policy, you've earned **+18 points** for this accepted report, which helps improve our project's quality. If you spot anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as expected, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6804](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you help our project improve its quality. If you find anything else in the repository that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) it. Your running score is [+6804](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 3500
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 06:22:57.467412409 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3500
+- _id: 2665973
+  _job: 121811
+  _time: 2026-12-28 06:23:00.830602608 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 18
+  details: It's time to reward @eazyhood for the bug reported in zerocracy/judges-action#3494,
+    the reward amount is 18.
+  greeting: "\U0001F389 Thanks for reporting a new bug! You've earned **+18 points**
+    for helping improve our project's quality. If you spot anything else that [doesn't
+    look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html) right,
+    [don't hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to
+    [report it](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html).
+    Your running score is now [+6822](https://zerocracy.github.io/judges-action/zerocracy-vitals.html)
+    — check your [Zerocracy account](https://www.zerocracy.com/) for more details.\n\n<!--
+    Thanks for reporting a new bug! You've earned +18 points. By reporting bugs, you
+    help our project improve its quality. If you find anything else in the repository
+    that [doesn't look](https://www.yegor256.com/2018/02/06/where-to-find-more-bugs.html)
+    as good as you might expect, [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html)
+    to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html)
+    it. Your running score is [+6822](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).
+    \ -->"
+  is_human: 1
+  issue: 3494
+  repository: 799177290
+  what: bug-report-was-rewarded
+  when: 2026-12-28 06:23:00.832497291 Z
+  where: github
+  who: 209367218
+  why: Reported bug in zerocracy/judges-action#3494
+- _id: 2665974
+  _job: 121811
+  _time: 2026-12-28 06:23:11.557497332 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 1
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/j#198,
+    the reward amount is 12.
+  greeting: 'Thanks for the contribution! You''ve earned +12 points for this: +24
+    as a basis; -8 for the lack of code review; -4 for too few (14) hits-of-code.
+    Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them
+    coming. Your running score is [+5941](https://zerocracy.github.io/judges-action/zerocracy-vitals.html);
+    don''t forget to check your [Zerocracy account](https://www.zerocracy.com/) too). '
+  hoc: 14
+  is_human: 1
+  issue: 198
+  repository: 805238060
+  review_comments: 0
+  seconds: 2838179
+  what: code-contribution-was-rewarded
+  when: 2026-12-28 06:23:11.562801710 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/j#198
+- _id: 2665975
+  _job: 121811
+  _time: 2026-12-28 06:23:24.881798610 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 24
+  comments: 2
+  details: It's time to reward @eazyhood for the code contributed in zerocracy/sales-deck#64,
+    the reward amount is 24.
+  greeting: |-
+    Thanks for the contribution! You've earned **+24** points, the base award per our [bonus policy](https://www.yegor256.com/2014/11/14/hits-of-code.html), reflecting a solid hit-of-code count without the penalty deductions for excessive size, missing reviews, or excessive comments. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6846](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for the contribution! You've earned +24 points. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+6846](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 37
+  is_human: 1
+  issue: 64
+  repository: 1090089359
+  review_comments: 1
+  seconds: 2095289
+  what: code-contribution-was-rewarded
+  when: 2026-12-28 06:23:24.887389590 Z
+  where: github
+  who: 209367218
+  why: Contributed code in zerocracy/sales-deck#64
+- _id: 2665976
+  _job: 121811
+  _time: 2026-12-28 06:23:28.387056986 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: 12
+  comments: 0
+  details: It's time to reward @yegor256 for the code contributed in zerocracy/j#201,
+    the reward amount is 12.
+  greeting: |-
+    Thanks for the contribution! You've earned **+12 points**: +24 base, -8 for no code review, -4 for too few hits-of-code (2, below the 30 minimum). Please [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) contributing, and consider requesting a review next time to maximize your score. Your running total is [+5953](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); also check your [Zerocracy account](https://www.zerocracy.com/) for details.
+
+    <!-- Thanks for the contribution! You've earned +12 points for this: +24 as a basis; -8 for the lack of code review; -4 for too few (2) hits-of-code. Please, [keep](https://www.yegor256.com/2018/03/06/speed-vs-quality.html) them coming. Your running score is [+5953](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  hoc: 2
+  is_human: 1
+  issue: 201
+  repository: 805238060
+  review_comments: 0
+  seconds: 2594890
+  what: code-contribution-was-rewarded
+  when: 2026-12-28 06:23:28.392493223 Z
+  where: github
+  who: 526301
+  why: Contributed code in zerocracy/j#201
+- _id: 2665977
+  _job: 121811
+  _time: 2026-12-28 06:23:42.731284482 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  award: -8
+  details: It's time to punish @eazyhood for the dud submitted in yegor256/judges#1522,
+    the fee amount is -8.
+  greeting: |-
+    Thanks for submitting this ticket! However, it was not accepted by the team, which is sad. Per our [work policy](#), rejected issues incur a **-8** point penalty, so you've earned -8 points. By reporting bugs or suggesting enhancements, you help our project improve its quality. Please don't be discouraged — instead, try to be more careful next time, and [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs. Your running score is [+6838](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too.
+
+    <!-- Thanks for submitting this ticket! However, as you see, it was not accepted by the team, which is sad. You've earned -8 points. By reporting bugs or suggesting enhancements, you help our project improve its quality. Please, don't be discouraged. Instead, try to be more careful next time, and [do not hesitate](https://www.yegor256.com/2014/04/13/bugs-are-welcome.html) to [report](https://www.yegor256.com/2018/04/24/right-way-to-report-bugs.html) bugs. Your running score is [+6838](https://zerocracy.github.io/judges-action/zerocracy-vitals.html); don't forget to check your [Zerocracy account](https://www.zerocracy.com/) too).  -->
+  is_human: 1
+  issue: 1522
+  repository: 799113787
+  what: dud-was-punished
+  when: 2026-12-28 06:23:42.733278542 Z
+  where: github
+  who: 209367218
+  why: Submitted dud in yegor256/judges#1522
+- _id: 2665978
+  _job: 52244199793
+  _time: 2026-12-28 07:02:44.126941249 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  commits: 2
+  details: The pull request zerocracy/pages-action#1579 has been reviewed by @yegor256
+    with 42 HoC and 1 comments.
+  event_id: 25131554511
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 42
+  is_human: 1
+  issue: 1579
+  repository: 802720676
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 07:00:20.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665979
+  _job: 52244199793
+  _time: 2026-12-28 07:02:49.517361201 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 2
+  details: The pull request zerocracy/pages-action#1854 has been reviewed by @yegor256
+    with 15 HoC and 0 comments.
+  event_id: 25129736896
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 15
+  is_human: 1
+  issue: 1854
+  repository: 802720676
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:39:23.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665980
+  _job: 52244199793
+  _time: 2026-12-28 07:02:59.127704512 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 2
+  details: The pull request zerocracy/judges-action#3580 has been reviewed by @yegor256
+    with 30 HoC and 0 comments.
+  event_id: 25131737531
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 30
+  is_human: 1
+  issue: 3580
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 07:02:26.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665981
+  _job: 52244199793
+  _time: 2026-12-28 07:03:02.225063934 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 10
+  commits: 1
+  details: The pull request zerocracy/judges-action#3141 has been reviewed by @yegor256
+    with 89 HoC and 10 comments.
+  event_id: 25131286762
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 89
+  is_human: 1
+  issue: 3141
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:57:15.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665982
+  _job: 52244199793
+  _time: 2026-12-28 07:03:03.609637466 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 10
+  commits: 1
+  details: The pull request zerocracy/judges-action#3139 has been reviewed by @yegor256
+    with 108 HoC and 10 comments.
+  event_id: 25131284390
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 108
+  is_human: 1
+  issue: 3139
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:57:13.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665983
+  _job: 52244199793
+  _time: 2026-12-28 07:03:05.349248069 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 10
+  commits: 1
+  details: The pull request zerocracy/judges-action#3131 has been reviewed by @yegor256
+    with 78 HoC and 10 comments.
+  event_id: 25131279439
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 78
+  is_human: 1
+  issue: 3131
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:57:10.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665984
+  _job: 52244199793
+  _time: 2026-12-28 07:03:06.668935498 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3527 has been reviewed by @yegor256
+    with 32 HoC and 0 comments.
+  event_id: 25131193626
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 32
+  is_human: 1
+  issue: 3527
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:56:10.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665985
+  _job: 52244199793
+  _time: 2026-12-28 07:03:08.496045061 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3535 has been reviewed by @yegor256
+    with 35 HoC and 0 comments.
+  event_id: 25131036743
+  event_type: PullRequestReviewEvent
+  files: 5
+  hoc: 35
+  is_human: 1
+  issue: 3535
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:54:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665986
+  _job: 52244199793
+  _time: 2026-12-28 07:03:09.752512664 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3558 has been reviewed by @yegor256
+    with 34 HoC and 0 comments.
+  event_id: 25130648823
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 34
+  is_human: 1
+  issue: 3558
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:49:58.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665987
+  _job: 52244199793
+  _time: 2026-12-28 07:03:11.677657077 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3525 has been reviewed by @yegor256
+    with 36 HoC and 0 comments.
+  event_id: 25130519423
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 36
+  is_human: 1
+  issue: 3525
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:48:29.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665988
+  _job: 52244199793
+  _time: 2026-12-28 07:03:13.786501667 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3537 has been reviewed by @yegor256
+    with 23 HoC and 0 comments.
+  event_id: 25130355089
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 23
+  is_human: 1
+  issue: 3537
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:46:37.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665989
+  _job: 52244199793
+  _time: 2026-12-28 07:03:15.656610326 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 9
+  commits: 2
+  details: The pull request zerocracy/judges-action#3129 has been reviewed by @yegor256
+    with 30 HoC and 9 comments.
+  event_id: 25130299516
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 30
+  is_human: 1
+  issue: 3129
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:45:59.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665990
+  _job: 52244199793
+  _time: 2026-12-28 07:03:19.733460301 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 9
+  commits: 1
+  details: The pull request zerocracy/judges-action#3127 has been reviewed by @yegor256
+    with 33 HoC and 9 comments.
+  event_id: 25130294537
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 33
+  is_human: 1
+  issue: 3127
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:45:55.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665991
+  _job: 52244199793
+  _time: 2026-12-28 07:03:21.582552653 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 9
+  commits: 2
+  details: The pull request zerocracy/judges-action#3126 has been reviewed by @yegor256
+    with 74 HoC and 9 comments.
+  event_id: 25130291162
+  event_type: PullRequestReviewEvent
+  files: 1
+  hoc: 74
+  is_human: 1
+  issue: 3126
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:45:53.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665992
+  _job: 52244199793
+  _time: 2026-12-28 07:03:23.556909496 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 2
+  details: The pull request zerocracy/judges-action#3548 has been reviewed by @yegor256
+    with 39 HoC and 0 comments.
+  event_id: 25130199907
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 39
+  is_human: 1
+  issue: 3548
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:44:49.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665993
+  _job: 52244199793
+  _time: 2026-12-28 07:03:25.371717727 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 2
+  commits: 2
+  details: The pull request zerocracy/judges-action#3449 has been reviewed by @yegor256
+    with 106 HoC and 2 comments.
+  event_id: 25130085980
+  event_type: PullRequestReviewEvent
+  files: 4
+  hoc: 106
+  is_human: 1
+  issue: 3449
+  repository: 799177290
+  review_comments: 1
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:28.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665994
+  _job: 52244199793
+  _time: 2026-12-28 07:03:26.692070965 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 2
+  commits: 2
+  details: The pull request zerocracy/judges-action#3441 has been reviewed by @yegor256
+    with 13 HoC and 2 comments.
+  event_id: 25130083187
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 13
+  is_human: 1
+  issue: 3441
+  repository: 799177290
+  review_comments: 1
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:26.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665995
+  _job: 52244199793
+  _time: 2026-12-28 07:03:28.693028344 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 2
+  commits: 3
+  details: The pull request zerocracy/judges-action#3431 has been reviewed by @yegor256
+    with 28 HoC and 2 comments.
+  event_id: 25130080283
+  event_type: PullRequestReviewEvent
+  files: 3
+  hoc: 28
+  is_human: 1
+  issue: 3431
+  repository: 799177290
+  review_comments: 1
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:24.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665996
+  _job: 52244199793
+  _time: 2026-12-28 07:03:30.000476451 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  commits: 2
+  details: The pull request zerocracy/judges-action#3385 has been reviewed by @yegor256
+    with 22 HoC and 1 comments.
+  event_id: 25130078832
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 22
+  is_human: 1
+  issue: 3385
+  repository: 799177290
+  review_comments: 1
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:23.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665997
+  _job: 52244199793
+  _time: 2026-12-28 07:03:34.461075905 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 2
+  commits: 2
+  details: The pull request zerocracy/judges-action#3212 has been reviewed by @yegor256
+    with 29 HoC and 2 comments.
+  event_id: 25130064895
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 29
+  is_human: 1
+  issue: 3212
+  repository: 799177290
+  review_comments: 1
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:14.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665998
+  _job: 52244199793
+  _time: 2026-12-28 07:03:36.511171352 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  commits: 3
+  details: The pull request zerocracy/judges-action#3138 has been reviewed by @yegor256
+    with 130 HoC and 1 comments.
+  event_id: 25130060261
+  event_type: PullRequestReviewEvent
+  files: 6
+  hoc: 130
+  is_human: 1
+  issue: 3138
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:10.000000000 Z
+  where: github
+  who: 526301
+- _id: 2665999
+  _job: 52244199793
+  _time: 2026-12-28 07:03:37.718433989 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 1
+  commits: 3
+  details: The pull request zerocracy/judges-action#3137 has been reviewed by @yegor256
+    with 257 HoC and 1 comments.
+  event_id: 25130058742
+  event_type: PullRequestReviewEvent
+  files: 7
+  hoc: 257
+  is_human: 1
+  issue: 3137
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:43:09.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666000
+  _job: 52244199793
+  _time: 2026-12-28 07:03:39.423298501 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3597 has been reviewed by @yegor256
+    with 46 HoC and 0 comments.
+  event_id: 25130028390
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 46
+  is_human: 1
+  issue: 3597
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:42:48.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666001
+  _job: 52244199793
+  _time: 2026-12-28 07:03:40.707114387 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 9
+  commits: 2
+  details: The pull request zerocracy/judges-action#3171 has been reviewed by @yegor256
+    with 149 HoC and 9 comments.
+  event_id: 25129868196
+  event_type: PullRequestReviewEvent
+  files: 5
+  hoc: 149
+  is_human: 1
+  issue: 3171
+  repository: 799177290
+  review_comments: 9
+  what: pull-was-reviewed
+  when: 2026-12-28 06:40:55.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666002
+  _job: 52244199793
+  _time: 2026-12-28 07:03:43.066769550 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3531 has been reviewed by @yegor256
+    with 26 HoC and 0 comments.
+  event_id: 25129527792
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 26
+  is_human: 1
+  issue: 3531
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:36:55.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666003
+  _job: 52244199793
+  _time: 2026-12-28 07:03:44.422371970 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3501 has been reviewed by @yegor256
+    with 42 HoC and 0 comments.
+  event_id: 25129406589
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 42
+  is_human: 1
+  issue: 3501
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:35:31.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666004
+  _job: 52244199793
+  _time: 2026-12-28 07:03:47.601644333 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  comments: 0
+  commits: 1
+  details: The pull request zerocracy/judges-action#3480 has been reviewed by @yegor256
+    with 34 HoC and 0 comments.
+  event_id: 25129213590
+  event_type: PullRequestReviewEvent
+  files: 2
+  hoc: 34
+  is_human: 1
+  issue: 3480
+  repository: 799177290
+  review_comments: 0
+  what: pull-was-reviewed
+  when: 2026-12-28 06:33:16.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666005
+  _job: 52244199793
+  _time: 2026-12-28 07:08:59.652913416 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: renovate/rubyzip-3.x-lockfile
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/j#223 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 2
+  is_human: 0
+  issue: 223
+  repository: 805238060
+  succeeded_builds: 5
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 07:02:38.000000000 Z
+  where: github
+  who: 29139614
+- _id: 2666006
+  _job: 52244199793
+  _time: 2026-12-28 07:09:11.627173389 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: eazyhood/group-legacy-awards-by-login
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1727 has been "pull-was-merged".
+  failed_builds: 0
+  files: 4
+  hoc: 58
+  is_human: 1
+  issue: 1727
+  repository: 802720676
+  review: 2026-12-28 00:20:01.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:14:58.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666007
+  _job: 52244199793
+  _time: 2026-12-28 07:09:24.821792559 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1731'
+  comments: 2
+  comments_appreciated: 0
+  comments_by_author: 1
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, zerocracy/pages-action#1732 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 21
+  is_human: 1
+  issue: 1732
+  repository: 802720676
+  review: 2026-12-12 12:47:31.000000000 Z
+  succeeded_builds: 12
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 03:15:05.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666008
+  _job: 52244199793
+  _time: 2026-12-28 07:09:41.389341802 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1743'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1745 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 21
+  is_human: 1
+  issue: 1745
+  repository: 802720676
+  review: 2026-12-16 14:00:50.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:13.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666009
+  _job: 52244199793
+  _time: 2026-12-28 07:09:53.111766908 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1747'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1749 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 9
+  is_human: 1
+  issue: 1749
+  repository: 802720676
+  review: 2026-12-16 14:14:31.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:18.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666010
+  _job: 52244199793
+  _time: 2026-12-28 07:10:04.806588477 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1748'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1752 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 25
+  is_human: 1
+  issue: 1752
+  repository: 802720676
+  review: 2026-12-16 13:58:29.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:24.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666011
+  _job: 52244199793
+  _time: 2026-12-28 07:10:26.863618048 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1754'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1757 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 71
+  is_human: 1
+  issue: 1757
+  repository: 802720676
+  review: 2026-12-16 19:38:22.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:33.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666012
+  _job: 52244199793
+  _time: 2026-12-28 07:10:37.376396217 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1760'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1761 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 56
+  is_human: 1
+  issue: 1761
+  repository: 802720676
+  review: 2026-12-21 13:59:40.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:38.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666013
+  _job: 52244199793
+  _time: 2026-12-28 07:10:50.917868449 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix-2746
+  comments: 2
+  comments_appreciated: 0
+  comments_by_author: 1
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/judges-action#2798 has been "pull-was-merged".
+  failed_builds: 0
+  files: 1
+  hoc: 83
+  is_human: 1
+  issue: 2798
+  repository: 799177290
+  review: 2026-11-06 21:38:08.000000000 Z
+  succeeded_builds: 8
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 00:11:38.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666014
+  _job: 52244199793
+  _time: 2026-12-28 07:11:01.140162683 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1766'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1767 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 18
+  is_human: 1
+  issue: 1767
+  repository: 802720676
+  review: 2026-12-22 01:36:45.000000000 Z
+  succeeded_builds: 12
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:43.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666015
+  _job: 52244199793
+  _time: 2026-12-28 07:11:12.343593487 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1768'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1769 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 28
+  is_human: 1
+  issue: 1769
+  repository: 802720676
+  review: 2026-12-22 16:12:03.000000000 Z
+  succeeded_builds: 12
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:49.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666016
+  _job: 52244199793
+  _time: 2026-12-28 07:11:23.392607559 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1770'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1771 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 35
+  is_human: 1
+  issue: 1771
+  repository: 802720676
+  review: 2026-12-22 16:51:51.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:15:54.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666017
+  _job: 52244199793
+  _time: 2026-12-28 07:11:33.082954980 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1772'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1773 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 20
+  is_human: 1
+  issue: 1773
+  repository: 802720676
+  review: 2026-12-22 01:30:00.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:00.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666018
+  _job: 52244199793
+  _time: 2026-12-28 07:11:42.868336049 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1774'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1775 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 24
+  is_human: 1
+  issue: 1775
+  repository: 802720676
+  review: 2026-12-22 02:08:23.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:06.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666019
+  _job: 52244199793
+  _time: 2026-12-28 07:11:52.710890307 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1776'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1777 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 31
+  is_human: 1
+  issue: 1777
+  repository: 802720676
+  review: 2026-12-22 02:56:40.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:11.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666020
+  _job: 52244199793
+  _time: 2026-12-28 07:12:02.775369551 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1778'
+  comments: 1
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 1
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1779 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 19
+  is_human: 1
+  issue: 1779
+  repository: 802720676
+  review: 2026-12-22 02:53:23.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:16.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666021
+  _job: 52244199793
+  _time: 2026-12-28 07:12:15.150859769 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1782'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1783 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 19
+  is_human: 1
+  issue: 1783
+  repository: 802720676
+  review: 2026-12-28 02:42:29.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:26.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666022
+  _job: 52244199793
+  _time: 2026-12-28 07:12:23.576399857 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: fix-892
+  comments: 4
+  comments_appreciated: 0
+  comments_by_author: 2
+  comments_by_reviewers: 2
+  comments_resolved: 0
+  comments_to_code: 1
+  details: Apparently, yegor256/judges#1032 has been "pull-was-merged".
+  failed_builds: 0
+  files: 8
+  hoc: 305
+  is_human: 1
+  issue: 1032
+  repository: 799113787
+  review: 2026-11-13 12:41:32.000000000 Z
+  succeeded_builds: 8
+  suggestions: 1
+  what: pull-was-merged
+  when: 2026-12-28 00:15:49.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666023
+  _job: 52244199793
+  _time: 2026-12-28 07:12:32.162408794 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1784'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1785 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 20
+  is_human: 1
+  issue: 1785
+  repository: 802720676
+  review: 2026-12-28 00:21:03.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:31.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666024
+  _job: 52244199793
+  _time: 2026-12-28 07:12:44.050091994 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1788'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1789 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 28
+  is_human: 1
+  issue: 1789
+  repository: 802720676
+  review: 2026-12-27 23:16:24.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:37.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666025
+  _job: 52244199793
+  _time: 2026-12-28 07:12:54.739685719 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1790'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1791 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 52
+  is_human: 1
+  issue: 1791
+  repository: 802720676
+  review: 2026-12-28 00:35:38.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:42.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666026
+  _job: 52244199793
+  _time: 2026-12-28 07:13:05.114858696 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1792'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1793 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 12
+  is_human: 1
+  issue: 1793
+  repository: 802720676
+  review: 2026-12-27 23:15:08.000000000 Z
+  succeeded_builds: 12
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:47.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666027
+  _job: 52244199793
+  _time: 2026-12-28 07:13:15.432457666 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1794'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1795 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 21
+  is_human: 1
+  issue: 1795
+  repository: 802720676
+  review: 2026-12-28 00:37:00.000000000 Z
+  succeeded_builds: 12
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:53.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666028
+  _job: 52244199793
+  _time: 2026-12-28 07:13:25.968444177 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1796'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1797 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 40
+  is_human: 1
+  issue: 1797
+  repository: 802720676
+  review: 2026-12-28 02:12:52.000000000 Z
+  succeeded_builds: 12
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:16:58.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666029
+  _job: 52244199793
+  _time: 2026-12-28 07:13:36.700437756 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1798'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1799 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 54
+  is_human: 1
+  issue: 1799
+  repository: 802720676
+  review: 2026-12-27 23:33:04.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:17:03.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666030
+  _job: 52244199793
+  _time: 2026-12-28 07:13:47.687625383 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1803'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1804 has been "pull-was-merged".
+  failed_builds: 0
+  files: 4
+  hoc: 57
+  is_human: 1
+  issue: 1804
+  repository: 802720676
+  review: 2026-12-27 23:08:46.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:17:12.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666031
+  _job: 52244199793
+  _time: 2026-12-28 07:14:03.656526930 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1811'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1812 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 28
+  is_human: 1
+  issue: 1812
+  repository: 802720676
+  review: 2026-12-28 00:37:31.000000000 Z
+  succeeded_builds: 10
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:17:17.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666032
+  _job: 52244199793
+  _time: 2026-12-28 07:14:12.726613386 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1813'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1814 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 48
+  is_human: 1
+  issue: 1814
+  repository: 802720676
+  review: 2026-12-28 00:41:36.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:17:22.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666033
+  _job: 52244199793
+  _time: 2026-12-28 07:14:24.291956238 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1817'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1818 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 14
+  is_human: 1
+  issue: 1818
+  repository: 802720676
+  review: 2026-12-28 02:24:14.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:17:31.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666034
+  _job: 52244199793
+  _time: 2026-12-28 07:14:33.704064671 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  branch: '1819'
+  comments: 0
+  comments_appreciated: 0
+  comments_by_author: 0
+  comments_by_reviewers: 0
+  comments_resolved: 0
+  comments_to_code: 0
+  details: Apparently, zerocracy/pages-action#1820 has been "pull-was-merged".
+  failed_builds: 0
+  files: 2
+  hoc: 44
+  is_human: 1
+  issue: 1820
+  repository: 802720676
+  review: 2026-12-28 02:50:50.000000000 Z
+  succeeded_builds: 11
+  suggestions: 0
+  what: pull-was-merged
+  when: 2026-12-28 03:17:37.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666035
+  _job: 52244199793
+  _time: 2026-12-28 07:17:18.311773437 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/pages-action#1903.
+  is_human: 1
+  issue: 1903
+  label: bug
+  repository: 802720676
+  what: label-was-attached
+  when: 2026-12-28 06:58:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666036
+  _job: 52244199793
+  _time: 2026-12-28 07:17:23.125276539 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/pages-action#1905.
+  is_human: 1
+  issue: 1905
+  label: bug
+  repository: 802720676
+  what: label-was-attached
+  when: 2026-12-28 06:58:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666037
+  _job: 52244199793
+  _time: 2026-12-28 07:17:28.189859147 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/pages-action#1907.
+  is_human: 1
+  issue: 1907
+  label: bug
+  repository: 802720676
+  what: label-was-attached
+  when: 2026-12-28 06:58:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666038
+  _job: 52244199793
+  _time: 2026-12-28 07:17:33.753609929 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/pages-action#1909.
+  is_human: 1
+  issue: 1909
+  label: bug
+  repository: 802720676
+  what: label-was-attached
+  when: 2026-12-28 06:58:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666039
+  _job: 52244199793
+  _time: 2026-12-28 07:17:38.883082708 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/pages-action#1911.
+  is_human: 1
+  issue: 1911
+  label: bug
+  repository: 802720676
+  what: label-was-attached
+  when: 2026-12-28 06:58:21.000000000 Z
+  where: github
+  who: 526301
+- _id: 2666040
+  _job: 52244199793
+  _time: 2026-12-28 07:17:43.583968694 Z
+  _version: 0.19.16/0.61.1/0.17.23
+  details: The "bug" label was attached by @yegor256 to the issue zerocracy/pages-action#1919.
+  is_human: 1
+  issue: 1919
+  label: bug
+  repository: 802720676
+  what: label-was-attached
+  when: 2026-12-28 07:03:20.000000000 Z
   where: github
   who: 526301
