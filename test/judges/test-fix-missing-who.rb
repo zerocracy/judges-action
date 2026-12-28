@@ -10,28 +10,19 @@ require_relative '../test__helper'
 class TestFixMissingWho < Jp::Test
   using SmartFactbase
 
-  def test_does_not_repair_authorship_from_a_transferred_ticket
-    fb = Factbase.new
-    [41, 42, 43].each do |issue|
-      fb.with(_id: issue, what: 'issue-was-closed', repository: 10, issue:, where: 'github')
-    end
-    ticket = { state: 'closed', closed_by: { id: 8 } }
-    Jp::FakeGithub.new(
-      'GET /rate_limit' => { rate: { remaining: 1000 } },
-      'GET /repositories/10' => { id: 10, full_name: 'example/widgets' },
-      'GET /repos/example/widgets/issues/41' => ticket.merge(number: 97),
-      'GET /repos/example/widgets/issues/42' => ticket.merge(
-        number: 42, repository_url: 'https://api.github.com/repos/another/project'
-      ),
-      'GET /repos/example/widgets/issues/43' => ticket.merge(
-        number: 43, repository_url: 'https://api.github.com/repos/Example/Widgets'
-      )
-    ).run { load_it('fix-missing-who', fb) }
-    [41, 42].each do |issue|
-      assert_nil(fb.pick(issue:)['who'], "the destination's closer was copied to issue ##{issue}")
-      assert_nil(fb.pick(issue:)['stale'])
-    end
-    assert_equal(8, fb.pick(issue: 43).who)
+  def test_marks_a_different_issue_number_as_lost
+    fact = restored(number: 97)
+    assert_equal(['issue', nil], [fact['stale']&.first, fact['who']], 'a renumbered issue cannot supply a closer')
+  end
+
+  def test_marks_a_different_repository_as_lost
+    fact = restored(number: 42, repository_url: 'https://api.github.com/repos/another/project')
+    assert_equal(['issue', nil], [fact['stale']&.first, fact['who']], 'a transferred issue cannot supply a closer')
+  end
+
+  def test_accepts_a_mixed_case_repository_name
+    fact = restored(number: 42, repository_url: 'https://api.github.com/repos/Example/Widgets')
+    assert_equal(8, fact.who, 'the closer must be restored when only the case of the repository name differs')
   end
 
   def test_rescues_forbidden_on_issue_lookup
@@ -98,5 +89,18 @@ class TestFixMissingWho < Jp::Test
       fb.one?(what: 'pull-was-opened', repository: 42, stale: 'repository'),
       'the fact of a vanished repository is not stale, while the judge must mark it instead of aborting'
     )
+  end
+
+  private
+
+  def restored(**ticket)
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'issue-was-closed', repository: 10, issue: 42, where: 'github')
+    Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /repositories/10' => { id: 10, full_name: 'example/widgets' },
+      'GET /repos/example/widgets/issues/42' => { state: 'closed', closed_by: { id: 8 }, **ticket }
+    ).run { load_it('fix-missing-who', fb) }
+    fb.pick(what: 'issue-was-closed')
   end
 end
