@@ -321,35 +321,24 @@ class TestPullWasMerged < Jp::Test
     )
   end
 
-  def test_dont_crash_when_pull_has_no_hoc
-    routes = {}
-    routes['GET /repositories/42'] = { id: 42, full_name: 'foo/foo' }
-    routes['GET /repos/foo/foo'] = { id: 42, name: 'foo', full_name: 'foo/foo' }
-    routes['GET /repos/foo/foo/pulls/44'] = {
-      id: 50, number: 44, user: { id: 421, login: 'user' }, state: 'closed',
-      merged_at: Time.parse('2025-09-30 18:00:00 UTC'),
-      closed_at: Time.parse('2025-09-30 18:00:00 UTC'),
-      created_at: Time.parse('2025-09-30 15:35:30 UTC'),
-      changed_files: 1,
-      head: { ref: '40', sha: 'aa123' },
-      base: { repo: { id: 42, full_name: 'foo/foo' } }
-    }
-    routes['GET /repos/foo/foo/issues/44'] = {
-      number: 44, title: 'some title', state: 'closed',
-      closed_at: Time.parse('2025-09-30 18:00:00 UTC'),
-      closed_by: { login: 'user2', id: 422 }
-    }
-    routes['GET /repos/foo/foo/pulls/44/reviews?per_page=100'] = []
-    routes['GET /repos/foo/foo/pulls/44/comments?per_page=100'] = []
-    routes['GET /repos/foo/foo/issues/44/comments?per_page=100'] = []
-    routes['GET /repos/foo/foo/commits/aa123/check-runs?per_page=100'] = { check_runs: [] }
+  def test_a_pull_missing_both_line_counts_can_be_repaired_after_the_merge
+    routes = successful_pull(44).merge(successful_pull(45))
+    missing = routes.fetch('GET /repos/foo/foo/pulls/44')
+    missing.delete(:additions)
+    missing.delete(:deletions)
+    routes.fetch('GET /repos/foo/foo/pulls/45').merge!(additions: 0, deletions: 0)
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+      .with(_id: 2, what: 'pull-was-opened', repository: 42, issue: 45, where: 'github')
     run_merge(fb, routes)
-    assert_equal(
-      0, fb.pick(what: 'pull-was-merged', issue: 44).hoc,
-      'A pull request that reports no additions and no deletions cannot abort the judge'
-    )
+    assert(fb.one?(what: 'pull-was-merged', issue: 44, files: 1), 'the merge should still be recorded')
+    assert_equal(0, fb.pick(what: 'pull-was-merged', issue: 45).hoc)
+    missing[:additions] = 12
+    missing[:deletions] = 5
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('fix-missing-hoc', fb) }
+    assert_equal([17], fb.pick(what: 'pull-was-merged', issue: 44)['hoc'])
+    refute_includes(server.requests, 'GET /repos/foo/foo/pulls/45', 'a measured zero should not be retried')
   end
 
   def test_merges_pull_when_first_fact_is_stale

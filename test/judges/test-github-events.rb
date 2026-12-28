@@ -1882,6 +1882,31 @@ class TestGithubEvents < Jp::Test
     assert_nil(f['review'])
   end
 
+  def test_closed_pull_event_keeps_the_size_repairable_when_both_line_counts_are_missing
+    events(
+      {
+        id: '11126', type: 'PullRequestEvent', actor: { id: 45 }, repo: { id: 42, name: 'foo/foo' },
+        payload: { action: 'closed', pull_request: { number: 123 } }, created_at: '2025-06-27T19:00:05Z'
+      }
+    )
+    @routes['GET /user/45'] = { id: 45, login: 'user' }
+    @routes['GET /repos/foo/foo/pulls/123'] = {
+      number: 123, state: 'closed', head: { ref: 'feature-branch', sha: 'abc123' }, changed_files: 7,
+      additions: nil, deletions: nil
+    }
+    @routes['GET /repos/foo/foo/pulls/123/reviews?per_page=100'] = []
+    @routes['GET /repos/foo/foo/pulls/123/comments?per_page=100'] = []
+    @routes['GET /repos/foo/foo/issues/123/comments?per_page=100'] = []
+    @routes['GET /repos/foo/foo/commits/abc123/check-runs?per_page=100'] = { check_runs: [] }
+    fb = Factbase.new
+    Fbe.stub(:github_graph, Fbe::Graph::Fake.new) { scan(fb) }
+    fact = fb.pick(what: 'pull-was-closed', issue: 123)
+    assert_equal(7, fact.files)
+    assert_nil(fact['hoc'], 'fix-missing-hoc selects facts without a line count')
+    refute_includes(fact.details, 'HoC')
+    assert_includes(fact.details, 'with 0 comments.')
+  end
+
   def test_closed_pr_event_with_nil_additions
     repository(id: 42, name: 'foo', full_name: 'foo/foo', default_branch: 'master')
     @routes['GET /repositories/42/events?per_page=100'] = [
