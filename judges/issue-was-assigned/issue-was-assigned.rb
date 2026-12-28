@@ -61,6 +61,10 @@ Fbe.iterate do
         next issue
       end
     events.each do |event|
+      if event[:created_at].nil?
+        $loog.debug("Assigned event without a timestamp in #{repo}##{issue}, skipping")
+        next
+      end
       who = event.dig(:assignee, :id)
       if who.nil?
         $loog.debug("Assigned event without assignee in #{repo}##{issue}, skipping")
