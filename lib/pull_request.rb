@@ -56,6 +56,7 @@ def Jp.comments_info(pr, repo: nil)
         if Fbe.github_graph
           total = 0
           cursor = nil
+          seen = Set.new
           loop do
             data = Fbe.github_graph.query(
               <<~GRAPHQL
@@ -77,11 +78,10 @@ def Jp.comments_info(pr, repo: nil)
               GRAPHQL
             )&.to_h&.dig('repository', 'pullRequest', 'reviewThreads')
             break if data.nil? || data['nodes'].nil?
+            cursor = data.dig('pageInfo', 'endCursor')
+            break if cursor && !seen.add?(cursor)
             total += data['nodes'].count { |n| n['isResolved'] }
-            break unless data.dig('pageInfo', 'hasNextPage')
-            nxt = data.dig('pageInfo', 'endCursor')
-            break if nxt.nil? || nxt == cursor
-            cursor = nxt
+            break unless cursor && data.dig('pageInfo', 'hasNextPage')
           end
           total
         else
