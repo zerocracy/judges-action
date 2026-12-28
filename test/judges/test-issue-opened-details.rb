@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestIssueOpenedDetails < Jp::Test
@@ -20,18 +21,19 @@ class TestIssueOpenedDetails < Jp::Test
   private
 
   def recover(user)
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/user/421', body: { id: 421, login: 'alice' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44',
-      body: { number: 44, created_at: '2025-01-01T12:00:00Z', user: }
-    )
     fb = Factbase.new
     fb.with(what: 'issue-was-closed', repository: 42, issue: 44, where: 'github')
-    load_it('issue-was-opened', fb)
+    Jp::FakeGithub.new(
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /user/421' => { id: 421, login: 'alice' },
+      'GET /repos/foo/foo/issues/44' => { number: 44, created_at: '2025-01-01T12:00:00Z', user: }
+    ).run do
+      load_it('issue-was-opened', fb)
+    end
     fb.pick(what: 'issue-was-opened')
   end
 end

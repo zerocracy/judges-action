@@ -28,7 +28,7 @@ def some_release_hoc_size(fact)
     seen = Set.new
     releases.each do |json|
       next if json[:published_at].nil?
-      next if json[:published_at] > fact.when
+      next if json[:published_at] >= fact.when
       next if json[:id] && !seen.add?(json[:id])
       (grouped[repo] ||= []) << json
       break if json[:published_at] < fact.since
