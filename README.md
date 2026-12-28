@@ -60,7 +60,7 @@ If you have more than one repository in your product, list them here.
 The CI job must only be added to one of them.
 
 Once the file is on the default branch, a team member with write access
-  can start the first scan from **Actions â†’ zerocracy â†’ Run workflow**.
+  can start the first scan from **Actions → zerocracy → Run workflow**.
 Open that run to check whether the scan, report generation and
   GitHub Pages deployment steps completed.
 
@@ -213,7 +213,7 @@ bundle exec rake -- --live
 In order to run a single test, try this:
 
 ```bash
-bundle exec ruby test/judges/test-dimensions-of-terrain.rb -n test_total_repositories
+bundle exec ruby test/judges/test-dimensions-of-terrain.rb -n test_counts_only_unarchived_repositories -- --no-cov
 ```
 
 [factbase]: https://github.com/yegor256/factbase
