@@ -12,15 +12,25 @@ class TestGithubEventAttributes < Jp::Test
   using SmartFactbase
 
   def test_records_the_branch_of_a_closed_pull
-    fb = scan(
-      'PullRequestEvent', { action: 'closed', pull_request: { number: 44 } },
-      'GET /repos/foo/foo/pulls/44' => pull,
-      'GET /repos/foo/foo/pulls/44/reviews?per_page=100' => [],
-      'GET /repos/foo/foo/pulls/44/comments?per_page=100' => [],
-      'GET /repos/foo/foo/issues/44/comments?per_page=100' => [],
-      'GET /repos/foo/foo/commits/abc/check-runs?per_page=100' => { check_runs: [] }
-    )
+    fb = closure
     assert_equal('feature-branch', fb.pick(what: 'pull-was-closed').branch)
+  end
+
+  def test_a_closure_keeps_the_time_reported_by_the_pull
+    closed = Time.utc(2025, 9, 30, 12, 49, 23)
+    fb = closure(closed_at: closed.iso8601)
+    assert_equal([closed], fb.pick(what: 'pull-was-closed')['when'], 'the event may carry the opening timestamp')
+  end
+
+  def test_a_merged_pull_keeps_its_merge_time
+    merged = Time.utc(2025, 9, 30, 13)
+    fb = closure(merged_at: merged.iso8601)
+    assert_equal([merged], fb.pick(what: 'pull-was-merged')['when'], 'use the merge date even without closed_at')
+  end
+
+  def test_a_closure_without_dates_keeps_the_event_time
+    fact = closure.pick(what: 'pull-was-closed')
+    assert_equal([Time.utc(2025, 9, 30, 12)], fact['when'], 'the event supplies the only known time')
   end
 
   def test_compares_only_with_previous_releases_from_github
@@ -85,6 +95,17 @@ class TestGithubEventAttributes < Jp::Test
   end
 
   private
+
+  def closure(**dates)
+    scan(
+      'PullRequestEvent', { action: 'closed', pull_request: { number: 44 } },
+      'GET /repos/foo/foo/pulls/44' => pull.merge(dates),
+      'GET /repos/foo/foo/pulls/44/reviews?per_page=100' => [],
+      'GET /repos/foo/foo/pulls/44/comments?per_page=100' => [],
+      'GET /repos/foo/foo/issues/44/comments?per_page=100' => [],
+      'GET /repos/foo/foo/commits/abc/check-runs?per_page=100' => { check_runs: [] }
+    )
+  end
 
   def pull
     {
