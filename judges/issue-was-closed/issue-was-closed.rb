@@ -69,6 +69,13 @@ Fbe.iterate do
         )
         next issue
       end
+    case Jp.origin(json, repo, issue, :state)
+    when :unknown
+      next issue - 1
+    when :transferred
+      Jp.issue_was_lost('github', repository, issue)
+      next issue
+    end
     unless json[:state] == 'closed'
       $loog.debug("The issue #{repo}##{issue} is not closed: #{json[:state].inspect}")
       next issue

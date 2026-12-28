@@ -67,6 +67,13 @@ Fbe.conclude do
         )
         throw(:rollback)
       end
+    case Jp.origin(json, repo, f.issue, :created_at)
+    when :unknown
+      throw(:rollback)
+    when :transferred
+      Jp.issue_was_lost(f.where, f.repository, f.issue)
+      throw(:rollback)
+    end
     throw(:rollback) if json[:pull_request]
     n.what = $judge
     n.when = json[:created_at]

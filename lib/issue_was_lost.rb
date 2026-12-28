@@ -7,6 +7,17 @@ require 'fbe/fb'
 require 'fbe/tombstone'
 require_relative 'jp'
 
+def Jp.origin(json, repo, issue, required)
+  return :unknown unless json.respond_to?(:to_hash) && json[required]
+  return :unknown unless json[:number].is_a?(Integer) && json[:number].positive?
+  return :transferred if json[:number] != issue
+  url = json[:repository_url]
+  return :original if url.nil?
+  destination = url.to_s[%r{/repos/([^/\s]+/[^/\s]+)/?\z}i, 1]
+  return :unknown unless destination
+  destination.casecmp?(repo) ? :original : :transferred
+end
+
 def Jp.issue_was_lost(where, repository, issue)
   Fbe::Tombstone.new.bury!(where, repository, issue)
   stale =
