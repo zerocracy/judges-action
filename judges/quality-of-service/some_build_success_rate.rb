@@ -59,13 +59,15 @@ def some_build_success_rate(fact)
             next
           end
         next if secs.nil?
-        { json: json, secs: secs, completed: json[:run_started_at] + secs }
+        { json: json, secs: secs, completed: json[:run_started_at]&.+(secs) }
       end
-    runs.sort_by! { _1[:completed] }
+    runs.sort_by! { |item| item[:completed] ? Rational(item[:completed]) : Float::INFINITY }
     runs.each do |item|
       item => { json:, secs:, completed: }
       success << (json[:conclusion] == 'success' ? 1 : 0) if defaults.include?(json)
       next unless sample.include?(json)
+      duration << secs
+      next unless completed
       wid = json[:workflow_id]
       if json[:conclusion] == 'failure' && failed[wid].nil?
         failed[wid] = completed
@@ -73,7 +75,6 @@ def some_build_success_rate(fact)
         ttrs << (completed - failed[wid])
         failed.delete(wid)
       end
-      duration << secs
     end
     failed.each do |wid, broke|
       recovery = Jp.recovered(repo, wid, fact.when, failed_at: broke)

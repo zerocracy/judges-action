@@ -75,6 +75,38 @@ class TestBuildDurationFromJobs < Jp::Test
     end
   end
 
+  def test_keeps_usage_without_a_start_time_out_of_recovery_pairs
+    start = Time.utc(2025, 5, 2, 12)
+    run = { status: 'completed', head_branch: 'master', workflow_id: 11 }
+    routes = {
+      'GET /repos/org/project' => { default_branch: 'master' },
+      'GET /repos/org/project/actions/runs/1/timing' => { run_duration_ms: 1000 },
+      'GET /repos/org/project/actions/runs/2/timing' => { run_duration_ms: 2000 },
+      'GET /repos/org/project/actions/runs/3/timing' => { run_duration_ms: 3000 }
+    }
+    Jp::FakeGithub.new(routes).run do
+      octo = Octokit::Client.new(auto_paginate: true)
+      octo.define_singleton_method(:off_quota?) { false }
+      octo.define_singleton_method(:repository_workflow_runs) do |*|
+        {
+          workflow_runs: [
+            run.merge(id: 1, conclusion: 'failure', run_started_at: start),
+            run.merge(id: 2, conclusion: 'success'),
+            run.merge(id: 3, conclusion: 'success', run_started_at: start + 10)
+          ]
+        }
+      end
+      Fbe.stub(:octo, octo) do
+        Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
+          metrics = some_build_success_rate(Struct.new(:since, :when).new(start - 60, start + 60))
+          assert_equal([1, 2, 3], metrics[:some_build_duration].sort)
+          assert_equal([0, 1, 1], metrics[:some_build_success_rate].sort)
+          assert_equal([12], metrics[:some_build_mttr])
+        end
+      end
+    end
+  end
+
   def test_no_content_timing_uses_the_attempt_jobs
     assert_equal(17, duration_from_response(204))
   end
