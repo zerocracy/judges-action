@@ -9,18 +9,20 @@ require 'fbe/octo'
 require 'fbe/who'
 require 'octokit'
 require_relative '../../lib/issue_was_lost'
+require_relative '../../lib/pull_repair'
 
 Fbe.consider(
   "(and
     (eq what 'pull-was-opened')
     (absent branch)
-    (absent stale)
+    (or (absent stale) (eq stale 'branch'))
     (absent tombstone)
     (absent done)
     (exists issue)
     (exists repository)
     (eq where 'github'))"
 ) do |f|
+  next unless Jp.repairable?(f, 'branch')
   repo =
     begin
       Fbe.octo.repo_name_by_id(f.repository)
@@ -56,12 +58,11 @@ Fbe.consider(
       next
     end
   ref = json.dig(:head, :ref)
+  Jp.repair(f, 'branch', ref)
   if ref.nil?
-    f.stale = 'branch'
     $loog.info("Branch is lost in #{Fbe.issue(f)}")
   else
-    f.branch = ref
-    $loog.info("Branch is found in #{Fbe.issue(f)}: #{f.branch}")
+    $loog.info("Branch is found in #{Fbe.issue(f)}: #{ref}")
   end
 end
 
