@@ -51,7 +51,8 @@ Fbe.iterate do
 
   def self.previous(fact)
     Fbe.fb.query(
-      "(and (eq repository #{fact.repository}) (eq what \"#{fact.what}\") (lt when #{fact.when.utc.iso8601}))"
+      "(and (eq where 'github') (eq repository #{fact.repository}) " \
+      "(eq what '#{fact.what}') (lt when #{fact.when.utc.iso8601}))"
     ).each.max_by(&:when)
   end
 
