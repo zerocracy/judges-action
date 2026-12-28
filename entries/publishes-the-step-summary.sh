@@ -10,7 +10,7 @@ source "${SELF}/makes/setup-test-env.sh"
 source "${SELF}/makes/test-common.sh"
 setup_test_env "${SELF}" name
 
-note="earlier step wrote ${name} ÃƒÂ¼nÃƒÂ¯cÃƒÂ¶dÃƒÂ©"
+note="earlier step wrote ${name} ünïcödé"
 echo "${note}" > step.md
 curl() {
   touch "${CURL_MARKER}"
