@@ -213,6 +213,25 @@ class TestIssueWasUnassigned < Jp::Test
     )
   end
 
+  def test_uses_the_first_dated_removal_in_an_incomplete_history
+    fb = Factbase.new
+    start = Time.utc(2026, 3, 2, 12)
+    fb.with(what: 'issue-was-assigned', where: 'github', repository: 42, issue: 44, who: 421, when: start)
+    removal = { event: 'unassigned', assignee: { id: 421 } }
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /user/421' => { id: 421, login: 'alice' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [
+        removal.merge(created_at: nil),
+        removal.merge(created_at: (start + 20).iso8601),
+        removal.merge(created_at: (start - 5).iso8601),
+        removal.merge(created_at: (start + 10).iso8601)
+      ]
+    }
+    scan(fb, routes)
+    assert_equal([start + 10], fb.pick(issue: 44)['unassigned'], 'only the first dated removal after assignment counts')
+  end
+
   def test_rescues_not_found_on_repo_name_lookup
     routes = { 'GET /repositories/42' => [404, { message: 'Not Found' }] }
     fb = Factbase.new

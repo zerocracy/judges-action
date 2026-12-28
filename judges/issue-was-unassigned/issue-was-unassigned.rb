@@ -47,9 +47,9 @@ Fbe.consider(
       end
     event =
       begin
-        Fbe.octo.issue_events(repo, f.issue).sort_by { _1[:created_at] }.find do |e|
-          e[:event] == 'unassigned' && e.dig(:assignee, :id) == f.who && e[:created_at] > f.when
-        end
+        Fbe.octo.issue_events(repo, f.issue).select do |e|
+          e[:event] == 'unassigned' && e.dig(:assignee, :id) == f.who && e[:created_at] && e[:created_at] > f.when
+        end.min_by { _1[:created_at] }
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Not found issue events for issue ##{f.issue} in #{repo}: #{e.message}")
         Jp.issue_was_lost('github', f.repository, f.issue)
