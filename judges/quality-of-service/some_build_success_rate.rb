@@ -37,7 +37,9 @@ def some_build_success_rate(fact)
       )
       next
     end
-    eligible = listing[:workflow_runs].select(&finished)
+    runs = Jp.runs(listing, repo)
+    return {} unless runs
+    eligible = runs.select(&finished)
     eligible.uniq! { |run| run[:id] }
     sample = eligible.first(60)
     branch = repository[:default_branch]
