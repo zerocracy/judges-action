@@ -10,8 +10,9 @@ require_relative '../../lib/cover_qo'
 require_relative '../../lib/incremate'
 
 days = Fbe.pmp.scope.qod_days
-Jp.cover_qo(days)
-Fbe.consider(Jp.qowindows($judge)) do |f|
+today = Jp.today
+Jp.cover_qo(days, today:)
+Fbe.consider(Jp.qowindows($judge, today)) do |f|
   Jp.incremate(f, __dir__, 'total', avoid_duplicate: true)
 end
 Fbe.octo.print_trace!

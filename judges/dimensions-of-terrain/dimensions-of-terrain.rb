@@ -15,7 +15,8 @@ f = Fbe.fb.query(
     (eq what '#{$judge}')
     (absent stale)
     (absent tombstone)
-    (gt when (minus (to_time '#{today.utc.iso8601}') '1 days')))"
+    (gt when (minus (to_time '#{today.utc.iso8601(9)}') '1 days'))
+    (lte when (to_time '#{today.utc.iso8601(9)}')))"
 ).each.first
 if f.nil?
   f = Fbe.fb.insert
