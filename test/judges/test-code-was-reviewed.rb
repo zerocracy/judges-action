@@ -89,6 +89,28 @@ class TestCodeWasReviewed < Jp::Test
     )
   end
 
+  def test_a_review_before_opening_cannot_displace_a_later_submission_by_the_same_person
+    opened = Time.utc(2025, 9, 1, 8)
+    @routes['GET /repositories/42'] = { id: 42, full_name: 'foo/foo' }
+    @routes['GET /repos/foo/foo/pulls/44'] = { number: 44, user: { id: 421 }, created_at: opened }
+    @routes['GET /repos/foo/foo/pulls/44/reviews?per_page=100'] = [
+      { id: 1, user: { id: 422 }, state: 'APPROVED', submitted_at: opened - 3600 },
+      { id: 2, user: { id: 423 }, state: 'APPROVED', submitted_at: opened - 1 },
+      { id: 3, user: { id: 424 }, state: 'APPROVED', submitted_at: opened },
+      { id: 4, user: { id: 422 }, state: 'APPROVED', submitted_at: opened + 60 }
+    ]
+    @routes['GET /repos/foo/foo/issues/44/comments?per_page=100'] = []
+    (1..4).each { |id| @routes["GET /repos/foo/foo/pulls/44/reviews/#{id}/comments?per_page=100"] = [] }
+    (421..424).each { |id| @routes["GET /user/#{id}"] = { id:, login: "user#{id}" } }
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-merged', repository: 42, issue: 44, where: 'github')
+    run_judge(fb)
+    reviews = fb.query("(eq what 'code-was-reviewed')").each.sort_by(&:who)
+    assert_equal([[422, 60], [424, 0]], reviews.map { |r| [r.who, r.seconds] })
+    assert_equal([opened + 60, opened], reviews.map(&:when))
+    assert(fb.one?(what: 'pull-was-merged', issue: 44, reviews: 2), 'only reviewers with usable submissions count')
+  end
+
   def test_counts_only_the_comments_that_people_made
     @routes['GET /repositories/42'] = { id: 42, full_name: 'foo/foo' }
     @routes['GET /repos/foo/foo/pulls/50'] = {
