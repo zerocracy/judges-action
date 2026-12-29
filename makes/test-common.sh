@@ -14,18 +14,23 @@ run_entry_script() {
     local expected_result=$2
     shift 2
 
-    set +e
-    env "$@" "${self}/entry.sh" 2>&1 | tee log.txt
-    local exit_code=$?
-    set -e
+    local -a status
+    {
+        env "$@" "${self}/entry.sh" 2>&1 | tee log.txt
+        status=("${PIPESTATUS[@]}")
+    } || return 1
+    if [ "${status[1]}" -ne 0 ]; then
+        die "Could not capture the entry output in log.txt"
+    fi
+    local exit_code=${status[0]}
 
     if [ "$expected_result" = "success" ]; then
-        if [ $exit_code -ne 0 ]; then
+        if [ "$exit_code" -ne 0 ]; then
             die "judges-action script failed with exit code $exit_code, but should succeed" \
               "Check log.txt for details of the failure"
         fi
     elif [ "$expected_result" = "failure" ]; then
-        if [ $exit_code -eq 0 ]; then
+        if [ "$exit_code" -eq 0 ]; then
             die "judges-action script succeeded when it should have failed" \
               "Expected: script to exit with non-zero code"
         fi
@@ -36,7 +41,7 @@ run_entry_script() {
 # Usage: factbase_exists <name> [error_message]
 factbase_exists() {
     local name=$1
-    test -e "${name}.fb" || die "Expected factbase file '${name}.fb' was not created" "${2:-}"
+    test -f "${name}.fb" || die "Expected factbase file '${name}.fb' was not created" "${2:-}"
 }
 
 # Check that a pattern exists in the log
@@ -86,7 +91,7 @@ log_not_contains() {
 # Usage: file_exists <filename> [error_message]
 file_exists() {
     local file=$1
-    test -e "${file}" || die "Expected file '$file' was not created" "${2:-}"
+    test -f "${file}" || die "Expected file '$file' was not created" "${2:-}"
 }
 
 # Exit with formatted error message
