@@ -2246,10 +2246,10 @@ class TestQualityOfService < Jp::Test
     $global = {}
     $loog = Loog::NULL
     $options = Judges::Options.new({ 'bots' => 'rultor' })
-    rate_limit_up
     merged = Time.utc(2026, 11, 2, 8, 23, 3)
     repo = 'foo/foo'
-    api = "https://api.github.com/repos/#{repo}"
+    api = "/repos/#{repo}"
+    routes = {}
     author = { id: 1, login: 'author', type: 'User' }
     human = { id: 2, login: 'reviewer', type: 'User' }
     other = { id: 3, login: 'maintainer', type: 'User' }
@@ -2261,44 +2261,42 @@ class TestQualityOfService < Jp::Test
     pulls.each do |pull|
       number = pull[:number]
       reviews = number == 20 ? [{ user: human, submitted_at: (merged - 60).iso8601 }] : []
-      stub_github("#{api}/pulls/#{number}/reviews?per_page=100", body: reviews)
-      stub_github("#{api}/pulls/#{number}/comments?per_page=100", body: [])
+      routes["GET #{api}/pulls/#{number}/reviews?per_page=100"] = reviews
+      routes["GET #{api}/pulls/#{number}/comments?per_page=100"] = []
     end
     comment = { user: other, created_at: (merged - 1).iso8601 }
-    stub_github("#{api}/issues/2615/comments?per_page=100", body: [comment])
+    routes["GET #{api}/issues/2615/comments?per_page=100"] = [comment]
     second = "#{api}/issues/20/comments?page=2&per_page=100"
-    stub_github(
-      "#{api}/issues/20/comments?per_page=100",
-      body: Array.new(97, comment.merge(user: human)) + [author, nil, ghost].map { |user| comment.merge(user:) },
-      headers: {
-        'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '999', 'Link' => "<#{second}>; rel=\"next\""
-      }
-    )
-    stub_github(
-      second,
-      body: [
-        comment.merge(created_at: merged.iso8601), comment.merge(created_at: merged.iso8601),
-        comment.merge(user: { id: 4, login: 'builder[bot]', type: 'Bot' }),
-        comment.merge(user: { id: 5, login: 'Rultor', type: 'User' }),
-        comment.merge(user: { id: 6, login: 'late', type: 'User' }, created_at: (merged + 1).iso8601)
-      ]
-    )
-    stub_github("#{api}/issues/22/comments?per_page=100", body: { message: 'Forbidden' }, status: 403)
+    first = Array.new(97, comment.merge(user: human)) + [author, nil, ghost].map { |user| comment.merge(user:) }
+    routes["GET #{second}"] = [
+      comment.merge(created_at: merged.iso8601), comment.merge(created_at: merged.iso8601),
+      comment.merge(user: { id: 4, login: 'builder[bot]', type: 'Bot' }),
+      comment.merge(user: { id: 5, login: 'Rultor', type: 'User' }),
+      comment.merge(user: { id: 6, login: 'late', type: 'User' }, created_at: (merged + 1).iso8601)
+    ]
+    routes["GET #{api}/issues/22/comments?per_page=100"] = [403, { message: 'Forbidden' }]
     window = Struct.new(:since, :when).new(merged - 60, merged)
-    Fbe.stub(:unmask_repos, ->(&block) { block.call(repo) }) do
-      Jp.stub(:qosearch, { items: pulls }) do
-        metrics = some_review_time(window)
-        assert_equal([1, 2, 0], metrics[:some_reviewers_per_pull])
-        assert_equal([0, 1, 0, 0], metrics[:some_reviews_per_pull])
-        assert_equal([0, 0, 0, 0], metrics[:some_review_size])
-        assert_equal([60], metrics[:some_review_time])
-        [window.since - 1, window.when + 1, nil].each do |stamp|
-          assert_empty(Jp.commenters(repo, pulls.first.merge(number: 23, pull_request: { merged_at: stamp }), window))
+    requests =
+      with_github(routes) do |uri|
+        link = { 'Link' => "<#{uri}#{second}>; rel=\"next\"" }
+        routes["GET #{api}/issues/20/comments?per_page=100"] = [200, first, link]
+        Fbe.stub(:unmask_repos, ->(&block) { block.call(repo) }) do
+          Jp.stub(:qosearch, { items: pulls }) do
+            metrics = some_review_time(window)
+            assert_equal([1, 2, 0], metrics[:some_reviewers_per_pull])
+            assert_equal([0, 1, 0, 0], metrics[:some_reviews_per_pull])
+            assert_equal([0, 0, 0, 0], metrics[:some_review_size])
+            assert_equal([60], metrics[:some_review_time])
+            [window.since - 1, window.when + 1, nil].each do |stamp|
+              outside = pulls.first.merge(number: 23, pull_request: { merged_at: stamp })
+              assert_empty(Jp.commenters(repo, outside, window))
+            end
+          end
         end
       end
-    end
-    assert_requested(:get, second, times: 1)
-    [21, 23].each { |number| assert_not_requested(:get, "#{api}/issues/#{number}/comments?per_page=100") }
+    assert_equal(1, requests.count("GET #{second}"))
+    assert_includes(requests, "GET #{api}/issues/22/comments?per_page=100")
+    [21, 23].each { |number| refute_includes(requests, "GET #{api}/issues/#{number}/comments?per_page=100") }
   end
 
   def test_some_pull_hoc_size_handles_nil_additions_or_deletions
