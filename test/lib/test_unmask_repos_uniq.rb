@@ -6,23 +6,25 @@
 require 'judges/options'
 require 'loog'
 require_relative '../../lib/patches/unmask_repos'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestUnmaskReposUniq < Jp::Test
   def test_yields_a_pinned_repository_once
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/orgs/foo/repos?per_page=100&type=all',
-      body: [{ full_name: 'foo/first' }, { full_name: 'foo/second' }]
-    )
-    stub_github('https://api.github.com/repos/foo/first', body: { full_name: 'foo/first', archived: false })
-    stub_github('https://api.github.com/repos/foo/second', body: { full_name: 'foo/second', archived: false })
     $loog = Loog::NULL
+    repositories =
+      Jp::FakeGithub.new(
+        'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } },
+        'GET /orgs/foo/repos?per_page=100&type=all' => [{ full_name: 'foo/first' }, { full_name: 'foo/second' }],
+        'GET /repos/foo/first' => { full_name: 'foo/first', archived: false },
+        'GET /repos/foo/second' => { full_name: 'foo/second', archived: false }
+      ).run do
+        Fbe.unmask_repos(
+          options: Judges::Options.new({ 'repositories' => 'foo/*,foo/first' }), global: {}, loog: Loog::NULL
+        ).sort
+      end
     assert_equal(
-      %w[foo/first foo/second],
-      Fbe.unmask_repos(
-        options: Judges::Options.new({ 'repositories' => 'foo/*,foo/first' }), global: {}, loog: Loog::NULL
-      ).sort,
+      %w[foo/first foo/second], repositories,
       'a repository matched by a wildcard and pinned by name cannot appear twice'
     )
   end
