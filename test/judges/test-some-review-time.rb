@@ -40,7 +40,7 @@ class TestSomeReviewTime < Jp::Test
     assert_empty(review_times(Time.parse('2025-01-11 12:00:00 UTC')))
   end
 
-  def test_counts_only_comments_left_by_human_reviewers
+  def test_counts_only_human_reviewer_comments_at_or_before_the_cutoff
     fact = Factbase.new.insert
     fact.since = Time.parse('2025-01-01 00:00:00 UTC')
     fact.when = Time.parse('2025-02-01 00:00:00 UTC')
@@ -50,6 +50,7 @@ class TestSomeReviewTime < Jp::Test
     author = { id: 3, login: 'author', type: 'User' }
     human = { id: 7, login: 'reviewer', type: 'User' }
     bot = { id: 9, login: 'coderabbit', type: 'Bot' }
+    ghost = { id: 10_137, login: 'ghost', type: 'User' }
     found = {
       items: [
         {
@@ -69,17 +70,22 @@ class TestSomeReviewTime < Jp::Test
         'GET /repos/foo/foo/pulls/10/comments?per_page=100' => [
           200,
           [
-            { id: 100, user: human, body: 'Please rename this.' },
-            { id: 101, user: author, body: 'Done.' },
-            { id: 102, user: bot, body: 'Summary by CodeRabbit ...' },
-            { id: 103, user: bot, body: 'Potential issue ...' }
+            { id: 100, user: human, body: 'Please rename this.', created_at: '2025-01-15T00:00:00Z' },
+            { id: 101, user: human, body: 'At the cutoff.', created_at: '2025-02-01T00:00:00Z' },
+            { id: 102, user: human, body: 'After the cutoff.', created_at: '2025-02-01T00:00:01Z' },
+            { id: 103, user: author, body: 'Done.', created_at: '2025-01-15T00:00:00Z' },
+            { id: 104, user: bot, body: 'Summary by CodeRabbit ...', created_at: '2025-01-15T00:00:00Z' },
+            { id: 105, user: human, body: 'No date.' },
+            { id: 106, user: nil, body: 'Deleted user.', created_at: '2025-01-15T00:00:00Z' },
+            { id: 107, user: ghost, body: 'Ghost user.', created_at: '2025-01-15T00:00:00Z' }
           ]
         ]
       ).run { Jp.stub(:qosearch, found) { some_review_time(fact) } }
     assert_equal(
       {
         some_review_time: [86_400],
-        some_review_size: [1],
+        some_time_to_first_review: [],
+        some_review_size: [2],
         some_reviewers_per_pull: [1],
         some_reviews_per_pull: [1]
       },
@@ -91,22 +97,33 @@ class TestSomeReviewTime < Jp::Test
     assert_equal([1.75], review_times(Time.parse('2025-01-10 11:59:58.25 UTC')))
   end
 
+  def test_first_review_wait_retains_fractional_seconds
+    assert_equal([7200.25], review_times(Time.parse('2025-01-10 10:00:00.25 UTC'), metric: :some_time_to_first_review))
+  end
+
+  def test_first_review_wait_skips_missing_or_inconsistent_opening_dates
+    submitted = Time.utc(2025, 1, 10, 10)
+    assert_empty(review_times(submitted, opened: nil, metric: :some_time_to_first_review))
+    assert_empty(review_times(submitted, opened: submitted + 1, metric: :some_time_to_first_review))
+  end
+
   private
 
-  def review_times(submitted)
+  def review_times(submitted, opened: Time.utc(2025, 1, 10, 8), metric: :some_review_time)
     fact = Factbase.new.insert
     fact.since = Time.parse('2025-01-01 00:00:00 UTC')
     fact.when = Time.parse('2025-02-01 00:00:00 UTC')
     $global = {}
     $loog = Loog::NULL
     $options = Judges::Options.new({ 'repositories' => 'foo/foo' })
-    found = { items: [{ id: 1, number: 10, pull_request: { merged_at: Time.parse('2025-01-10 12:00:00 UTC') } }] }
+    pull = { id: 1, number: 10, created_at: opened, pull_request: { merged_at: Time.utc(2025, 1, 10, 12) } }
+    found = { items: [pull] }
     Jp::FakeGithub.new(
       'GET /rate_limit' => { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/pulls/10/reviews?per_page=100' =>
         [200, [{ id: 7, user: { id: 1 }, submitted_at: submitted.utc.iso8601(3) }]],
       'GET /repos/foo/foo/pulls/10/comments?per_page=100' => [200, []]
-    ).run { Jp.stub(:qosearch, found) { some_review_time(fact)[:some_review_time] } }
+    ).run { Jp.stub(:qosearch, found) { some_review_time(fact)[metric] } }
   end
 end

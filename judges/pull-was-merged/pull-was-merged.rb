@@ -95,7 +95,11 @@ Fbe.iterate do
     end
     actor =
       begin
-        Fbe.octo.issue(repo, issue)[:closed_by]
+        if json[:merged_at] && json.dig(:merged_by, :id)
+          json[:merged_by]
+        else
+          Fbe.octo.issue(repo, issue)[:closed_by]
+        end
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("The issue ##{issue} doesn't exist in #{repo}: #{e.message}")
         Jp.issue_was_lost('github', repository, issue)
@@ -145,9 +149,10 @@ Fbe.iterate do
       end
     stats =
       begin
-        Jp.comments_info(json).merge(
+        comments = nil
+        Jp.comments_info(json) { |items| comments = items }.merge(
           Jp.fetch_workflows(json),
-          suggestions: Jp.count_suggestions(repo, issue, json.dig(:user, :id), reviews)
+          suggestions: Jp.count_suggestions(repo, issue, json.dig(:user, :id), reviews, comments:)
         )
       rescue Octokit::Forbidden
         next issue
