@@ -6,14 +6,36 @@
 require 'factbase'
 require 'fbe/github_graph'
 require 'fbe/unmask_repos'
-require 'json'
 require 'judges/options'
 require 'loog'
+require 'uri'
 require_relative '../../lib/patches/unmask_repos'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestQuantityOfDeliverables < Jp::Test
   using SmartFactbase
+
+  def with_github(routes, remaining: nil, &)
+    quota =
+      if remaining
+        { rate: { remaining: } }
+      else
+        { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000, limit: 1000 } }
+      end
+    routes = routes.merge('GET /rate_limit' => quota)
+    server = Jp::FakeGithub.new(routes)
+    begin
+      server.run(&)
+    ensure
+      assert_empty(server.requests - routes.keys)
+    end
+  end
+
+  def runs_path(repo, since, upper)
+    query = URI.encode_www_form(created: "#{since}..#{upper}", per_page: 1)
+    "GET /repos/#{repo}/actions/runs?#{query}"
+  end
 
   def reviewgraph(repo, call, err)
     graph = Fbe::Graph::Fake.new
@@ -44,13 +66,9 @@ class TestQuantityOfDeliverables < Jp::Test
   end
 
   def directreviews(repos, graph)
-    WebMock.disable_net_connect!
-    rate_limit_up
+    routes = {}
     repos.each_with_index do |repo, idx|
-      stub_github(
-        "https://api.github.com/repos/#{repo}",
-        body: { id: 100 + idx, full_name: repo, open_issues: 0, archived: false, size: 100 }
-      )
+      routes["GET /repos/#{repo}"] = { id: 100 + idx, full_name: repo, open_issues: 0, archived: false, size: 100 }
     end
     $global = {}
     $local = {}
@@ -64,27 +82,19 @@ class TestQuantityOfDeliverables < Jp::Test
     fact.when = Time.parse('2025-10-06 21:00:00 UTC')
     Fbe.stub(:github_graph, graph) do
       load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_reviews_submitted.rb'))
-      total_reviews_submitted(fact)
+      with_github(routes) { total_reviews_submitted(fact) }
     end
   end
 
-  def test_counts_commits
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 10 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-07-11T21:00:00Z..2024-08-12T21:00:00Z&per_page=1',
-      body: { total_count: 0, workflow_runs: [] }
-    )
+  def test_counts_commits_with_zero_repository_size
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 0 },
+      runs_path('foo/foo', '2024-07-11T21:00:00Z', '2024-08-12T21:00:00Z') => { total_count: 0, workflow_runs: [] }
+    }
     fb = Factbase.new
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-08-12 21:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query("(eq what 'quantity-of-deliverables')").each.to_a
         assert_equal(29, f.first.total_commits_pushed)
         assert_equal(1857, f.first.total_hoc_committed)
@@ -95,22 +105,16 @@ class TestQuantityOfDeliverables < Jp::Test
   end
 
   def test_processes_empty_repository
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 0 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-07-11T21:00:00Z..2024-08-12T21:00:00Z&per_page=1',
-      body: { total_count: 0, workflow_runs: [] }
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 0 },
+      runs_path('foo/foo', '2024-07-11T21:00:00Z', '2024-08-12T21:00:00Z') => { total_count: 0, workflow_runs: [] }
+    }
     fb = Factbase.new
-    Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
+    graph = Fbe::Graph::Fake.new
+    graph.define_singleton_method(:total_commits_pushed) { |*| { 'commits' => 0, 'hoc' => 0 } }
+    Fbe.stub(:github_graph, graph) do
       Time.stub(:now, Time.parse('2024-08-12 21:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query("(eq what 'quantity-of-deliverables')").each.to_a
         assert_equal(0, f.first.total_commits_pushed)
         assert_equal(0, f.first.total_hoc_committed)
@@ -121,14 +125,11 @@ class TestQuantityOfDeliverables < Jp::Test
   end
 
   def test_total_commits_pushed_skips_unavailable
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/missing', status: 404, body: { message: 'Not Found' })
-    stub_github('https://api.github.com/repos/foo/blocked', status: 403, body: { message: 'Forbidden' })
-    stub_github(
-      'https://api.github.com/repos/foo/good',
-      body: { id: 42, full_name: 'foo/good', open_issues: 0, size: 100 }
-    )
+    routes = {
+      'GET /repos/foo/missing' => [404, { message: 'Not Found' }],
+      'GET /repos/foo/blocked' => [403, { message: 'Forbidden' }],
+      'GET /repos/foo/good' => { id: 42, full_name: 'foo/good', open_issues: 0, size: 100 }
+    }
     graph = Object.new
     graph.define_singleton_method(:total_commits_pushed) do |_owner, name, _since|
       { 'commits' => name.length, 'hoc' => name.length * 100 }
@@ -143,19 +144,17 @@ class TestQuantityOfDeliverables < Jp::Test
     Fbe.stub(:unmask_repos, unmask) do
       Fbe.stub(:github_graph, graph) do
         load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_commits_pushed.rb'))
-        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, total_commits_pushed(fact))
+        result = with_github(routes) { total_commits_pushed(fact) }
+        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, result)
       end
     end
   end
 
-  def test_total_commits_pushed_skips_nil_size
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/nosize', body: { id: 42, full_name: 'foo/nosize', open_issues: 0 })
-    stub_github(
-      'https://api.github.com/repos/foo/good',
-      body: { id: 43, full_name: 'foo/good', open_issues: 0, size: 100 }
-    )
+  def test_total_commits_pushed_includes_repositories_without_size
+    routes = {
+      'GET /repos/foo/nosize' => { id: 42, full_name: 'foo/nosize', open_issues: 0 },
+      'GET /repos/foo/good' => { id: 43, full_name: 'foo/good', open_issues: 0, size: 100 }
+    }
     graph = Object.new
     graph.define_singleton_method(:total_commits_pushed) do |_owner, name, _since|
       { 'commits' => name.length, 'hoc' => name.length * 100 }
@@ -170,19 +169,16 @@ class TestQuantityOfDeliverables < Jp::Test
     Fbe.stub(:unmask_repos, unmask) do
       Fbe.stub(:github_graph, graph) do
         load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_commits_pushed.rb'))
-        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, total_commits_pushed(fact))
+        result = with_github(routes) { total_commits_pushed(fact) }
+        assert_equal({ total_commits_pushed: 10, total_hoc_committed: 1000 }, result)
       end
     end
   end
 
   def test_total_commits_pushed_skips_graph_failures
-    WebMock.disable_net_connect!
-    rate_limit_up
+    routes = {}
     %w[bad good].each do |name|
-      stub_github(
-        "https://api.github.com/repos/foo/#{name}",
-        body: { id: 42, full_name: "foo/#{name}", open_issues: 0, size: 100 }
-      )
+      routes["GET /repos/foo/#{name}"] = { id: 42, full_name: "foo/#{name}", open_issues: 0, size: 100 }
     end
     graph = Object.new
     graph.define_singleton_method(:total_commits_pushed) do |owner, name, _since|
@@ -200,22 +196,14 @@ class TestQuantityOfDeliverables < Jp::Test
     Fbe.stub(:unmask_repos, unmask) do
       Fbe.stub(:github_graph, graph) do
         load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_commits_pushed.rb'))
-        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, total_commits_pushed(fact))
+        result = with_github(routes) { total_commits_pushed(fact) }
+        assert_equal({ total_commits_pushed: 4, total_hoc_committed: 400 }, result)
       end
     end
   end
 
   def test_total_commits_pushed_keeps_code_errors
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/repos/foo/bad',
-      body: { id: 42, full_name: 'foo/bad', open_issues: 0, size: 100 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 44, full_name: 'foo/foo', open_issues: 0, archived: false, size: 100 }
-    )
+    routes = { 'GET /repos/foo/bad' => { id: 42, full_name: 'foo/bad', open_issues: 0, size: 100 } }
     graph = Object.new
     graph.define_singleton_method(:total_commits_pushed) do |_owner, _name, _since|
       raise(NoMethodError, 'unexpected')
@@ -230,24 +218,16 @@ class TestQuantityOfDeliverables < Jp::Test
     Fbe.stub(:unmask_repos, unmask) do
       Fbe.stub(:github_graph, graph) do
         load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_commits_pushed.rb'))
-        assert_raises(NoMethodError) { total_commits_pushed(fact) }
+        assert_raises(NoMethodError) { with_github(routes) { total_commits_pushed(fact) } }
       end
     end
   end
 
   def test_total_releases_published
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=1',
-      body: { total_count: 0, workflow_runs: [] }
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 },
+      runs_path('foo/foo', '2024-08-02T21:00:00Z', '2024-08-09T21:00:00Z') => { total_count: 0, workflow_runs: [] }
+    }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -255,7 +235,7 @@ class TestQuantityOfDeliverables < Jp::Test
     f.qod_days = 7
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query('(eq what "quantity-of-deliverables")').each.first
         assert_equal(Time.parse('2024-08-03 00:00:00 +03:00'), f.since)
         assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
@@ -265,21 +245,10 @@ class TestQuantityOfDeliverables < Jp::Test
   end
 
   def test_total_reviews_submitted
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2025-09-29T21:00:00Z..2025-10-06T21:00:00Z&per_page=1',
-      body: {
-        total_count: 0,
-        workflow_runs: []
-      }
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 },
+      runs_path('foo/foo', '2025-09-29T21:00:00Z', '2025-10-06T21:00:00Z') => { total_count: 0, workflow_runs: [] }
+    }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -287,7 +256,7 @@ class TestQuantityOfDeliverables < Jp::Test
     f.qod_days = 7
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2025-10-06 21:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query('(eq what "quantity-of-deliverables")').each.first
         assert_equal(Time.parse('2025-09-30 00:00:00 +03:00'), f.since)
         assert_equal(Time.parse('2025-10-06 21:00:00 UTC'), f.when)
@@ -296,22 +265,34 @@ class TestQuantityOfDeliverables < Jp::Test
     end
   end
 
+  def test_total_reviews_submitted_counts_pulls_on_the_next_page
+    graph = Fbe::Graph::Fake.new
+    pages = {
+      nil => { 'pulls_with_reviews' => [{ 'number' => 20 }], 'has_next_page' => true, 'next_cursor' => 'next' },
+      'next' => { 'pulls_with_reviews' => [{ 'number' => 21 }], 'has_next_page' => false }
+    }
+    graph.define_singleton_method(:pull_requests_with_reviews) do |_owner, _name, _since, cursor:|
+      pages.delete(cursor) { raise(KeyError, "Unexpected pull-request cursor #{cursor.inspect}") }
+    end
+    submitted = { 20 => [Time.utc(2025, 10, 1)], 21 => [Time.utc(2025, 10, 2), Time.utc(2025, 10, 3)] }
+    author = { 'login' => 'reviewer', '__typename' => 'User' }
+    graph.define_singleton_method(:pull_request_reviews) do |_owner, _name, pulls:|
+      pulls.map do |number, _|
+        {
+          'number' => number,
+          'reviews' => submitted.fetch(number).map { |time| { 'submitted_at' => time, 'author' => author } },
+          'reviews_has_next_page' => false
+        }
+      end
+    end
+    assert_equal({ total_reviews_submitted: 3 }, directreviews(['foo/paged'], graph))
+  end
+
   def test_total_reviews_submitted_excludes_after
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2025-09-26T00:00:00Z..2025-10-03T00:00:00Z&per_page=1',
-      body: {
-        total_count: 0,
-        workflow_runs: []
-      }
-    )
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 },
+      runs_path('foo/foo', '2025-09-26T00:00:00Z', '2025-10-03T00:00:00Z') => { total_count: 0, workflow_runs: [] }
+    }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -319,7 +300,7 @@ class TestQuantityOfDeliverables < Jp::Test
     f.qod_days = 7
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2025-10-03 00:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query('(eq what "quantity-of-deliverables")').each.first
         assert_equal(
           2, f.total_reviews_submitted,
@@ -361,23 +342,43 @@ class TestQuantityOfDeliverables < Jp::Test
     )
   end
 
+  def test_discards_a_repository_when_its_pull_page_returns_no_next_cursor
+    graph = Fbe::Graph::Fake.new
+    original = graph.method(:pull_requests_with_reviews)
+    calls = 0
+    graph.define_singleton_method(:pull_requests_with_reviews) do |owner, name, since, cursor:|
+      page = original.call(owner, name, since, cursor:)
+      next page unless name == 'bad'
+      calls += 1
+      raise(RuntimeError, 'the pull page was read twice') if calls > 1
+      page.merge('has_next_page' => true, 'next_cursor' => nil)
+    end
+    assert_equal({ total_reviews_submitted: 4 }, directreviews(%w[foo/bad foo/good], graph))
+  end
+
+  def test_discards_a_repository_when_its_review_cursor_repeats
+    graph = Fbe::Graph::Fake.new
+    original = graph.method(:pull_request_reviews)
+    calls = 0
+    graph.define_singleton_method(:pull_request_reviews) do |owner, name, pulls:|
+      page = original.call(owner, name, pulls:)
+      next page unless name == 'bad'
+      calls += 1
+      raise(RuntimeError, 'the stalled review page was read again') if calls > 2
+      page.map { |p| p.merge('reviews_has_next_page' => true, 'reviews_next_cursor' => 'same') }
+    end
+    assert_equal({ total_reviews_submitted: 4 }, directreviews(%w[foo/bad foo/good], graph))
+  end
+
   def test_total_reviews_submitted_keeps_code_errors
     graph = reviewgraph('foo/bad', :pulls, NoMethodError.new('bad fake'))
     assert_raises(NoMethodError) { directreviews(%w[foo/bad], graph) }
   end
 
   def test_quantity_of_deliverables_total_builds_ran
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      { body: '{"rate":{"remaining":222}}', headers: { 'X-RateLimit-Remaining' => '222' } }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/actions/runs?created=2024-08-02T21:00:00Z..2024-08-09T21:00:00Z&per_page=1',
-      body: {
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 },
+      runs_path('foo/foo', '2024-08-02T21:00:00Z', '2024-08-09T21:00:00Z') => {
         total_count: 3,
         workflow_runs: [
           {
@@ -391,7 +392,7 @@ class TestQuantityOfDeliverables < Jp::Test
           }
         ]
       }
-    )
+    }
     fb = Factbase.new
     f = fb.insert
     f.what = 'pmp'
@@ -399,7 +400,7 @@ class TestQuantityOfDeliverables < Jp::Test
     f.qod_days = 7
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes, remaining: 222) { load_it('quantity-of-deliverables', fb) }
         f = fb.query('(eq what "quantity-of-deliverables")').each.first
         assert_equal(Time.parse('2024-08-03 00:00:00 +03:00'), f.since)
         assert_equal(Time.parse('2024-08-09 21:00:00 UTC'), f.when)
@@ -409,12 +410,9 @@ class TestQuantityOfDeliverables < Jp::Test
   end
 
   def test_dont_report_total_when_forbidden
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/repos/foo/blocked/actions/runs?created=2025-10-01T00:00:00Z..2025-10-06T00:00:00Z&per_page=1',
-      status: 403, body: { message: 'Forbidden' }
-    )
+    routes = {
+      runs_path('foo/blocked', '2025-10-01T00:00:00Z', '2025-10-06T00:00:00Z') => [403, { message: 'Forbidden' }]
+    }
     fact = Object.new
     fact.define_singleton_method(:since) { Time.parse('2025-10-01 00:00:00 UTC') }
     fact.define_singleton_method(:when) { Time.parse('2025-10-06 00:00:00 UTC') }
@@ -424,23 +422,18 @@ class TestQuantityOfDeliverables < Jp::Test
     $options = Judges::Options.new({ 'repositories' => 'foo/blocked' })
     Fbe.stub(:unmask_repos, ['foo/blocked']) do
       load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_builds_ran.rb'))
-      assert_empty(total_builds_ran(fact), 'forbidden repository is reported as a total instead of being omitted')
+      result = with_github(routes) { total_builds_ran(fact) }
+      assert_empty(result, 'forbidden repository is reported as a total instead of being omitted')
     end
   end
 
   def test_dont_report_total_when_one_repo_forbidden
-    WebMock.disable_net_connect!
-    rate_limit_up
     seed = Random.new_seed
     runs = Random.new(seed).rand(1..999)
-    stub_github(
-      'https://api.github.com/repos/foo/good/actions/runs?created=2025-10-01T00:00:00Z..2025-10-06T00:00:00Z&per_page=1',
-      body: { total_count: runs, workflow_runs: [] }
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/blocked/actions/runs?created=2025-10-01T00:00:00Z..2025-10-06T00:00:00Z&per_page=1',
-      status: 403, body: { message: 'Forbidden' }
-    )
+    routes = {
+      runs_path('foo/good', '2025-10-01T00:00:00Z', '2025-10-06T00:00:00Z') => { total_count: runs, workflow_runs: [] },
+      runs_path('foo/blocked', '2025-10-01T00:00:00Z', '2025-10-06T00:00:00Z') => [403, { message: 'Forbidden' }]
+    }
     fact = Object.new
     fact.define_singleton_method(:since) { Time.parse('2025-10-01 00:00:00 UTC') }
     fact.define_singleton_method(:when) { Time.parse('2025-10-06 00:00:00 UTC') }
@@ -450,17 +443,15 @@ class TestQuantityOfDeliverables < Jp::Test
     $options = Judges::Options.new({ 'repositories' => 'foo/good,foo/blocked' })
     Fbe.stub(:unmask_repos, %w[foo/good foo/blocked]) do
       load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_builds_ran.rb'))
-      assert_equal({ total_builds_ran: runs }, total_builds_ran(fact))
+      result = with_github(routes) { total_builds_ran(fact) }
+      assert_equal({ total_builds_ran: runs }, result)
     end
   end
 
   def test_dont_report_total_when_runs_are_absent
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/repos/foo/gone/actions/runs?created=2025-10-01T00:00:00Z..2025-10-06T00:00:00Z&per_page=1',
-      status: 404, body: { message: 'Not Found' }
-    )
+    routes = {
+      runs_path('foo/gone', '2025-10-01T00:00:00Z', '2025-10-06T00:00:00Z') => [404, { message: 'Not Found' }]
+    }
     fact = Object.new
     fact.define_singleton_method(:since) { Time.parse('2025-10-01 00:00:00 UTC') }
     fact.define_singleton_method(:when) { Time.parse('2025-10-06 00:00:00 UTC') }
@@ -470,29 +461,19 @@ class TestQuantityOfDeliverables < Jp::Test
     $options = Judges::Options.new({ 'repositories' => 'foo/gone' })
     Fbe.stub(:unmask_repos, ['foo/gone']) do
       load(File.join(__dir__, '../../judges/quantity-of-deliverables/total_builds_ran.rb'))
-      assert_empty(total_builds_ran(fact), 'unreadable repository is reported as a total instead of being omitted')
+      result = with_github(routes) { total_builds_ran(fact) }
+      assert_empty(result, 'unreadable repository is reported as a total instead of being omitted')
     end
   end
 
   def test_quantity_of_deliverables_fix_gap
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github(
-      'https://api.github.com/repos/foo/foo',
-      body: { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 }
-    )
+    routes = { 'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo', open_issues: 0, size: 100 } }
     [
       %w[2025-09-01T15:00:00Z 2025-09-05T15:00:00Z],
       %w[2025-09-05T15:00:00Z 2025-09-15T15:00:00Z],
       %w[2025-09-15T15:00:00Z 2025-09-25T15:00:00Z]
     ].each do |since, upper|
-      stub_github(
-        "https://api.github.com/repos/foo/foo/actions/runs?created=#{since}..#{upper}&per_page=1",
-        body: {
-          total_count: 0,
-          workflow_runs: []
-        }
-      )
+      routes[runs_path('foo/foo', since, upper)] = { total_count: 0, workflow_runs: [] }
     end
     fb = Factbase.new
     f = fb.insert
@@ -508,7 +489,7 @@ class TestQuantityOfDeliverables < Jp::Test
     )
     Fbe.stub(:github_graph, Fbe::Graph::Fake.new) do
       Time.stub(:now, Time.parse('2025-09-20 15:00:00 UTC')) do
-        load_it('quantity-of-deliverables', fb)
+        with_github(routes) { load_it('quantity-of-deliverables', fb) }
         assert(
           fb.one?(
             what: 'quantity-of-deliverables',
