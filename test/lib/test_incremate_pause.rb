@@ -6,15 +6,11 @@
 require 'factbase'
 require 'judges/options'
 require_relative '../../lib/incremate'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestIncrematePause < Minitest::Test
   def test_stops_when_the_pause_has_eaten_the_deadline
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::NULL
@@ -29,7 +25,9 @@ class TestIncrematePause < Minitest::Test
       end
       time = Time.now - 8
       f = Factbase.new.insert
-      Jp.incremate(f, dir, 'some', avoid_duplicate: true, pause: 2, epoch: time, kickoff: time)
+      Jp::FakeGithub.new('GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }).run do
+        Jp.incremate(f, dir, 'some', avoid_duplicate: true, pause: 2, epoch: time, kickoff: time)
+      end
       assert_equal(42, f.some_first)
       assert_nil(f['some_second'])
     end
