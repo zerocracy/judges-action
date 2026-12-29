@@ -15,6 +15,34 @@ fi
 if (file_exists cache.sqlite); then
     die 'A directory passed the SQLite file assertion'
 fi
+cat > judges <<'MOCK'
+#!/usr/bin/env bash
+if [ "$1" != '--version' ]; then
+    echo "Unexpected Judges command: $*"
+    exit 2
+fi
+MOCK
+chmod +x judges
+ln -s cache.sqlite linked-directory.sqlite
+for target in job.fb cache.sqlite linked-directory.sqlite; do
+    fb=other.fb
+    cache="${target}"
+    if [ "${target}" = 'job.fb' ]; then
+        fb=job.fb
+        cache=other.sqlite
+    fi
+    run_entry_script "$1" failure \
+      "JUDGES=${PWD}/judges" \
+      "GITHUB_WORKSPACE=${PWD}" \
+      "INPUT_FACTBASE=${fb}" \
+      "INPUT_SQLITE-CACHE=${cache}" \
+      "INPUT_TOKEN=test" \
+      "INPUT_GITHUB-TOKEN=test" \
+      "INPUT_DRY-RUN=false" \
+      "SKIP_VERSION_CHECKING=true"
+    log_not_contains 'Unexpected Judges command'
+    log_contains "Expected a file, got a directory at $(realpath "${target}")"
+done
 rmdir job.fb cache.sqlite
 touch job.fb cache.sqlite
 factbase_exists job
