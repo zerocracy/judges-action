@@ -63,6 +63,7 @@ require_relative '../../lib/who_of'
       seen = []
       found = []
       first = issue
+      undated = false
       total = 0
       elapsed($loog, level: Logger::INFO) do
         items =
@@ -97,6 +98,10 @@ require_relative '../../lib/who_of'
                 issue = ff.issue
               end
             next if f.nil?
+            if json[:created_at].nil?
+              undated = true
+              throw(:rollback)
+            end
             found << f.issue
             f.when = json[:created_at]
             Jp.author(f, json.dig(:user, :id))
@@ -136,7 +141,7 @@ require_relative '../../lib/who_of'
         ].compact.join(' ')
         throw m.to_sym
       end
-      issue
+      undated ? [first - 1, 0].max : issue
     end
   end
 end

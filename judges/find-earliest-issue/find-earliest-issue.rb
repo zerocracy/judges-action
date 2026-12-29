@@ -50,6 +50,7 @@ Fbe.iterate do
     next latest if json.nil?
     i = json[:number]
     next latest if Fbe::Tombstone.new.has?('github', repository, i)
+    undated = false
     Fbe.fb.txn do |fbt|
       f =
         Fbe.if_absent(fb: fbt) do |ff|
@@ -59,6 +60,10 @@ Fbe.iterate do
           ff.where = 'github'
         end
       next if f.nil?
+      if json[:created_at].nil?
+        undated = true
+        throw(:rollback)
+      end
       f.when = json[:created_at]
       Jp.author(f, json.dig(:user, :id))
       if json[:pull_request]
@@ -85,7 +90,7 @@ Fbe.iterate do
       f.details = "The issue #{Fbe.issue(f)} is the earliest we found, opened by #{Jp.mention(f)}."
       $loog.info("The issue #{Fbe.issue(f)} was opened by #{Jp.mention(f)} #{f.when.ago} ago")
     end
-    json[:number]
+    undated ? latest : json[:number]
   end
 end
 

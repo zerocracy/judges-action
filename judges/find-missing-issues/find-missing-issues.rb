@@ -74,6 +74,7 @@ Fbe.consider(
       Jp.issue_was_lost('github', r.repository, i)
       next
     end
+    next if json[:created_at].nil?
     type = json[:pull_request] ? 'pull' : 'issue'
     ref = nil
     if type == 'pull'
