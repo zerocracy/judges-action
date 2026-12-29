@@ -20,7 +20,9 @@ def some_backlog_size(fact)
         advanced_search: true
       )
       return {} if found.nil?
-      issues[date] += found[:total_count]
+      count = found[:total_count]
+      return {} unless count.is_a?(Integer) && !count.negative?
+      issues[date] += count
     end
   end
   { some_backlog_size: issues.values }
