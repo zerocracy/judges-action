@@ -25,6 +25,26 @@ class TestFillFactValues < Minitest::Test
     assert_equal('pull-was-merged', fact.what)
   end
 
+  def test_invalid_values_leave_existing_properties_intact
+    [{}, [], '', :unsupported].each do |bad|
+      fact = Factbase.new.insert
+      fact.comments = 1
+      assert_raises(ArgumentError) do
+        Jp.fill_fact_by_hash(fact, { comments: 3, commits: [2, bad] })
+      end
+      assert_equal([1], fact['comments'])
+      assert_nil(fact['commits'])
+    end
+  end
+
+  def test_reserved_names_do_not_leave_a_valid_prefix
+    fact = Factbase.new.insert
+    assert_raises(ArgumentError) do
+      Jp.fill_fact_by_hash(fact, { 'comments' => 3, 'to_s' => 2 })
+    end
+    assert_nil(fact['comments'])
+  end
+
   def test_refuses_a_nil_value
     f = Factbase.new.insert
     e = assert_raises(ArgumentError) { Jp.fill_fact_by_hash(f, { 'hoc' => nil }) }
