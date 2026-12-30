@@ -274,13 +274,15 @@ class TestQuantityOfDeliverables < Jp::Test
     graph.define_singleton_method(:pull_requests_with_reviews) do |_owner, _name, _since, cursor:|
       pages.delete(cursor) { raise(KeyError, "Unexpected pull-request cursor #{cursor.inspect}") }
     end
-    submitted = { 20 => [Time.utc(2025, 10, 1)], 21 => [Time.utc(2025, 10, 2), Time.utc(2025, 10, 3)] }
+    submitted = { 20 => %w[rev1], 21 => %w[rev2 rev3] }
     author = { 'login' => 'reviewer', '__typename' => 'User' }
     graph.define_singleton_method(:pull_request_reviews) do |_owner, _name, pulls:|
       pulls.map do |number, _|
         {
           'number' => number,
-          'reviews' => submitted.fetch(number).map { |time| { 'submitted_at' => time, 'author' => author } },
+          'reviews' => submitted.fetch(number).map do |id|
+            { 'id' => id, 'submitted_at' => Time.utc(2025, 10, 1), 'author' => author }
+          end,
           'reviews_has_next_page' => false
         }
       end
