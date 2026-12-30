@@ -5,26 +5,27 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/rate_limit'
 
 def some_release_interval(fact)
   intervals = []
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
-    begin
-      releases = Fbe.octo.releases(repo)
-    rescue Octokit::NotFound, Octokit::Deprecated => e
-      $loog.info("Releases not found for #{repo}: #{e.message}")
-      next
-    rescue Octokit::TooManyRequests => e
-      $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
-      return {}
-    rescue Octokit::Forbidden => e
-      $loog.warn(
-        "[#{$judge}] Access forbidden to releases for #{repo} " \
-        "(transient, will retry next cycle): #{e.class}: #{e.message}"
-      )
-      next
-    end
+    releases =
+      begin
+        Fbe.octo.releases(repo)
+      rescue Octokit::NotFound, Octokit::Deprecated => e
+        $loog.info("Releases not found for #{repo}: #{e.message}")
+        next
+      rescue Jp::RateLimit
+        raise
+      rescue Octokit::Forbidden => e
+        $loog.warn(
+          "[#{$judge}] Access forbidden to releases for #{repo} " \
+          "(transient, will retry next cycle): #{e.class}: #{e.message}"
+        )
+        next
+      end
     dates = []
     releases.each do |json|
       next if json[:published_at].nil?
@@ -38,4 +39,7 @@ def some_release_interval(fact)
   {
     some_release_interval: intervals
   }
+rescue Jp::RateLimit => e
+  $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+  {}
 end

@@ -5,6 +5,7 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/rate_limit'
 
 def some_release_hoc_size(fact)
   grouped = {}
@@ -12,45 +13,45 @@ def some_release_hoc_size(fact)
   commits = []
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
-    begin
-      releases = Fbe.octo.releases(repo)
-    rescue Octokit::NotFound, Octokit::Deprecated => e
-      $loog.info("Releases not found for #{repo}: #{e.message}")
-      next
-    rescue Octokit::TooManyRequests => e
-      $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
-      return {}
-    rescue Octokit::Forbidden => e
-      $loog.warn(
-        "[#{$judge}] Access forbidden to releases for #{repo} " \
-        "(transient, will retry next cycle): #{e.class}: #{e.message}"
-      )
-      next
-    end
+    releases =
+      begin
+        Fbe.octo.releases(repo)
+      rescue Octokit::NotFound, Octokit::Deprecated => e
+        $loog.info("Releases not found for #{repo}: #{e.message}")
+        next
+      rescue Jp::RateLimit
+        raise
+      rescue Octokit::Forbidden => e
+        $loog.warn(
+          "[#{$judge}] Access forbidden to releases for #{repo} " \
+          "(transient, will retry next cycle): #{e.class}: #{e.message}"
+        )
+        next
+      end
     releases.each do |json|
       next if json[:published_at].nil?
-      next if json[:published_at] > fact.when
+      next if json[:published_at] >= fact.when
       (grouped[repo] ||= []) << json
       break if json[:published_at] < fact.since
     end
   end
   grouped.each do |repo, releases|
     releases.reverse.each_cons(2) do |first, last|
-      begin
-        compare = Fbe.octo.compare(repo, first[:tag_name], last[:tag_name])
-      rescue Octokit::NotFound, Octokit::Deprecated => e
-        $loog.info("Compare not found for #{repo}@#{first[:tag_name]}..#{last[:tag_name]}: #{e.message}")
-        next
-      rescue Octokit::TooManyRequests => e
-        $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
-        return {}
-      rescue Octokit::Forbidden => e
-        $loog.warn(
-          "[#{$judge}] Access forbidden to compare for #{repo} " \
-          "(transient, will retry next cycle): #{e.class}: #{e.message}"
-        )
-        next
-      end
+      compare =
+        begin
+          Fbe.octo.compare(repo, first[:tag_name], last[:tag_name])
+        rescue Octokit::NotFound, Octokit::Deprecated => e
+          $loog.info("Compare not found for #{repo}@#{first[:tag_name]}..#{last[:tag_name]}: #{e.message}")
+          next
+        rescue Jp::RateLimit
+          raise
+        rescue Octokit::Forbidden => e
+          $loog.warn(
+            "[#{$judge}] Access forbidden to compare for #{repo} " \
+            "(transient, will retry next cycle): #{e.class}: #{e.message}"
+          )
+          next
+        end
       hocs << compare[:files].sum { |file| file[:changes] }
       commits << compare[:total_commits]
     end
@@ -59,4 +60,10 @@ def some_release_hoc_size(fact)
     some_release_hoc_size: hocs,
     some_release_commits_size: commits
   }
+rescue Fbe::OffQuota => e
+  $loog.info("GitHub quota ran out while measuring releases, leaving the window for a later cycle: #{e.message}")
+  {}
+rescue Jp::RateLimit => e
+  $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+  {}
 end
