@@ -17,7 +17,6 @@ def some_build_success_rate(fact)
   ttrs = []
   failed = {}
   conclusions = %w[success failure]
-  finished = ->(json) { json[:status] == 'completed' && conclusions.include?(json[:conclusion]) }
   pulls = %w[pull_request pull_request_target]
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
@@ -37,6 +36,15 @@ def some_build_success_rate(fact)
       )
       next
     end
+    earlier = {}
+    finished =
+      proc do |run|
+        attempt = earlier[run[:id]] || Jp.attempt(repo, run, fact.when)
+        return {} unless attempt
+        next false if attempt == :outside
+        earlier[run[:id]] = attempt unless attempt.equal?(run)
+        attempt[:status] == 'completed' && conclusions.include?(attempt[:conclusion])
+      end
     eligible = listing[:workflow_runs].select(&finished)
     eligible.uniq! { |run| run[:id] }
     sample = eligible.first(60)
@@ -49,7 +57,7 @@ def some_build_success_rate(fact)
       end
     defaults = eligible.select(&own).first(60)
     if branch && defaults.size < 60 && (listing[:total_count] || 0) > 1_000
-      defaults = Jp.supplement(repo, branch, first, last, defaults) { |run| finished.call(run) && own.call(run) }
+      defaults = Jp.supplement(repo, branch, first, last, defaults) { |run| own.call(run) && finished.call(run) }
       return {} if defaults.nil?
       if defaults == :truncated
         complete = false
@@ -59,22 +67,25 @@ def some_build_success_rate(fact)
         defaults.map! { |run| originals.fetch(run[:id], run) }
       end
     end
+    sample.map! { |run| earlier.fetch(run[:id], run) }
+    defaults.map! { |run| earlier.fetch(run[:id], run) }
     runs =
       (sample | defaults).filter_map do |json|
         return {} if Fbe.octo.off_quota?
         secs =
           begin
-            Jp.duration(repo, json)
+            Jp.duration(repo, json, historical: earlier.key?(json[:id]))
           rescue Octokit::NotFound, Octokit::Deprecated => e
             $loog.info("Workflow run usage not found for #{repo}##{json[:id]}: #{e.message}")
-            next
+            nil
           rescue Octokit::Forbidden => e
             $loog.warn(
               "[#{$judge}] Access forbidden to workflow run usage for #{repo}##{json[:id]} " \
               "(transient, will retry next cycle): #{e.class}: #{e.message}"
             )
-            next
+            nil
           end
+        return {} if secs.nil? && earlier.key?(json[:id])
         next if secs.nil?
         { json: json, secs: secs, completed: json[:run_started_at]&.+(secs) }
       end
