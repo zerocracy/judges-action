@@ -47,6 +47,13 @@ class TestUnmaskRepos < Jp::Test
     assert_equal({ ORGANIZATION => 1, 'GET /repos/foo/alpha' => 1, 'GET /repos/foo/beta' => 1 }, requests.tally)
   end
 
+  def test_refuses_a_missing_mask_before_reading_it
+    $loog = Loog::NULL
+    options = Judges::Options.new({})
+    error = assert_raises(Fbe::Error) { Fbe.unmask_repos(options:, global: {}, loog: Loog::NULL) }
+    assert_includes(error.message, 'not specified')
+  end
+
   def test_fetches_every_repository_once
     repos, requests = expand('bar/bar', PINNED => { full_name: 'bar/bar', archived: false })
     assert_equal(['bar/bar'], repos)
