@@ -10,6 +10,7 @@ require 'fbe/octo'
 require 'fbe/who'
 require 'octokit'
 require_relative '../../lib/issue_was_lost'
+require_relative '../../lib/pull_repair'
 
 Fbe.consider(
   "(and
@@ -17,11 +18,12 @@ Fbe.consider(
     (eq where 'github')
     (exists issue)
     (exists repository)
-    (absent stale)
+    (or (absent stale) (eq stale 'hoc'))
     (absent tombstone)
     (absent done)
     (absent hoc))"
 ) do |f|
+  next unless Jp.repairable?(f, 'hoc')
   repo =
     begin
       Fbe.octo.repo_name_by_id(f.repository)
@@ -64,12 +66,12 @@ Fbe.consider(
     end
   additions = json[:additions]
   deletions = json[:deletions]
-  if additions.nil? && deletions.nil?
-    f.stale = 'hoc'
+  hoc = (additions || 0) + (deletions || 0) unless additions.nil? && deletions.nil?
+  Jp.repair(f, 'hoc', hoc)
+  if hoc.nil?
     $loog.info("Hoc is not reported for #{Fbe.issue(f)}, marking it stale")
   else
-    f.hoc = (additions || 0) + (deletions || 0)
-    $loog.info("Hoc found for #{Fbe.issue(f)}: #{f.hoc}")
+    $loog.info("Hoc found for #{Fbe.issue(f)}: #{hoc}")
   end
 end
 
