@@ -217,7 +217,8 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
       )
       []
     end
-  grouped = comments&.group_by { |comment| comment[:pull_request_review_id] }
+  cached = comments&.group_by { |comment| comment[:pull_request_review_id] }
+  grouped = cached
   grouped = nil if grouped&.key?(nil)
   found.sum do |review|
     next 0 if review.dig(:user, :id) == author
@@ -226,7 +227,7 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
         grouped ? grouped.fetch(review[:id], []) : Fbe.octo.pull_request_review_comments(repo, issue, review[:id])
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Review comments not found for #{repo}##{issue} review ##{review[:id]}: #{e.message}")
-        []
+        cached && review[:id] ? cached.fetch(review[:id], []) : []
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to review comments for #{repo}##{issue} review ##{review[:id]} " \
