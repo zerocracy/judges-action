@@ -10,6 +10,40 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestPullRequestConclusions < Jp::Test
+  def test_counts_workflows_across_check_run_pages
+    $options = Judges::Options.new({})
+    $global = {}
+    $loog = Loog::NULL
+    path = '/repos/foo/foo/commits/bb456/check-runs'
+    checks =
+      (1..102).map do |id|
+        { id: id, app: { slug: id < 100 ? 'external' : 'github-actions' } }
+      end
+    actions = 'GET /repos/foo/foo/actions'
+    routes = {
+      'GET /rate_limit' => { rate: { remaining: 999, limit: 1000 } },
+      "GET #{path}?page=2&per_page=100" => { total_count: checks.size, check_runs: checks.drop(100) },
+      "#{actions}/jobs/100" => { run_id: 44 },
+      "#{actions}/jobs/101" => { run_id: 44 },
+      "#{actions}/jobs/102" => { run_id: 55 },
+      "#{actions}/runs/44" => { event: 'pull_request', conclusion: 'success' },
+      "#{actions}/runs/55" => { event: 'pull_request', conclusion: 'failure' }
+    }
+    server = Jp::FakeGithub.new(routes)
+    server.run do |uri|
+      routes["GET #{path}?per_page=100"] = [
+        200,
+        { total_count: checks.size, check_runs: checks.take(100) },
+        { 'Link' => %(<#{uri}#{path}?page=2&per_page=100>; rel="next") }
+      ]
+      totals = Jp.fetch_workflows({ number: 7, head: { sha: 'bb456' } }, repo: 'foo/foo')
+      assert_equal({ succeeded_builds: 1, failed_builds: 1 }, totals)
+    end
+    assert_equal(1, server.requests.count("GET #{path}?page=2&per_page=100"))
+    assert_equal(1, server.requests.count("#{actions}/runs/44"))
+    assert_equal(1, server.requests.count("#{actions}/runs/55"))
+  end
+
   def test_counts_a_cancelled_run_as_a_failure
     assert_equal({ succeeded_builds: 0, failed_builds: 1 }, counted('cancelled'))
   end
