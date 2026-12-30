@@ -14,6 +14,10 @@ run_entry_script() {
     local expected_result=$2
     shift 2
 
+    if [ "${expected_result}" != "success" ] && [ "${expected_result}" != "failure" ]; then
+        die "Unknown entry result expectation: ${expected_result}"
+    fi
+
     local -a status
     {
         env "$@" "${self}/entry.sh" 2>&1 | tee log.txt
