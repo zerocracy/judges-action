@@ -64,7 +64,7 @@ end
 Fbe.consider(
   "(and
     (eq what 'who-has-name')
-    (lt when (minus (to_time '#{Jp.today.utc.iso8601}') '5 days'))
+    (lt when (minus (to_time '#{Jp.today.utc.iso8601(9)}') '5 days'))
     (absent stale)
     (absent tombstone)
     (absent done)

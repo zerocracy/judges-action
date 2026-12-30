@@ -17,7 +17,7 @@ seen = []
 Fbe.consider(
   "(and
     (eq what 'who-has-name')
-    (lt when (minus (to_time '#{Jp.today.utc.iso8601}') '2 days'))
+    (lt when (minus (to_time '#{Jp.today.utc.iso8601(9)}') '2 days'))
     (absent stale)
     (absent tombstone)
     (absent done)
