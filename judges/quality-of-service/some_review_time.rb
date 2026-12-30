@@ -47,9 +47,12 @@ def some_review_time(fact)
           )
           next
         end
+      unpublished = all.filter_map { |review| review[:id] }.to_set
       all = all.select { |r| r[:submitted_at] && r[:submitted_at] <= fact.when }
       first = all.min_by { |r| r[:submitted_at] }
       merged = pr.dig(:pull_request, :merged_at)
+      all.each { |review| unpublished.delete(review[:id]) }
+      comments = comments.reject { |comment| unpublished.include?(comment[:pull_request_review_id]) }
       if first && merged
         seconds = merged - first[:submitted_at]
         if seconds.negative?
