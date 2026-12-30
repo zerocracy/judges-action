@@ -74,4 +74,57 @@ class TestApproval < Minitest::Test
     }
     assert_equal(human, Jp.approval([human, bot], Time.parse('2025-06-27 19:00:05 UTC'), 1))
   end
+
+  def test_ignores_pending_reviews_without_submitted_at
+    submitted = {
+      state: 'COMMENTED',
+      user: { id: 2, type: 'User' },
+      submitted_at: Time.parse('2025-06-22 10:00:00 UTC')
+    }
+    [nil, '', '   '].each do |missing|
+      pending = { state: 'PENDING', user: { id: 3, type: 'User' }, submitted_at: missing }
+      assert_nil(Jp.stamp(pending))
+      assert_nil(Jp.approval([pending], Time.parse('2025-06-27 19:00:05 UTC')))
+      assert_nil(Jp.approval([pending], nil))
+      assert_equal(submitted, Jp.approval([pending, submitted], Time.parse('2025-06-27 19:00:05 UTC')))
+      assert_equal(submitted, Jp.approval([pending, submitted], nil))
+    end
+  end
+
+  def test_ignores_pending_approval_in_favor_of_submitted_comment
+    submitted = {
+      state: 'COMMENTED',
+      user: { id: 2, type: 'User' },
+      submitted_at: Time.parse('2025-06-22 10:00:00 UTC')
+    }
+    pending = { state: 'APPROVED', user: { id: 3, type: 'User' }, submitted_at: nil }
+    assert_equal(submitted, Jp.approval([submitted, pending], Time.parse('2025-06-27 19:00:05 UTC')))
+  end
+
+  def test_stamp_parses_iso_string_and_time
+    stamp = Time.parse('2025-06-22 10:00:00 UTC')
+    assert_equal(stamp, Jp.stamp({ submitted_at: stamp }))
+    assert_equal(stamp, Jp.stamp({ submitted_at: '2025-06-22T10:00:00Z' }))
+  end
+
+  def test_handles_nil_reviews_and_author_plus_pending_reviews
+    assert_nil(Jp.approval(nil, Time.parse('2025-06-27 19:00:05 UTC')))
+    authored = { state: 'APPROVED', user: { id: 1, type: 'User' }, submitted_at: Time.parse('2025-06-21 10:00:00 UTC') }
+    pending = { state: 'PENDING', user: { id: 2, type: 'User' }, submitted_at: nil }
+    later = { state: 'APPROVED', user: { id: 3, type: 'User' }, submitted_at: '2025-06-23T10:00:00Z' }
+    assert_equal(later, Jp.approval([authored, pending, later], Time.parse('2025-06-27 19:00:05 UTC'), 1))
+  end
+
+  def test_falls_back_to_submitted_review_after_close_when_no_prior_exists
+    pending = { state: 'PENDING', user: { id: 2, type: 'User' }, submitted_at: nil }
+    after = { state: 'COMMENTED', user: { id: 3, type: 'User' }, submitted_at: '2025-06-28T10:00:00Z' }
+    assert_equal(after, Jp.approval([pending, after], Time.parse('2025-06-27 19:00:05 UTC')))
+  end
+
+  def test_prefers_submitted_approval_over_newer_submitted_comment_with_pending
+    pending = { state: 'PENDING', user: { id: 4, type: 'User' }, submitted_at: nil }
+    approved = { state: 'APPROVED', user: { id: 2, type: 'User' }, submitted_at: Time.parse('2025-06-20 10:00:00 UTC') }
+    commented = { state: 'COMMENTED', user: { id: 3, type: 'User' }, submitted_at: Time.utc(2025, 6, 22, 10) }
+    assert_equal(approved, Jp.approval([pending, approved, commented], Time.parse('2025-06-27 19:00:05 UTC')))
+  end
 end

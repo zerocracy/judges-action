@@ -79,6 +79,7 @@ Fbe.consider(
       next
     end
   c = json[:review_comments]
+  next if c.nil?
   f.review_comments = c
   $loog.info("Found #{c} review comments in #{repo}##{f.issue} (what: #{f.what})")
 end

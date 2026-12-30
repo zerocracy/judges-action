@@ -13,7 +13,8 @@ today = Jp.today
 f = Fbe.fb.query(
   "(and
     (eq what '#{$judge}')
-    (gt when (minus (to_time '#{today.utc.iso8601}') '1 days')))"
+    (gt when (minus (to_time '#{today.utc.iso8601(9)}') '1 days'))
+    (lte when (to_time '#{today.utc.iso8601(9)}')))"
 ).each.first
 if f.nil?
   f = Fbe.fb.insert
