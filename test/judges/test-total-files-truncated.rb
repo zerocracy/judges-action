@@ -9,6 +9,37 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestTotalFilesTruncated < Jp::Test
+  def test_discards_a_truncated_listing_on_the_second_request
+    $options = Judges::Options.new({ 'repositories' => 'foo/big' })
+    $loog = Loog::NULL
+    load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_files.rb'))
+    files = [{ type: 'blob' }, { type: 'blob' }]
+    root = { tree: [{ type: 'blob' }, { type: 'tree', sha: 'docs' }] }
+    docs = { tree: files }
+    paths = {
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /repos/foo/big' => { size: 100, default_branch: 'main' },
+      'GET /repos/foo/big/git/trees/main?recursive=true' => { sha: 'root', truncated: true, tree: files },
+      'GET /repos/foo/big/git/trees/root' => root,
+      'GET /repos/foo/big/git/trees/docs?recursive=true' => { sha: 'docs', truncated: true, tree: [] },
+      'GET /repos/foo/big/git/trees/docs' => docs
+    }
+    count =
+      lambda do
+        $global = {}
+        Jp::FakeGithub.new(paths).run do
+          Fbe.stub(:unmask_repos, proc { |&b| b.call('foo/big') }) { total_files(nil) }
+        end
+      end
+    root[:truncated] = true
+    assert_empty(count.call, 'incomplete root listing')
+    root[:truncated] = false
+    docs[:truncated] = true
+    assert_empty(count.call, 'incomplete docs listing')
+    docs[:truncated] = false
+    assert_equal({ total_files: 3 }, count.call)
+  end
+
   def test_large_repository_counts_complete_subtrees_by_path
     $options = Judges::Options.new({ 'repositories' => 'foo/big' })
     $loog = Loog::NULL
