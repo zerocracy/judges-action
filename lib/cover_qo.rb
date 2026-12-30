@@ -46,7 +46,7 @@ def Jp.cover_qo(days, judge: $judge, loog: $loog, today: nil)
   small.each do |g|
     loog.info(
       "Gap of #{judge} left unmeasured, it is shorter than one window of #{days} days: " \
-      "#{g[:since].utc.iso8601}..#{g[:when].utc.iso8601}"
+      "#{g[:since].getutc.iso8601}..#{g[:when].getutc.iso8601}"
     )
   end
   large.each do |g|
