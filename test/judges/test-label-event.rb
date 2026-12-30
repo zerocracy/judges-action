@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestLabelEvent < Jp::Test
@@ -21,22 +22,23 @@ class TestLabelEvent < Jp::Test
   private
 
   def scan(event)
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      body: [
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+    Jp::FakeGithub.new(
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000, limit: 1000 }
+      },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
         {
           id: 195, actor: { id: 421, login: 'user' }, event:,
           created_at: '2025-09-30 06:14:38 UTC', label: { name: 'bug', color: 'd73a4a' }
         }
       ]
-    )
-    fb = Factbase.new
-    fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    ).run do
+      load_it('label-was-attached', fb)
+    end
     fb
   end
 end

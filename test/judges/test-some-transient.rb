@@ -51,6 +51,32 @@ class TestSomeTransient < Jp::Test
     rackenv.nil? ? ENV.delete('RACK_ENV') : ENV['RACK_ENV'] = rackenv
   end
 
+  def test_keeps_the_other_repository_when_repository_lookup_answers_bad_gateway
+    started = Time.parse('2024-08-07 10:00:00 UTC')
+    listed = []
+    octo = quiet_octo
+    octo.define_singleton_method(:repository) do |repo|
+      raise(Octokit::BadGateway) if repo == 'foo/bad'
+      { id: 42, default_branch: 'master' }
+    end
+    octo.define_singleton_method(:repository_workflow_runs) do |repo, **|
+      listed << repo
+      {
+        workflow_runs: [
+          {
+            id: 2, head_branch: 'master', head_repository: { id: 42 }, status: 'completed',
+            conclusion: 'success', workflow_id: 101, run_started_at: started
+          }
+        ]
+      }
+    end
+    octo.define_singleton_method(:workflow_run_usage) { |*, **| { run_duration_ms: 900_000 } }
+    metrics = call_repos(octo) { some_build_success_rate(window) }
+    assert_equal(['foo/good'], listed)
+    assert_equal([1], metrics[:some_build_success_rate])
+    assert_equal([900], metrics[:some_build_duration])
+  end
+
   def test_keeps_the_other_repository_when_workflow_runs_answer_bad_gateway
     started = Time.parse('2024-08-07 10:00:00 UTC')
     octo = quiet_octo
@@ -59,8 +85,8 @@ class TestSomeTransient < Jp::Test
       {
         workflow_runs: [
           {
-            id: 2, status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: started
+            id: 2, head_branch: 'master', head_repository: { id: 42 }, status: 'completed',
+            conclusion: 'success', workflow_id: 101, run_started_at: started
           }
         ]
       }
@@ -79,8 +105,8 @@ class TestSomeTransient < Jp::Test
       {
         workflow_runs: [
           {
-            id: 2, status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: started
+            id: 2, head_branch: 'master', head_repository: { id: 42 }, status: 'completed',
+            conclusion: 'success', workflow_id: 101, run_started_at: started
           }
         ]
       }
@@ -97,12 +123,12 @@ class TestSomeTransient < Jp::Test
       {
         workflow_runs: [
           {
-            id: 1, status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: started
+            id: 1, head_branch: 'master', head_repository: { id: 42 }, status: 'completed',
+            conclusion: 'success', workflow_id: 101, run_started_at: started
           },
           {
-            id: 2, status: 'completed', conclusion: 'success', workflow_id: 101,
-            run_started_at: started + 3600
+            id: 2, head_branch: 'master', head_repository: { id: 42 }, status: 'completed',
+            conclusion: 'success', workflow_id: 101, run_started_at: started + 3600
           }
         ]
       }
@@ -198,7 +224,7 @@ class TestSomeTransient < Jp::Test
     end
     octo.define_singleton_method(:review_comments) do |_, number|
       raise(Octokit::BadGateway) if number == 8
-      [{ id: 1 }, { id: 2 }]
+      [{ id: 1, created_at: submitted + 3600 }, { id: 2, created_at: merged }]
     end
     metrics =
       call_repos(octo, repos: ['foo/foo']) do
@@ -242,6 +268,7 @@ class TestSomeTransient < Jp::Test
   def quiet_octo
     octo = Object.new
     octo.define_singleton_method(:off_quota?) { |**| false }
+    octo.define_singleton_method(:repository) { |*| { id: 42, default_branch: 'master' } }
     octo
   end
 

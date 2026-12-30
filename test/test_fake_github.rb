@@ -8,6 +8,21 @@ require_relative 'fake_github'
 require_relative 'test__helper'
 
 class TestFakeGithub < Jp::Test
+  def test_restores_the_callers_allowed_hosts_after_an_error
+    uri = URI('http://fixture.example.invalid')
+    WebMock.disable_net_connect!(allow: uri.host) do
+      assert_raises(RuntimeError) { Jp::FakeGithub.new.run { raise(RuntimeError, 'test failure') } }
+      assert(WebMock.net_connect_allowed?(uri), 'the caller must retain its original permitted host')
+    end
+  end
+
+  def test_an_outer_server_still_accepts_requests_after_an_inner_server_finishes
+    Jp::FakeGithub.new('GET /repos/foo/foo' => { id: 42 }).run do |outer|
+      Jp::FakeGithub.new.run { |inner| refute_equal(outer, inner) }
+      assert_equal(42, Octokit::Client.new.repository('foo/foo')[:id])
+    end
+  end
+
   def test_serves_array_body
     seed = Random.new_seed
     number = Random.new(seed).rand(1_000_000)
@@ -43,6 +58,18 @@ class TestFakeGithub < Jp::Test
         Octokit::Client.new.releases('foo/foo'),
         'the empty array body did not reach the client as an empty list of releases'
       )
+    end
+  end
+
+  def test_follows_the_next_release_page
+    Jp::FakeGithub.new(
+      'GET /repos/foo/foo/releases?per_page=100' => [
+        200, [{ id: 1 }], { 'Link' => '</repos/foo/foo/releases?page=2>; rel="next"' }
+      ],
+      'GET /repos/foo/foo/releases?page=2' => [{ id: 2 }]
+    ).run do
+      client = Octokit::Client.new(auto_paginate: true)
+      assert_equal([1, 2], client.releases('foo/foo').map { |release| release[:id] })
     end
   end
 
