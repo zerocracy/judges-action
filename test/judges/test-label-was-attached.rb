@@ -24,6 +24,26 @@ class TestLabelWasAttached < Jp::Test
   end
   private :scan
 
+  def test_keeps_the_dated_label_after_an_undated_event
+    stamp = Time.utc(2025, 9, 30, 6, 10)
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
+        { id: 101, event: 'labeled', actor: { id: 7 }, label: { name: 'bug' }, created_at: nil },
+        { id: 102, event: 'labeled', actor: { id: 8 }, label: { name: 'bug' }, created_at: stamp.iso8601 }
+      ]
+    }
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+    scan(fb, routes)
+    labels = fb.picks(what: 'label-was-attached', issue: 44)
+    assert_equal(1, labels.count)
+    assert_equal('bug', labels.first.label)
+    assert_equal(8, labels.first.who)
+    assert_equal(stamp, labels.first.when)
+  end
+
   def test_label_attached_with_duplicate_event
     routes = {
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },

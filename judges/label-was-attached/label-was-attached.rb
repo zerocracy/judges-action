@@ -56,6 +56,10 @@ Fbe.iterate do
       next unless te[:event] == 'labeled'
       badge = te.dig(:label, :name)
       next unless badges.include?(badge)
+      if te[:created_at].nil?
+        $loog.debug("Ignoring the undated #{badge.inspect} label event on #{repo}##{issue}")
+        next
+      end
       Fbe.fb.txn do |fbt|
         nn =
           Fbe.if_absent(fb: fbt) do |n|
