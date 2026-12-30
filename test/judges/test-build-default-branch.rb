@@ -97,6 +97,23 @@ class TestBuildDefaultBranch < Jp::Test
     refute_includes(calls, branch)
   end
 
+  def test_stops_the_supplement_at_sixty_distinct_default_branch_runs
+    routes = listings
+    routes.values[1][:total_count] = 1061
+    runs = routes[branch][:workflow_runs]
+    path = 'GET /repos/org/project/actions/runs'
+    (1003..1061).each do |id|
+      runs << runs.last.merge(id:)
+      routes["#{path}/#{id}/timing"] = { run_duration_ms: 3000 }
+    end
+    routes[branch][:total_count] = runs.size
+    metrics, calls = measure(routes)
+    assert_equal(([0] * 59) + [1], metrics[:some_build_success_rate])
+    assert_equal([1, 2], metrics[:some_build_duration])
+    assert_includes(calls, "#{path}/1060/timing")
+    refute_includes(calls, "#{path}/1061/timing")
+  end
+
   def test_checks_the_quota_before_requesting_the_default_branch
     metrics, calls = measure(listings, quota: 2)
     assert_empty(metrics)
