@@ -40,6 +40,59 @@ class TestSomeReviewTime < Jp::Test
     assert_empty(review_times(Time.parse('2025-01-11 12:00:00 UTC')))
   end
 
+  def test_counts_only_human_reviewer_comments_at_or_before_the_cutoff
+    fact = Factbase.new.insert
+    fact.since = Time.parse('2025-01-01 00:00:00 UTC')
+    fact.when = Time.parse('2025-02-01 00:00:00 UTC')
+    $global = {}
+    $loog = Loog::NULL
+    $options = Judges::Options.new({ 'repositories' => 'foo/foo' })
+    author = { id: 3, login: 'author', type: 'User' }
+    human = { id: 7, login: 'reviewer', type: 'User' }
+    bot = { id: 9, login: 'coderabbit', type: 'Bot' }
+    ghost = { id: 10_137, login: 'ghost', type: 'User' }
+    found = {
+      items: [
+        {
+          id: 1, number: 10, user: author,
+          pull_request: { merged_at: Time.parse('2024-09-04 00:00:00 UTC') }
+        }
+      ]
+    }
+    result =
+      Jp::FakeGithub.new(
+        'GET /rate_limit' => { resources: { search: { remaining: 30, limit: 30 } }, rate: { remaining: 1000 } },
+        'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+        'GET /repos/foo/foo/pulls/10/reviews?per_page=100' => [
+          200,
+          [{ id: 10, user: human, state: 'CHANGES_REQUESTED', submitted_at: '2024-09-03T00:00:00Z' }]
+        ],
+        'GET /repos/foo/foo/pulls/10/comments?per_page=100' => [
+          200,
+          [
+            { id: 100, user: human, body: 'Please rename this.', created_at: '2025-01-15T00:00:00Z' },
+            { id: 101, user: human, body: 'At the cutoff.', created_at: '2025-02-01T00:00:00Z' },
+            { id: 102, user: human, body: 'After the cutoff.', created_at: '2025-02-01T00:00:01Z' },
+            { id: 103, user: author, body: 'Done.', created_at: '2025-01-15T00:00:00Z' },
+            { id: 104, user: bot, body: 'Summary by CodeRabbit ...', created_at: '2025-01-15T00:00:00Z' },
+            { id: 105, user: human, body: 'No date.' },
+            { id: 106, user: nil, body: 'Deleted user.', created_at: '2025-01-15T00:00:00Z' },
+            { id: 107, user: ghost, body: 'Ghost user.', created_at: '2025-01-15T00:00:00Z' }
+          ]
+        ]
+      ).run { Jp.stub(:qosearch, found) { some_review_time(fact) } }
+    assert_equal(
+      {
+        some_review_time: [86_400],
+        some_time_to_first_review: [],
+        some_review_size: [2],
+        some_reviewers_per_pull: [1],
+        some_reviews_per_pull: [1]
+      },
+      result
+    )
+  end
+
   def test_keeps_fractional_review_seconds
     assert_equal([1.75], review_times(Time.parse('2025-01-10 11:59:58.25 UTC')))
   end

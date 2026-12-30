@@ -60,7 +60,12 @@ def some_review_time(fact)
           waits << (first[:submitted_at] - opened) if opened && opened <= first[:submitted_at]
         end
       end
-      sizes << comments.count { |c| c[:created_at] && c[:created_at] <= fact.when }
+      author = pr.dig(:user, :id)
+      sizes << Jp.human_comments(comments).count do |comment|
+        who = comment.dig(:user, :id)
+        !who.nil? && who != author && who != 10_137 &&
+          comment[:created_at] && comment[:created_at] <= fact.when
+      end
       users = all.map { |r| r.dig(:user, :id) }
       discussion = Jp.commenters(repo, pr, fact)
       reviewers << (users | discussion).size if discussion

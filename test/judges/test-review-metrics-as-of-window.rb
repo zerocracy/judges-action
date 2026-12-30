@@ -11,7 +11,7 @@ class TestReviewMetricsAsOfWindow < Jp::Test
   def test_comments_and_reviews_after_the_window_do_not_change_historical_counts
     merged = Time.utc(2025, 5, 15, 13)
     fact = Struct.new(:since, :when).new(merged - 86_400, merged + 3600)
-    pull = { number: 7, pull_request: { merged_at: merged } }
+    pull = { number: 7, user: { id: 10, login: 'author', type: 'User' }, pull_request: { merged_at: merged } }
     routes = {
       'GET /repos/foo/foo/pulls/7/reviews?per_page=100' => [
         { id: 1, user: { id: 11 }, submitted_at: (merged - 600).iso8601 },
@@ -20,9 +20,12 @@ class TestReviewMetricsAsOfWindow < Jp::Test
         { id: 4, state: 'PENDING', user: { id: 14 } }
       ],
       'GET /repos/foo/foo/pulls/7/comments?per_page=100' => [
-        { id: 21, created_at: fact.when.iso8601, updated_at: (merged + 7200).iso8601 },
-        { id: 22, created_at: (merged + 7200).iso8601 },
-        { id: 23 }
+        {
+          id: 21, user: { id: 11, login: 'reviewer', type: 'User' },
+          created_at: fact.when.iso8601, updated_at: (merged + 7200).iso8601
+        },
+        { id: 22, user: { id: 11, login: 'reviewer', type: 'User' }, created_at: (merged + 7200).iso8601 },
+        { id: 23, user: { id: 11, login: 'reviewer', type: 'User' } }
       ]
     }
     Jp::FakeGithub.new(routes).run do
