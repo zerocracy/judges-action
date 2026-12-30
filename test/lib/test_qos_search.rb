@@ -62,6 +62,33 @@ class TestQosSearch < Jp::Test
     end
   end
 
+  def test_returns_nil_when_search_results_are_incomplete
+    with_github({ ISSUES => { total_count: 17, incomplete_results: true, items: [] } }) do
+      $loog = Loog::Buffer.new
+      assert_nil(Jp.qosearch(ISSUE))
+      assert_includes($loog.to_s, 'incomplete results')
+      assert_empty(Jp.instance_variable_get(:@offquota))
+    end
+  end
+
+  def test_returns_results_when_incomplete_flag_is_false
+    with_github({ ISSUES => { total_count: 4, incomplete_results: false, items: [{ number: 3 }] } }) do
+      found = Jp.qosearch(ISSUE)
+      assert_equal(4, found[:total_count])
+      assert_equal(3, found[:items].first[:number])
+    end
+  end
+
+  def test_retries_an_incomplete_search_without_resetting_the_window
+    routes = { ISSUES => { total_count: 5, incomplete_results: true, items: [{ number: 1 }] } }
+    with_github(routes) do |server|
+      assert_nil(Jp.qosearch(ISSUE))
+      routes[ISSUES] = { total_count: 1, incomplete_results: false, items: [{ number: 2 }] }
+      assert_equal(2, Jp.qosearch(ISSUE)[:items].first[:number])
+      assert_equal(2, server.requests.count(ISSUES))
+    end
+  end
+
   def test_does_not_follow_pagination_links
     with_pages(ISSUES, [{ number: 1 }, { number: 2 }]) do |server, following|
       found = Jp.qosearch(ISSUE)
