@@ -19,6 +19,7 @@ def total_releases(_fact)
         next
       rescue Octokit::TooManyRequests => e
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        skipped = true
         break
       rescue Octokit::Forbidden => e
         $loog.warn(

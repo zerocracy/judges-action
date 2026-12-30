@@ -19,7 +19,7 @@ def total_commits(_fact)
       next
     rescue Octokit::TooManyRequests => e
       $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
-      break
+      return {}
     rescue Octokit::Forbidden => e
       $loog.warn(
         "[#{$judge}] Repository #{repo} forbidden (transient, will retry next cycle): #{e.class}: #{e.message}"
