@@ -430,6 +430,15 @@ class TestPullWasMerged < Jp::Test
     assert(fb.one?(what: 'pull-was-merged', where: 'github', stale: 'who', repository: 42, issue: 45, hoc: 17))
   end
 
+  def test_handles_nil_head_ref_without_crashing
+    routes = successful_pull(46)
+    routes['GET /repos/foo/foo/pulls/46'][:head] = { ref: nil, sha: 'aa123' }
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 46, where: 'github')
+    run_merge(fb, routes)
+    assert(fb.one?(what: 'pull-was-merged', where: 'github', repository: 42, issue: 46, stale: 'branch'))
+  end
+
   private
 
   def run_merge(fb, routes, fault: nil, failure: nil)
