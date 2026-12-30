@@ -81,7 +81,11 @@ Fbe.iterate do
         $loog.warn("Cannot identify the final closure of #{repo}##{issue} by a unique fact ID")
         next issue
       end
-      Fbe.overwrite(latest, { 'what' => 'pull-was-merged', 'when' => json[:merged_at] }, fb:)
+      corrected = { 'what' => 'pull-was-merged', 'when' => json[:merged_at] }
+      if latest['details'] == [%(Apparently, #{repo}##{issue} has been "pull-was-closed".)]
+        corrected['details'] = %(Apparently, #{repo}##{issue} has been "pull-was-merged".)
+      end
+      Fbe.overwrite(latest, corrected, fb:)
       $loog.info("The closure of #{repo}##{issue} is wrong, it was merged at #{json[:merged_at]}, converted")
     else
       $loog.info("The obsolete closure of #{repo}##{issue} is forgotten")
