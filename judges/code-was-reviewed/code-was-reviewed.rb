@@ -102,7 +102,8 @@ Fbe.consider(
       who = review.dig(:user, :id)
       next false if who.nil? || who == author
       moment = review[:submitted_at]
-      !moment.nil? && !(moment.is_a?(String) && moment.strip.empty?)
+      next false if moment.nil? || (moment.is_a?(String) && moment.strip.empty?)
+      moment >= pr[:created_at]
     end
   f.reviews = submitted.uniq { |review| review.dig(:user, :id) }.count
   count = nil
