@@ -9,15 +9,18 @@ require_relative 'jp'
 
 def Jp.issue_was_lost(where, repository, issue)
   Fbe::Tombstone.new.bury!(where, repository, issue)
-  stale =
-    Fbe.fb.query(
-      "(and
+  stale = 0
+  Fbe.fb.query(
+    "(and
       (eq where '#{where}')
       (eq repository #{repository})
       (eq issue #{issue})
-      (absent stale)
+      (not (eq stale 'issue'))
       (absent tombstone))"
-    ).each { |f| f.stale = 'issue' }
+  ).each do |fact|
+    stale += 1 unless fact['stale']
+    fact.stale = 'issue'
+  end
   if stale.positive?
     $loog.info("The issue #{issue} was marked as lost, #{stale} facts marked as stale")
     return
