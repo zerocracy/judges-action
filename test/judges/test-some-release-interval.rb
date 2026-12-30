@@ -46,6 +46,34 @@ class TestSomeReleaseInterval < Jp::Test
     )
   end
 
+  def test_counts_a_boundary_pair_once
+    at = Time.utc(2026, 12, 3, 18, 15, 37)
+    window = Struct.new(:since, :when)
+    $global = {}
+    $options = Judges::Options.new({ 'repositories' => 'org/project' })
+    $loog = Loog::NULL
+    $judge = 'quality-of-service'
+    $epoch = $kickoff = Time.now
+    Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /repos/org/project' => { id: 11, full_name: 'org/project' },
+      'GET /repos/org/project/releases?per_page=100' => [
+        { id: 4, published_at: (at + 90).iso8601 },
+        { id: 3, published_at: at.iso8601 },
+        { id: 2, published_at: at.iso8601 },
+        { id: 1, published_at: (at - 60).iso8601 }
+      ]
+    ).run do
+      first = some_release_interval(window.new(at - 600, at))
+      second = some_release_interval(window.new(at, at + 600))
+      whole = some_release_interval(window.new(at - 600, at + 600))
+      assert_equal([60], first[:some_release_interval])
+      assert_equal([0, 90], second[:some_release_interval])
+      assert_equal([60, 0, 90], whole[:some_release_interval])
+      assert_equal(whole[:some_release_interval], first[:some_release_interval] + second[:some_release_interval])
+    end
+  end
+
   def test_skips_repository_with_a_single_release
     seed = Random.new_seed
     random = Random.new(seed)
