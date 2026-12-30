@@ -19,8 +19,10 @@ def some_merged_pulls(fact)
     q = "repo:#{repo} type:pr is:unmerged closed:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}"
     found = Jp.qosearch(q)
     next if found.nil?
-    pulls << merged[:total_count]
-    rejected << found[:total_count]
+    pair = [merged[:total_count], found[:total_count]]
+    return {} unless pair.all? { |count| count.is_a?(Integer) && !count.negative? }
+    pulls << pair.first
+    rejected << pair.last
   end
   {
     some_merged_pulls: pulls,
