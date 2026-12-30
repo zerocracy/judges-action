@@ -31,4 +31,36 @@ class TestNickOf < Jp::Test
       assert_raises(Fbe::Error) { Jp.nick_of(29_139_614, loog: Loog::NULL) }
     end
   end
+
+  def test_routes_each_resolved_login_to_the_callers_log
+    custom = Loog::Buffer.new
+    default = Loog::Buffer.new
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 222 } },
+      'GET /user/221' => { login: 'GreenFox' },
+      'GET /user/322' => { login: 'BlueBird' }
+    )
+    logging(default) do
+      server.run do
+        assert_equal('greenfox', Jp.nick_of(221, loog: custom))
+        assert_equal('bluebird', Jp.nick_of(322))
+      end
+    end
+    assert_includes(custom.to_s, 'User #221 is actually @greenfox')
+    refute_includes(custom.to_s, 'User #322')
+    assert_includes(default.to_s, 'User #322 is actually @bluebird')
+    refute_includes(default.to_s, 'User #221 is actually @greenfox')
+  end
+
+  private
+
+  def logging(default)
+    previous = [$options, $global, $loog]
+    $options = Judges::Options.new({})
+    $global = {}
+    $loog = default
+    yield
+  ensure
+    $options, $global, $loog = previous
+  end
 end
