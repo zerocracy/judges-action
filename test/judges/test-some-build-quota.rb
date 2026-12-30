@@ -53,6 +53,40 @@ class TestSomeBuildQuota < Jp::Test
     assert_empty(result)
   end
 
+  def test_keeps_unidentified_workflows_out_of_repair_pairs
+    runs = [
+      workflow_run(1, 'failure', '2024-08-04T10:00:00Z'),
+      workflow_run(2, 'failure', '2024-08-04T10:01:00Z'),
+      workflow_run(3, 'success', '2024-08-04T10:03:00Z'),
+      workflow_run(4, 'success', '2024-08-04T10:05:00Z')
+    ]
+    runs.first.delete(:workflow_id)
+    runs[2][:workflow_id] = nil
+    result = run_with_repos(['foo/foo'], quota_octo(runs) { false })
+    assert_equal([0, 0, 1, 1], result[:some_build_success_rate])
+    assert_equal([5.0] * 4, result[:some_build_duration])
+    assert_equal([240.0], result[:some_build_mttr])
+  end
+
+  def test_only_seeks_later_runs_of_identifiable_workflows
+    runs = [
+      workflow_run(31, 'failure').merge(workflow_id: nil),
+      workflow_run(32, 'failure').merge(workflow_id: 0),
+      workflow_run(33, 'failure')
+    ]
+    lookups = []
+    octo = quota_octo(runs) { false }
+    octo.define_singleton_method(:with_disable_auto_paginate) { |&block| block.call(octo) }
+    octo.define_singleton_method(:workflow_runs) do |repo, workflow, **|
+      lookups << [repo, workflow]
+      { total_count: 0, workflow_runs: [] }
+    end
+    metrics = run_with_repos(['foo/foo'], octo)
+    assert_equal([['foo/foo', 9]], lookups)
+    assert_equal([0, 0, 0], metrics[:some_build_success_rate])
+    assert_empty(metrics[:some_build_mttr])
+  end
+
   def test_samples_each_repository_on_its_own_default_branch
     defaults = { 'foo/foo' => 'stable', 'foo/bar' => 'trunk' }
     trial = Array.new(60) { |i| workflow_run(i + 1, 'success').merge(head_branch: 'feature') }

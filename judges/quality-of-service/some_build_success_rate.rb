@@ -86,6 +86,7 @@ def some_build_success_rate(fact)
       duration << secs
       next unless completed
       wid = json[:workflow_id]
+      next unless wid.is_a?(Integer) && wid.positive?
       if json[:conclusion] == 'failure' && failed[wid].nil?
         failed[wid] = completed
       elsif json[:conclusion] == 'success' && failed[wid]
