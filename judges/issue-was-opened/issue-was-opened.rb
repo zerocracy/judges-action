@@ -53,9 +53,9 @@ Fbe.conclude do
         )
         throw(:rollback)
       end
-    json =
+    json, identity =
       begin
-        Fbe.octo.issue(repo, f.issue)
+        Jp.lookup(repo, f.repository, f.issue, :created_at)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("The issue ##{f.issue} doesn't exist in #{repo}: #{e.message}")
         Jp.issue_was_lost(f.where, f.repository, f.issue)
@@ -67,7 +67,7 @@ Fbe.conclude do
         )
         throw(:rollback)
       end
-    case Jp.origin(json, repo, f.issue, :created_at)
+    case identity
     when :unknown
       throw(:rollback)
     when :transferred

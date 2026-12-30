@@ -19,6 +19,7 @@ class TestIssueWasClosedDuplicate < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/52' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 52, title: 'some title 52', state: 'closed',
         closed_at: Time.parse('2025-07-10 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }

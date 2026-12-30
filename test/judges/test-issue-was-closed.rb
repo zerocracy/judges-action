@@ -31,12 +31,15 @@ class TestIssueWasClosed < Jp::Test
     routes = {
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
-      'GET /repos/foo/foo/issues/50' => { number: 50, title: 'some title 50', state: 'open' },
+      'GET /repos/foo/foo/issues/50' => {
+        number: 50, repository_url: 'https://api.github.com/repos/foo/foo', state: 'open'
+      },
       'GET /repos/foo/foo/issues/51' => [
         404,
         { message: 'Not Found', documentation_url: 'https://docs.github.com', status: '404' }
       ],
       'GET /repos/foo/foo/issues/52' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 52, title: 'some title 52', state: 'closed',
         closed_at: Time.parse('2025-07-10 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }
@@ -78,6 +81,7 @@ class TestIssueWasClosed < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/44' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 44, title: 'some title 44', state: 'closed',
         closed_at: Time.parse('2025-10-01 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }
@@ -98,6 +102,7 @@ class TestIssueWasClosed < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/52' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 52, title: 'some title 52', state: 'closed',
         closed_at: Time.parse('2025-07-10 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }
@@ -127,6 +132,7 @@ class TestIssueWasClosed < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/52' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 52, title: 'some title 52', state: 'closed',
         closed_at: Time.parse('2025-07-10 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }
@@ -147,6 +153,7 @@ class TestIssueWasClosed < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/52' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 52, title: 'some title 52', state: 'closed',
         closed_at: Time.parse('2025-07-10 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }
@@ -177,6 +184,7 @@ class TestIssueWasClosed < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/52' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 52, title: 'some title 52', state: 'closed',
         closed_at: Time.parse('2025-07-10 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }
@@ -222,6 +230,7 @@ class TestIssueWasClosed < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/44' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 44, title: 'some title 44', state: 'closed',
         closed_at: Time.parse('2025-10-01 10:00:00 UTC'),
         closed_by: { login: 'user1', id: 222_111 }

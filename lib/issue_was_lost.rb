@@ -7,15 +7,36 @@ require 'fbe/fb'
 require 'fbe/tombstone'
 require_relative 'jp'
 
+def Jp.lookup(repo, repository, issue, required)
+  Fbe.octo.with_disable_auto_paginate do |client|
+    json = client.issue(repo, issue)
+    response = client.last_response if json.is_a?(Sawyer::Resource)
+    next [json, Jp.redirect(response, repository, issue)] if response&.status == 301
+    [json, Jp.origin(json, repo, issue, required)]
+  end
+end
+
+def Jp.redirect(response, repository, issue)
+  path = response.headers['location'].to_s
+  path = path.delete_prefix(Octokit.api_endpoint.delete_suffix('/'))
+  match = path.match(%r{\A/repositories/([1-9]\d*)/issues/([1-9]\d*)/?\z})
+  return :unknown unless match
+  match.captures == [repository.to_s, issue.to_s] ? :unknown : :transferred
+end
+
 def Jp.origin(json, repo, issue, required)
   return :unknown unless json.respond_to?(:to_hash) && json[required]
   return :unknown unless json[:number].is_a?(Integer) && json[:number].positive?
-  return :transferred if json[:number] != issue
   url = json[:repository_url]
-  return :original if url.nil?
-  destination = url.to_s[%r{/repos/([^/\s]+/[^/\s]+)/?\z}i, 1]
+  url = "https://api.github.com/repos/#{json.dig(:repo, :full_name)}" if url.nil? && json[:repo].is_a?(Hash)
+  if url.nil?
+    url = json[:url].to_s
+    return :unknown unless url.end_with?("/issues/#{json[:number]}")
+    url = url.delete_suffix("/issues/#{json[:number]}")
+  end
+  destination = url.to_s[%r{\Ahttps://api\.github\.com/repos/([^/\s]+/[^/\s]+)/?\z}i, 1]
   return :unknown unless destination
-  destination.casecmp?(repo) ? :original : :transferred
+  destination.casecmp?(repo) && json[:number] == issue ? :original : :transferred
 end
 
 def Jp.issue_was_lost(where, repository, issue)
