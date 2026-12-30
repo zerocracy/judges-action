@@ -51,11 +51,11 @@ jobs:
 
           | Info | |
           |------|---|
-          | Run | [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) attempt **${{ github.run_attempt }}** |
+          | Run | [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}) attempt **${{ github.run_attempt }}** |
           | Timestamp | $(date -u) |
           | Status | ${{ job.status }} |
           EOF
       - name: Flag on failure
         if: failure() && github.repository_owner == 'zerocracy'
         run: |
-          echo ":x: Workflow run [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) **failed**." >> "$GITHUB_STEP_SUMMARY"
+          echo ":x: Workflow run [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}) **failed**." >> "$GITHUB_STEP_SUMMARY"
