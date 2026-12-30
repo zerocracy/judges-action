@@ -27,7 +27,7 @@ def some_release_hoc_size(fact)
       end
     releases.each do |json|
       next if json[:published_at].nil?
-      next if json[:published_at] > fact.when
+      next if json[:published_at] >= fact.when
       (grouped[repo] ||= []) << json
       break if json[:published_at] < fact.since
     end
@@ -55,4 +55,7 @@ def some_release_hoc_size(fact)
     some_release_hoc_size: hocs,
     some_release_commits_size: commits
   }
+rescue Fbe::OffQuota => e
+  $loog.info("GitHub quota ran out while measuring releases, leaving the window for a later cycle: #{e.message}")
+  {}
 end

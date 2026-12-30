@@ -20,9 +20,22 @@ def Jp.incremate(
 )
   return if max_per_fact&.zero?
   evaluated = 0
-  Dir[File.join(dir, "#{prefix}_*.rb")].each do |rb|
-    n = File.basename(rb).gsub(/\.rb$/, '')
-    if Jp.collected?(fact, n) || fact[Jp::INCREMATE_MARKER]&.include?(n)
+  files = Dir.glob("#{prefix}_*.rb", base: dir)
+  cursor = "_incremate_#{prefix}_cursor"
+  if max_per_fact
+    persisted = fact[cursor]&.first
+    if @epoch != epoch
+      @epoch = epoch
+      @schedules = {}
+    end
+    schedule = (@schedules[[dir, prefix, fact['_id'] || [fact['what'], fact['since'], fact['when']]]] ||= {})
+    last = schedule[:after] || persisted
+  end
+  files = files.rotate(files.bsearch_index { |rb| rb > last } || 0) if last
+  deferred = nil
+  files.each do |rb|
+    n = File.basename(rb, '.rb')
+    if Jp.collected?(fact, n)
       $loog.debug("#{n} is here: #{fact[n]&.first || 'empty'}")
       next
     end
@@ -39,7 +52,7 @@ def Jp.incremate(
         '...'
       ].compact.join
     )
-    require(rb)
+    require(File.expand_path(rb, dir))
     elapsed($loog, level: Logger::INFO) do
       h = __send__(n, fact)
       h.each do |k, v|
@@ -52,18 +65,33 @@ def Jp.incremate(
         value = h[marker]
         (value.is_a?(Time) ? [value] : Array(value)).each { fact.__send__("#{n}=", _1) }
       end
-      if h[n.to_sym].is_a?(Array) && h[n.to_sym].empty?
+      if marker && h[marker] == [] && n != 'some_issue_lifetime'
         fact.__send__("#{Jp::INCREMATE_MARKER}=", n)
       end
       done = h.keys.find { |k| k.to_s == 'some_issue_lifetime_done' }
       if done && !(avoid_duplicate && fact.all_properties.include?('some_issue_lifetime_done'))
         Array(h[done]).each { fact.some_issue_lifetime_done = _1 }
       end
+      deferred = rb if max_per_fact && !Jp.collected?(fact, n)
       throw(:"Collected #{n}: [#{h.map { |k, v| "#{k}: #{v}" }.join(', ')}]")
     end
     evaluated += 1
     break if max_per_fact && evaluated >= max_per_fact
   end
+  return unless deferred
+  schedule[:after] = deferred
+  return if schedule[deferred]
+  schedule[deferred] = true
+  return if deferred == persisted
+  unless persisted
+    fact.public_send("#{cursor}=", deferred)
+    return
+  end
+  unless fact['_id']
+    fact._id = (Fbe.fb.query('(max _id)').one || 0) + 1
+    @schedules[[dir, prefix, fact['_id']]] = schedule
+  end
+  Fbe.overwrite(fact, cursor, deferred)
 end
 
 def Jp.collected?(fact, name)
@@ -72,6 +100,6 @@ def Jp.collected?(fact, name)
     return true if fact['some_issue_lifetime'] && fact['some_pull_lifetime']
     false
   else
-    !fact[name].nil?
+    !fact[name].nil? || (fact[Jp::INCREMATE_MARKER] || []).include?(name)
   end
 end

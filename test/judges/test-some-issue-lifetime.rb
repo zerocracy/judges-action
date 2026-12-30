@@ -106,6 +106,52 @@ class TestSomeIssueLifetime < Jp::Test
     end
   end
 
+  def test_retries_an_empty_issue_result_with_a_failed_pull_search
+    pulls = 0
+    with_lifetime(
+      proc do |query, **|
+        next({ items: [] }) unless query.include?('type:pr')
+        pulls += 1
+        pulls == 1 ? nil : ages(7200)
+      end
+    ) do |f, dir|
+      Jp.incremate(f, dir, 'some', epoch: @time, kickoff: @time)
+      assert_nil(f['some_issue_lifetime_done'])
+      refute_includes(f[Jp::INCREMATE_MARKER] || [], 'some_issue_lifetime')
+      Jp.incremate(f, dir, 'some', epoch: @time, kickoff: @time)
+      assert_equal([7200.0], f['some_pull_lifetime'])
+      assert_equal([1], f['some_issue_lifetime_done'])
+    end
+  end
+
+  def test_retries_a_legacy_empty_marker_without_completion
+    with_lifetime(
+      proc { |query, **| query.include?('type:pr') ? ages(7200) : { items: [] } }
+    ) do |f, dir|
+      f.public_send("#{Jp::INCREMATE_MARKER}=", 'some_issue_lifetime')
+      Jp.incremate(f, dir, 'some', epoch: @time, kickoff: @time)
+      assert_equal([7200.0], f['some_pull_lifetime'])
+      assert_equal([1], f['some_issue_lifetime_done'])
+    end
+  end
+
+  def test_keeps_the_scheduler_cursor_for_a_partial_lifetime
+    pulls = 0
+    with_lifetime(
+      proc do |query, **|
+        next ages(3600) unless query.include?('type:pr')
+        pulls += 1
+        pulls == 1 ? nil : ages(7200)
+      end
+    ) do |f, dir|
+      Jp.incremate(f, dir, 'some', max_per_fact: 1, epoch: @time, kickoff: @time)
+      assert_equal(['some_issue_lifetime.rb'], f['_incremate_some_cursor'])
+      Jp.incremate(f, dir, 'some', max_per_fact: 1, epoch: @time, kickoff: @time)
+      assert_equal([7200.0], f['some_pull_lifetime'])
+      assert_equal([1], f['some_issue_lifetime_done'])
+    end
+  end
+
   private
 
   def ages(seconds)
