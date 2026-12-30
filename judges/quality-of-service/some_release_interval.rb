@@ -31,7 +31,7 @@ def some_release_interval(fact)
       dates << json[:published_at]
     end
     dates.sort!
-    intervals.concat(dates.each_cons(2).map { |pair| pair.last - pair.first })
+    intervals.concat(dates.each_cons(2).filter_map { |earlier, later| later - earlier if earlier < fact.when })
   end
   {
     some_release_interval: intervals
