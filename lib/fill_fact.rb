@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 
+require 'factbase'
 require_relative 'jp'
 
 Jp::FILL_FACT_FORBIDDEN = %w[all_properties method_missing].freeze
@@ -22,8 +23,10 @@ def Jp.fill_fact_by_hash(fact, hash)
       raise(ArgumentError, "The value of #{prop.inspect} can't hold a nil") if values.any?(&:nil?)
       [prop, values]
     end
-  checked.each do |prop, values|
-    values.each { |v| fact.public_send(:"#{prop}=", v) }
+  [Factbase.new.insert, fact].each do |target|
+    checked.each do |prop, values|
+      values.each { |v| target.public_send(:"#{prop}=", v) }
+    end
   end
   hash
 end
