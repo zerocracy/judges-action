@@ -99,6 +99,40 @@ class TestQosSearch < Jp::Test
     end
   end
 
+  def test_a_secondary_limit_can_defer_search_beyond_the_local_window
+    denial = [403, { message: 'You have triggered an abuse detection mechanism' }, { 'Retry-After' => '120' }]
+    with_github({ FILES => denial, ISSUES => issues }) do |server|
+      start = Time.utc(2026, 3, 10)
+      Time.stub(:now, start) { assert_nil(Jp.qosearch(CODE, method: :search_code)) }
+      assert_includes(server.requests, FILES)
+      before = server.requests.dup
+      Time.stub(:now, start + 119) { assert_nil(Jp.qosearch(ISSUE)) }
+      assert_equal(before, server.requests, 'even the quota probe should wait for Retry-After')
+      Time.stub(:now, start + 120) { assert_equal(1, Jp.qosearch(ISSUE)[:total_count]) }
+      assert_equal(1, server.requests.count(ISSUES))
+    end
+  end
+
+  def test_a_forbidden_search_may_provide_a_retry_delay_without_an_abuse_message
+    denial = [403, { message: 'Secondary rate limit' }, { 'Retry-After' => '90' }]
+    with_github({ FILES => denial, ISSUES => issues }) do
+      start = Time.utc(2026, 3, 10)
+      Time.stub(:now, start) { assert_nil(Jp.qosearch(CODE, method: :search_code)) }
+      Time.stub(:now, start + 89) { assert_nil(Jp.qosearch(ISSUE)) }
+      Time.stub(:now, start + 90) { assert_equal(1, Jp.qosearch(ISSUE)[:total_count]) }
+    end
+  end
+
+  def test_an_invalid_retry_after_keeps_the_existing_search_window
+    denial = [403, { message: 'You have triggered an abuse detection mechanism' }, { 'Retry-After' => '120 seconds' }]
+    with_github({ FILES => denial, ISSUES => issues }) do
+      start = Time.utc(2026, 3, 10)
+      Time.stub(:now, start) { assert_nil(Jp.qosearch(CODE, method: :search_code)) }
+      Time.stub(:now, start + 59) { assert_nil(Jp.qosearch(ISSUE)) }
+      Time.stub(:now, start + 60) { assert_equal(1, Jp.qosearch(ISSUE)[:total_count]) }
+    end
+  end
+
   def test_code_search_quota_does_not_stop_issue_search
     with_github(search: 3, code: 0) do |server|
       assert_nil(Jp.qosearch(CODE, method: :search_code))

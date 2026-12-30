@@ -27,7 +27,7 @@ def Jp.qosearch(query, method: :search_issues, **)
   @swstart = {} unless @swstart.is_a?(Hash)
   now = Time.now
   keys = [jg, quota]
-  return if keys.any? { |key| @offquota[key] && @offquotatime[key] && now - @offquotatime[key] < Jp::SEARCH_WINDOW_SECONDS }
+  return if keys.any? { |key| @offquota[key] && @offquotatime[key] && now - @offquotatime[key] < @offquota[key] }
   keys.each do |key|
     @offquota.delete(key)
     @offquotatime.delete(key)
@@ -63,13 +63,13 @@ def Jp.qosearch(query, method: :search_issues, **)
     left = json.dig(:resources, resource, :remaining)
   end
   if left.nil?
-    @offquota[quota] = true
+    @offquota[quota] = Jp::SEARCH_WINDOW_SECONDS
     @offquotatime[quota] = Time.now
     $loog.warn("[#{jg}] GitHub Search API quota info unavailable, stopping search calls")
     return
   end
   if left.zero?
-    @offquota[quota] = true
+    @offquota[quota] = Jp::SEARCH_WINDOW_SECONDS
     @offquotatime[quota] = Time.now
     $loog.info('Too much GitHub Search API quota consumed already (0 left)')
     return
@@ -79,7 +79,9 @@ def Jp.qosearch(query, method: :search_issues, **)
     %i[search_issues search_code search_commits].include?(method)
   Fbe.octo.with_disable_auto_paginate { |octo| octo.__send__(method, query, **) }
 rescue Octokit::Forbidden => e
-  @offquota[jg] = true
+  delay = e.response_headers&.[]('retry-after')
+  seconds = Integer(delay, 10) if delay&.match?(/\A\d+\z/)
+  @offquota[jg] = [Jp::SEARCH_WINDOW_SECONDS, seconds || 0].max
   @offquotatime[jg] = Time.now
   $loog.warn("[#{jg}] GitHub Search API quota exhausted, stopping search calls: #{e.message}")
   nil
