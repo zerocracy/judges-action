@@ -101,6 +101,37 @@ class TestApproval < Minitest::Test
     assert_equal(submitted, Jp.approval([submitted, pending], Time.parse('2025-06-27 19:00:05 UTC')))
   end
 
+  def test_accepts_an_approval_at_the_instant_of_a_textual_close
+    prior = { user: { id: 17, type: 'User' }, state: 'APPROVED', submitted_at: Time.utc(2026, 9, 3, 23, 59, 59) }
+    edge = { user: { id: 18, type: 'User' }, state: 'APPROVED', submitted_at: '2026-09-04T00:00:00Z' }
+    later = { user: { id: 19, type: 'User' }, state: 'APPROVED', submitted_at: '2026-09-04T00:00:01Z' }
+    between = prior.merge(user: { id: 20, type: 'User' }, submitted_at: '2026-09-03T23:59:59.500Z')
+    reviews = [prior, between, edge, later]
+    assert_equal(between, Jp.approval(reviews, '2026-09-03T23:59:59.700Z'))
+    assert_equal(edge, Jp.approval(reviews, '2026-09-03T19:00:00-05:00'))
+    assert_equal(edge, Jp.approval(reviews, '2026-09-04T00:00:00Z'))
+    assert_equal(prior, Jp.approval(reviews, '2026-09-03T23:59:59Z'))
+  end
+
+  def test_a_request_after_a_textual_close_cannot_undo_a_reviewers_approval
+    first = { user: { id: 17, type: 'User' }, state: 'APPROVED', submitted_at: '2026-09-03T20:00:00Z' }
+    second = { user: { id: 18, type: 'User' }, state: 'APPROVED', submitted_at: Time.utc(2026, 9, 3, 21) }
+    late = second.merge(state: 'CHANGES_REQUESTED', submitted_at: '2026-09-03T22:00:01Z')
+    reviews = [first, second, late]
+    assert_equal(second, Jp.approval(reviews, '2026-09-03T22:00:00Z'))
+    assert_equal(first, Jp.approval(reviews, '2026-09-03T22:00:01Z'))
+  end
+
+  def test_limits_the_comment_fallback_to_the_textual_close
+    comment = { user: { id: 23, type: 'User' }, state: 'COMMENTED', submitted_at: '2026-09-03T17:10:00Z' }
+    request = { user: { id: 24, type: 'User' }, state: 'CHANGES_REQUESTED', submitted_at: '2026-09-03T17:15:00Z' }
+    approval = request.merge(state: 'APPROVED', submitted_at: '2026-09-03T17:20:00Z')
+    reviews = [approval, request, comment]
+    assert_equal(comment, Jp.approval(reviews, '2026-09-03T17:12:00Z'))
+    assert_equal(request, Jp.approval(reviews, '2026-09-03T17:15:00Z'))
+    assert_equal(approval, Jp.approval(reviews, '2026-09-03T17:20:00Z'))
+  end
+
   def test_stamp_parses_iso_string_and_time
     stamp = Time.parse('2025-06-22 10:00:00 UTC')
     assert_equal(stamp, Jp.stamp({ submitted_at: stamp }))
