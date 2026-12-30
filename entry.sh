@@ -112,6 +112,13 @@ if [ -n "${sqlite}" ]; then
     fi
 fi
 
+for artifact in "${fb}" "${sqlite}"; do
+    if [ -d "${artifact}" ]; then
+        echo "Expected a file, got a directory at ${artifact}" >&2
+        exit 1
+    fi
+done
+
 export GLI_DEBUG=true
 
 cd "${SELF}"
