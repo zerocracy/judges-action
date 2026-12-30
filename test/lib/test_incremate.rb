@@ -6,15 +6,15 @@
 require 'factbase'
 require 'judges/options'
 require_relative '../../lib/incremate'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestIncremate < Minitest::Test
+  def run
+    Jp::FakeGithub.new('GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } }).run { super }
+  end
+
   def test_incremate
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -38,11 +38,6 @@ class TestIncremate < Minitest::Test
   end
 
   def test_incremate_respects_max_per_fact
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -77,11 +72,6 @@ class TestIncremate < Minitest::Test
   end
 
   def test_incremate_recovers_from_partial_write
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -107,11 +97,6 @@ class TestIncremate < Minitest::Test
   end
 
   def test_incremate_pauses_between_evaluations
-    WebMock.disable_net_connect!
-    stub_request(:get, 'https://api.github.com/rate_limit').to_return(
-      body: { rate: { remaining: 1000, limit: 1000 } }.to_json,
-      headers: { 'X-RateLimit-Remaining' => '999' }
-    )
     $global = {}
     $local = {}
     $loog = Loog::VERBOSE
@@ -137,6 +122,125 @@ class TestIncremate < Minitest::Test
       assert_equal(2, f.some_beta)
       assert_operator(elapsed, :>=, 0.15, 'pause must apply between the two evaluations')
     end
+    $global = nil
+    $local = nil
+    $loog = nil
+    $options = nil
+  end
+
+  def test_incremate_remembers_empty_metric_after_factbase_roundtrip
+    configure_incremate
+    Dir.mktmpdir do |dir|
+      File.write(File.expand_path('some_empty.rb', dir), <<~RUBY)
+        def some_empty(_fact)
+          $calls += 1
+          { some_empty: [] }
+        end
+      RUBY
+      $calls = 0
+      time = Time.now - 60
+      fb = Factbase.new
+      fact = fb.insert
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(1, $calls)
+      assert_nil(fact['some_empty'])
+      assert_equal(['some_empty'], fact[Jp::INCREMATE_MARKER])
+      copy = Factbase.new
+      copy.import(fb.export)
+      resumed = copy.query('(always)').each.to_a.first
+      Jp.incremate(resumed, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(1, $calls, 'a persisted empty result must not be collected again')
+      assert_nil(resumed['some_empty'])
+    end
+  ensure
+    reset_incremate
+  end
+
+  def test_incremate_retries_metric_without_result
+    configure_incremate
+    Dir.mktmpdir do |dir|
+      File.write(File.expand_path('some_empty.rb', dir), <<~RUBY)
+        def some_empty(_fact)
+          $calls += 1
+          $calls == 1 ? {} : { some_empty: [] }
+        end
+      RUBY
+      $calls = 0
+      fact = Factbase.new.insert
+      time = Time.now - 60
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(1, $calls)
+      assert_nil(fact[Jp::INCREMATE_MARKER])
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(2, $calls)
+      assert_equal(['some_empty'], fact[Jp::INCREMATE_MARKER])
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(2, $calls, 'a successful empty result must be remembered')
+    end
+  ensure
+    reset_incremate
+  end
+
+  def test_incremate_marks_only_after_writing_all_values
+    configure_incremate
+    Dir.mktmpdir do |dir|
+      File.write(File.expand_path('some_empty.rb', dir), <<~RUBY)
+        def some_empty(_fact)
+          $calls += 1
+          if $calls == 1
+            { some_empty: [], some_invalid: Object.new }
+          else
+            { some_empty: [] }
+          end
+        end
+      RUBY
+      $calls = 0
+      fact = Factbase.new.insert
+      time = Time.now - 60
+      assert_raises(ArgumentError) do
+        Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      end
+      assert_nil(fact[Jp::INCREMATE_MARKER])
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(['some_empty'], fact[Jp::INCREMATE_MARKER])
+      Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time)
+      assert_equal(2, $calls, 'a failed collection must remain retryable')
+    end
+  ensure
+    reset_incremate
+  end
+
+  def test_incremate_keeps_non_empty_metrics_unchanged
+    configure_incremate
+    Dir.mktmpdir do |dir|
+      File.write(File.expand_path('some_non_empty.rb', dir), <<~RUBY)
+        def some_non_empty(_fact)
+          $nonempty += 1
+          { some_non_empty: 42 }
+        end
+      RUBY
+      $nonempty = 0
+      fact = Factbase.new.insert
+      time = Time.now - 60
+      2.times { Jp.incremate(fact, dir, 'some', epoch: time, kickoff: time) }
+      assert_equal(1, $nonempty)
+      assert_equal(42, fact.some_non_empty)
+      assert_nil(fact[Jp::INCREMATE_MARKER])
+    end
+  ensure
+    reset_incremate
+  end
+
+  private
+
+  def configure_incremate
+    $global = {}
+    $local = {}
+    $loog = Loog::VERBOSE
+    $options = Judges::Options.new({ 'lifetime' => 100, 'timeout' => 100 })
+  end
+
+  def reset_incremate
     $global = nil
     $local = nil
     $loog = nil

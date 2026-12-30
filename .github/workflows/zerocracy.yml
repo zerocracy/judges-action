@@ -16,7 +16,7 @@ permissions:
 jobs:
   zerocracy:
     if: github.repository_owner == 'zerocracy'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,17 +51,11 @@ jobs:
 
           | Info | |
           |------|---|
-          | Run | [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) attempt **${{ github.run_attempt }}** |
+          | Run | [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}) attempt **${{ github.run_attempt }}** |
           | Timestamp | $(date -u) |
           | Status | ${{ job.status }} |
           EOF
-          if [ -f summary.md ]; then
-            cat summary.md >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "_Detailed summary not available (no data from action container)._" >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Flag on failure
         if: failure() && github.repository_owner == 'zerocracy'
         run: |
-          echo ":x: Workflow run [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) **failed**." >> "$GITHUB_STEP_SUMMARY"
+          echo ":x: Workflow run [#${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}) **failed**." >> "$GITHUB_STEP_SUMMARY"

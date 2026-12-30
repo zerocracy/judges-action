@@ -5,12 +5,12 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/blobs'
 require_relative '../../lib/patches/unmask_repos'
 
 def total_files(_fact)
   files = 0
   measured = false
-  truncated = false
   Fbe.unmask_repos do |repo|
     info =
       begin
@@ -18,6 +18,9 @@ def total_files(_fact)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Repository #{repo} not found: #{e.message}")
         next
+      rescue Octokit::TooManyRequests => e
+        $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        break
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to #{repo} " \
@@ -32,6 +35,9 @@ def total_files(_fact)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Tree not found for #{repo}@#{info[:default_branch]}: #{e.message}")
         next
+      rescue Octokit::TooManyRequests => e
+        $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        break
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to tree for #{repo} " \
@@ -39,18 +45,25 @@ def total_files(_fact)
         )
         next
       end
-    if tree[:truncated]
-      $loog.info(
-        "Tree for #{repo}@#{info[:default_branch]} is truncated, so total_files is not reported " \
-        'at all this time, not even for the repositories that were counted'
-      )
-      truncated = true
-      break
+    count =
+      if tree[:truncated]
+        begin
+          Jp.blobs(repo, tree)
+        rescue Octokit::NotFound, Octokit::Deprecated, Octokit::Forbidden, Octokit::ServerError,
+          Faraday::ConnectionFailed, Faraday::TimeoutError, Fbe::OffQuota => e
+          $loog.info("Cannot read a subtree of #{repo}@#{tree[:sha]}: #{e.message}")
+          nil
+        end
+      else
+        (tree[:tree] || []).count { |item| item[:type] == 'blob' }
+      end
+    unless count
+      $loog.info("Tree for #{repo}@#{info[:default_branch]} is incomplete, so total_files is not reported")
+      return {}
     end
     measured = true
-    files += (tree[:tree] || []).count { |item| item[:type] == 'blob' }
+    files += count
   end
-  return {} if truncated
   return {} unless measured
   { total_files: files }
 end

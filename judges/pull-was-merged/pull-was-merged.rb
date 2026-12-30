@@ -95,7 +95,11 @@ Fbe.iterate do
     end
     actor =
       begin
-        Fbe.octo.issue(repo, issue)[:closed_by]
+        if json[:merged_at] && json.dig(:merged_by, :id)
+          json[:merged_by]
+        else
+          Fbe.octo.issue(repo, issue)[:closed_by]
+        end
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("The issue ##{issue} doesn't exist in #{repo}: #{e.message}")
         Jp.issue_was_lost('github', repository, issue)
@@ -145,9 +149,10 @@ Fbe.iterate do
       end
     stats =
       begin
-        Jp.comments_info(json).merge(
+        comments = nil
+        Jp.comments_info(json) { |items| comments = items }.merge(
           Jp.fetch_workflows(json),
-          suggestions: Jp.count_suggestions(repo, issue, json.dig(:user, :id), reviews)
+          suggestions: Jp.count_suggestions(repo, issue, json.dig(:user, :id), reviews, comments:)
         )
       rescue Octokit::Forbidden
         next issue
@@ -168,13 +173,13 @@ Fbe.iterate do
       nn.files = json[:changed_files] if json[:changed_files]
       nn.branch = json[:head][:ref]
       Jp.fill_fact_by_hash(nn, stats)
-      if actor
+      if actor && actor[:id]
         nn.who = Integer(actor[:id])
       else
         nn.stale = 'who'
       end
       nn.when = json[:closed_at] ? Time.parse(json[:closed_at].iso8601) : Time.now
-      review = Jp.approval(reviews, json[:closed_at])
+      review = Jp.approval(reviews, json[:closed_at], json.dig(:user, :id))
       nn.review = review[:submitted_at] if review
       nn.details = "Apparently, #{Fbe.issue(nn)} has been #{nn.what.inspect}."
       $loog.info("The pull #{Fbe.issue(nn)} was #{nn.what.inspect} #{nn.when.ago} ago")

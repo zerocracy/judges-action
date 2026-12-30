@@ -36,10 +36,9 @@ verify:
 	e2=$$(cat target/entry.exit)
 	test "$${e2}" = "0"
 
-target/docker-image.txt: Makefile Dockerfile entry.sh Gemfile Gemfile.lock $(shell find lib judges -type f)
+target/docker-image.txt: Makefile Dockerfile entry.sh Gemfile Gemfile.lock $(shell find lib judges)
 	mkdir -p "$$(dirname $@)"
-	docker build -t judges-action "$$(pwd)"
-	docker build -t judges-action -q "$$(pwd)" > "$@"
+	docker build -t judges-action --iidfile "$@" "$$(pwd)"
 
 clean:
 	rm -rf target

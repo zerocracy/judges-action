@@ -15,7 +15,7 @@ def Jp.comments_info(pr, repo: nil)
   return {} if repo.nil?
   ccomments =
     begin
-      Fbe.octo.pull_request_comments(repo, pr[:number])
+      Fbe.octo.pull_request_comments(repo, pr[:number]).tap { |items| yield(items) if block_given? }
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("PR comments not found for #{repo}##{pr[:number]}: #{e.message}")
       []
@@ -43,19 +43,20 @@ def Jp.comments_info(pr, repo: nil)
   icomments = Jp.human_comments(icomments)
   org, rname = repo.split('/')
   uid = pr.dig(:user, :id)
+  comments = ccomments + icomments
+  authored = uid.nil? ? 0 : comments.count { |comment| comment.dig(:user, :id) == uid }
   {
-    comments: ccomments.count + icomments.count,
+    comments: comments.size,
     comments_to_code: ccomments.count,
-    comments_by_author: ccomments.count { |c| c.dig(:user, :id) == uid } +
-      icomments.count { |c| c.dig(:user, :id) == uid },
-    comments_by_reviewers: ccomments.count { |c| c.dig(:user, :id) != uid } +
-      icomments.count { |c| c.dig(:user, :id) != uid },
+    comments_by_author: authored,
+    comments_by_reviewers: uid.nil? ? 0 : comments.size - authored,
     comments_appreciated: Jp.count_appreciated_comments(pr, icomments, ccomments, repo:),
     comments_resolved:
       begin
         if Fbe.github_graph
           total = 0
           cursor = nil
+          seen = Set.new
           loop do
             data = Fbe.github_graph.query(
               <<~GRAPHQL
@@ -77,11 +78,10 @@ def Jp.comments_info(pr, repo: nil)
               GRAPHQL
             )&.to_h&.dig('repository', 'pullRequest', 'reviewThreads')
             break if data.nil? || data['nodes'].nil?
+            cursor = data.dig('pageInfo', 'endCursor')
+            break if cursor && !seen.add?(cursor)
             total += data['nodes'].count { |n| n['isResolved'] }
-            break unless data.dig('pageInfo', 'hasNextPage')
-            nxt = data.dig('pageInfo', 'endCursor')
-            break if nxt.nil? || nxt == cursor
-            cursor = nxt
+            break unless cursor && data.dig('pageInfo', 'hasNextPage')
           end
           total
         else
@@ -187,6 +187,8 @@ def Jp.fetch_workflows(pr, repo: nil)
           )
           nil
         end
+    linked = Array(workflow&.[](:pull_requests)).filter_map { |pull| pull[:number] }
+    next if pr[:number] && !linked.empty? && !linked.include?(pr[:number])
     next unless workflow
     next unless workflow[:event] == 'pull_request'
     case workflow[:conclusion]
@@ -201,7 +203,7 @@ def Jp.fetch_workflows(pr, repo: nil)
   { succeeded_builds: succeeded, failed_builds: failed }
 end
 
-def Jp.count_suggestions(repo, issue, author, reviews = nil)
+def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
   found =
     begin
       reviews || Fbe.octo.pull_request_reviews(repo, issue)
@@ -215,11 +217,13 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil)
       )
       []
     end
+  grouped = comments&.group_by { |comment| comment[:pull_request_review_id] }
+  grouped = nil if grouped&.key?(nil)
   found.sum do |review|
     next 0 if review.dig(:user, :id) == author
-    comments =
+    items =
       begin
-        Fbe.octo.pull_request_review_comments(repo, issue, review[:id])
+        grouped ? grouped.fetch(review[:id], []) : Fbe.octo.pull_request_review_comments(repo, issue, review[:id])
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Review comments not found for #{repo}##{issue} review ##{review[:id]}: #{e.message}")
         []
@@ -230,12 +234,26 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil)
         )
         []
       end
-    comments.count do |comment|
+    items.count do |comment|
       comment.dig(:user, :id) != author && comment[:in_reply_to_id].nil? && Jp.suggests?(comment[:body])
     end
   end
 end
 
 def Jp.suggests?(body)
-  body.to_s.match?(/^\s*```+suggestion\b/i)
+  fence = nil
+  body.to_s.each_line do |line|
+    match = line.chomp.match(/\A {0,3}(`{3,}|~{3,})(.*)\z/)
+    next if match.nil?
+    marker = match[1]
+    info = match[2]
+    if fence
+      fence = nil if marker[0] == fence[0] && marker.length >= fence.length && info.strip.empty?
+      next
+    end
+    next if marker.start_with?('`') && info.include?('`')
+    return true if marker.start_with?('`') && info.lstrip.match?(/\Asuggestion(?::-\d+\+\d+)?(?:\s|\z)/i)
+    fence = marker
+  end
+  false
 end

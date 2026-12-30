@@ -97,17 +97,16 @@ Fbe.consider(
       next
     end
   author = pr.dig(:user, :id)
-  reviewers =
-    Jp.human_comments(reviews).filter_map do |review|
+  submitted =
+    Jp.human_comments(reviews).select do |review|
       who = review.dig(:user, :id)
-      who unless who.nil? || who == author
+      next false if who.nil? || who == author
+      moment = review[:submitted_at]
+      !moment.nil? && !(moment.is_a?(String) && moment.strip.empty?)
     end
-  f.reviews = reviewers.uniq.count
+  f.reviews = submitted.uniq { |review| review.dig(:user, :id) }.count
   count = nil
-  Jp.human_comments(reviews).each do |review|
-    reviewer = review.dig(:user, :id)
-    next if reviewer.nil?
-    next if reviewer == author
+  submitted.each do |review|
     Fbe.fb.txn do |fbt|
       n =
         Fbe.if_absent(fb: fbt) do |nn|
@@ -132,19 +131,19 @@ Fbe.consider(
             "[#{$judge}] Access forbidden to issue comments for #{repo}##{f.issue} " \
             "(transient, will retry next cycle): #{e.class}: #{e.message}"
           )
-          0
+          next
         rescue Octokit::Unauthorized => e
           $loog.error(
             "[#{$judge}] Not authorized to fetch issue comments for #{repo}##{f.issue}: #{e.class}: #{e.message}"
           )
-          0
+          next
         rescue Octokit::TooManyRequests, Octokit::ServerError,
           Faraday::TimeoutError, Faraday::ConnectionFailed => e
           $loog.warn(
             "[#{$judge}] Transient error fetching issue comments for #{repo}##{f.issue} " \
             "(will retry next cycle): #{e.class}: #{e.message}"
           )
-          0
+          next
         end
       n.comments = count
       n.review_comments =
@@ -158,28 +157,42 @@ Fbe.consider(
             "[#{$judge}] Access forbidden to review comments for #{repo}##{f.issue} " \
             "(transient, will retry next cycle): #{e.class}: #{e.message}"
           )
-          0
+          next
         rescue Octokit::Unauthorized => e
           $loog.error(
             "[#{$judge}] Not authorized to fetch review comments for #{repo}##{f.issue}: #{e.class}: #{e.message}"
           )
-          0
+          next
         rescue Octokit::TooManyRequests, Octokit::ServerError,
           Faraday::TimeoutError, Faraday::ConnectionFailed => e
           $loog.warn(
             "[#{$judge}] Transient error fetching review comments for #{repo}##{f.issue} " \
             "(will retry next cycle): #{e.class}: #{e.message}"
           )
-          0
+          next
         end
       n.seconds = Integer(review[:submitted_at] - pr[:created_at])
+      opener =
+        begin
+          Fbe.who(n, :author)
+        rescue Fbe::Error => e
+          $loog.warn("Can't find the login of #{Fbe.issue(n)} author: #{e.message}")
+          "user ##{n.author}"
+        end
+      who =
+        begin
+          Fbe.who(n)
+        rescue Fbe::Error => e
+          $loog.warn("Can't find the login of #{Fbe.issue(n)} reviewer: #{e.message}")
+          "user ##{n.who}"
+        end
       n.details =
         "The pull request #{Fbe.issue(n)} with #{n.hoc} HoC " \
-        "created by #{Fbe.who(n, :author)} was reviewed by #{Fbe.who(n)} " \
+        "created by #{opener} was reviewed by #{who} " \
         "after #{n.seconds / 3600}h#{(n.seconds % 3600) / 60}m and #{n.review_comments} comments."
       $loog.info(
         [
-          "The pull #{Fbe.issue(n)} was reviewed by #{Fbe.who(n)} #{n.when.ago} ago:",
+          "The pull #{Fbe.issue(n)} was reviewed by #{who} #{n.when.ago} ago:",
           "#{n.review_comments} review comments, #{n.seconds} seconds, #{n.comments} comments"
         ].join(' ')
       )
