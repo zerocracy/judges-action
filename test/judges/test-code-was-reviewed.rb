@@ -135,6 +135,30 @@ class TestCodeWasReviewed < Jp::Test
     assert(fb.one?(what: 'code-was-reviewed', issue: 51, who: 422, review_comments: 1))
   end
 
+  def test_counts_overlapping_issue_and_review_comment_pages_separately
+    @routes['GET /repositories/42'] = { id: 42, full_name: 'foo/foo' }
+    @routes['GET /repos/foo/foo/pulls/51'] = {
+      id: 61, number: 51, user: { id: 421 }, created_at: Time.utc(2025, 9, 1), additions: 12, deletions: 5
+    }
+    @routes['GET /repos/foo/foo/pulls/51/reviews?per_page=100'] = [
+      { id: 65, user: { id: 422 }, submitted_at: Time.utc(2025, 9, 2) }
+    ]
+    human = { id: 569, user: { id: 422 } }
+    bot = { id: 567, user: { id: 900, type: 'Bot' } }
+    %w[issues/51 pulls/51/reviews/65].each do |path|
+      url = "/repos/foo/foo/#{path}/comments"
+      @routes["GET #{url}?per_page=100"] = [200, [bot, human], { 'Link' => %(<#{url}?page=2>; rel="next") }]
+      @routes["GET #{url}?page=2"] = [human, human.merge(id: 570), { user: { id: 422 } }, { user: { id: 422 } }]
+    end
+    @routes['GET /user/421'] = { id: 421, login: 'user1' }
+    @routes['GET /user/422'] = { id: 422, login: 'user2' }
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-closed', repository: 42, issue: 51, where: 'github')
+    run_judge(fb)
+    review = fb.pick(what: 'code-was-reviewed', issue: 51)
+    assert_equal([4, 4], [review.comments, review.review_comments])
+  end
+
   def test_fetches_issue_comments_once_for_multiple_reviews
     @routes['GET /repositories/42'] = { id: 42, full_name: 'foo/foo' }
     @routes['GET /repos/foo/foo/pulls/60'] = {
