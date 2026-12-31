@@ -9,6 +9,36 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestBuildRepairOrder < Jp::Test
+  def test_simultaneous_success_and_failure_recover_in_either_listing_order
+    since = Time.utc(2025, 5, 2, 10)
+    cutoff = since + 3600
+    fact = Struct.new(:since, :when).new(since, cutoff)
+    period = CGI.escape("#{since.iso8601}..#{cutoff.iso8601}")
+    shared = { workflow_id: 5, head_branch: 'master', status: 'completed' }
+    failed = shared.merge(id: 11, run_started_at: since.iso8601, conclusion: 'failure')
+    passed = shared.merge(id: 12, run_started_at: (since + 30).iso8601, conclusion: 'success')
+    [passed, failed].permutation.each do |runs|
+      $global = {}
+      $options = Judges::Options.new({ 'repositories' => 'org/project' })
+      $loog = Loog::NULL
+      $judge = 'quality-of-service'
+      $epoch = $kickoff = Time.now
+      server = Jp::FakeGithub.new(
+        'GET /rate_limit' => { rate: { remaining: 1000 } },
+        'GET /repos/org/project' => { id: 10, full_name: 'org/project', default_branch: 'master' },
+        "GET /repos/org/project/actions/runs?created=#{period}&per_page=100" => {
+          total_count: 2, workflow_runs: runs
+        },
+        'GET /repos/org/project/actions/runs/11/timing' => { run_duration_ms: 60_000 },
+        'GET /repos/org/project/actions/runs/12/timing' => { run_duration_ms: 30_000 }
+      )
+      metrics = server.run { some_build_success_rate(fact) }
+      assert_equal([0], metrics[:some_build_mttr])
+      assert_equal([30, 60], metrics[:some_build_duration].sort)
+      refute(server.requests.any? { |path| path.include?('/actions/workflows/') })
+    end
+  end
+
   def test_only_pairs_the_failed_build_with_a_success_that_finishes_after_it
     since = Time.utc(2025, 5, 2, 10)
     cutoff = Time.utc(2025, 5, 2, 12)
