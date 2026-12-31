@@ -47,16 +47,12 @@ Fbe.fb.query('(and (absent stale) (eq where "github") (exists who))').each do |f
 end
 
 Fbe.fb.txn do |fbt|
-  bad.each do |u|
-    fbt.query("(and (not (eq stale 'who')) (eq where 'github') (eq who #{u}))").each do |f|
-      f.stale = 'who'
-    end
+  fbt.query('(and (eq where "github") (exists who) (eq stale "who"))').each do |f|
+    bad.add(f.who) unless good.include?(f.who)
   end
-  fbt.query('(and (eq where "github") (exists who) (eq stale "who") (unique who))').each do |f|
-    next if good.include?(f.who)
-    fbt.query("(and (eq who #{f.who}) (not (eq stale 'who')) (eq where 'github'))").each do |ff|
-      ff.stale = 'who'
-    end
+  next if bad.empty?
+  fbt.query('(and (eq where "github") (exists who) (not (eq stale "who")))').each do |f|
+    f.stale = 'who' if bad.include?(f.who)
   end
 end
 
