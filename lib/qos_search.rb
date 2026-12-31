@@ -5,6 +5,7 @@
 
 require 'faraday'
 require 'fbe/octo'
+require 'json'
 require_relative 'jp'
 
 Jp::SEARCH_WINDOW_SECONDS = 60
@@ -48,19 +49,18 @@ def Jp.qosearch(query, method: :search_issues, **)
   end
   octo = Fbe.octo
   left = nil
-  json = nil
   begin
     json = octo.get('/rate_limit')
+    json = JSON.parse(json, symbolize_names: true) if json.is_a?(String)
+    left = json.dig(:resources, resource, :remaining) if json
+  rescue JSON::ParserError => e
+    $loog.debug("[#{jg}] Could not parse the GitHub quota response: #{e.message}")
   rescue NoMethodError => e
     raise unless e.name == :get
     left = octo.rate_limit.remaining if resource == :search
   rescue Fbe::OffQuota => e
     $loog.info("[#{jg}] Not searching, the quota is spent: #{e.message}")
     return
-  end
-  if json
-    json = JSON.parse(json, symbolize_names: true) if json.is_a?(String)
-    left = json.dig(:resources, resource, :remaining)
   end
   if left.nil?
     @offquota[quota] = true

@@ -6,8 +6,8 @@
 require 'fbe/consider'
 require 'fbe/fb'
 require 'fbe/octo'
-require 'fbe/overwrite'
 require 'octokit'
+require_relative '../../lib/revive'
 require_relative '../../lib/today'
 
 now = Jp.today
@@ -25,7 +25,7 @@ Fbe.consider("(and (eq stale 'repository') (eq where 'github') (unique repositor
       Fbe.octo.repository(f.repository)
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("The repository ##{f.repository} is still stale: #{e.message}")
-      Fbe.overwrite(f, 'repository_revival_checked', now)
+      Jp.revive(f, 'repository_revival_checked', now)
       recent << f.repository
       next
     rescue Octokit::Forbidden => e
@@ -36,7 +36,7 @@ Fbe.consider("(and (eq stale 'repository') (eq where 'github') (unique repositor
     end
   $loog.info("The repository ##{f.repository} is not stale, it is #{json[:full_name]}")
   Fbe.fb.query("(and (eq stale 'repository') (eq where 'github') (eq repository #{f.repository}))").each do |f1|
-    Fbe.overwrite(f1, { 'stale' => f1['stale'] - ['repository'], 'repository_revival_checked' => [] })
+    Jp.revive(f1, { 'stale' => f1['stale'] - ['repository'], 'repository_revival_checked' => [] })
   end
 end
 
