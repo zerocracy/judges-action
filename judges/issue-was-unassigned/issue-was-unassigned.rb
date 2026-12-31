@@ -12,6 +12,7 @@ require_relative '../../lib/issue_was_lost'
 require_relative '../../lib/supervision'
 require_relative '../../lib/unassignment'
 
+histories = {}
 Fbe.consider(
   "(and
     (eq what 'issue-was-assigned')
@@ -51,7 +52,8 @@ Fbe.consider(
       end
     unassigned =
       begin
-        Jp.unassignment(Fbe.octo.issue_events(repo, f.issue), f.who, f.when)
+        history = histories[[repo, f.issue]] ||= Fbe.octo.issue_events(repo, f.issue)
+        Jp.unassignment(history, f.who, f.when)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Not found issue events for issue ##{f.issue} in #{repo}: #{e.message}")
         Jp.issue_was_lost('github', f.repository, f.issue)
