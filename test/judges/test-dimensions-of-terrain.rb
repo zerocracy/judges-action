@@ -45,7 +45,7 @@ class TestDimensionsOfTerrain < Jp::Test
   end
 
   def commit_search(repo)
-    query = URI.encode_www_form(per_page: 100, q: "repo:#{repo} author-date:>2024-08-30")
+    query = URI.encode_www_form(per_page: 100, q: "repo:#{repo} author-date:2024-08-31..2024-09-29T21:00:00Z")
     "GET /search/commits?#{query}"
   end
 
@@ -941,6 +941,25 @@ class TestDimensionsOfTerrain < Jp::Test
         load_it('dimensions-of-terrain', fb)
         f = fb.query("(eq what 'dimensions-of-terrain')").each.first
         assert_equal(1, f.total_contributors, 'a contributor without a GitHub ID increases the total')
+      end
+    end
+  end
+
+  def test_future_commits_cannot_displace_active_contributors
+    load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_active_contributors.rb'))
+    fact = Factbase.new.insert
+    fact.when = Time.utc(2026, 1, 31)
+    future = { author: { id: 99 }, commit: { author: { date: '2026-04-07T17:08:08Z' } } }
+    january = (1..4).map { |id| { author: { id: }, commit: { author: { date: '2026-01-05T18:04:38Z' } } } }
+    search =
+      lambda do |query, method:|
+        assert_equal(:search_commits, method)
+        items = query.end_with?('..2026-01-31T00:00:00Z') ? january * 5 : Array.new(100, future)
+        { items: }
+      end
+    Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+      Jp.stub(:qosearch, search) do
+        assert_equal(4, total_active_contributors(fact)[:total_active_contributors])
       end
     end
   end
