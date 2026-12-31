@@ -390,6 +390,38 @@ class TestPullRequest < Jp::Test
     assert(Jp.suggests?(body))
   end
 
+  def test_inline_code_at_the_start_of_a_line_is_not_a_suggestion
+    refute(Jp.suggests?('```suggestion example```'))
+    refute(Jp.suggests?("  ```suggestion `file.rb`\nreplacement\n```"))
+  end
+
+  def test_inline_code_before_a_suggestion_does_not_swallow_the_change
+    body = "```ruby example```\n\n```suggestion\nreplacement\n```"
+    assert(Jp.suggests?(body))
+    assert(Jp.suggests?(body.gsub("\n", "\r\n")))
+  end
+
+  def test_tilde_example_can_contain_backticks_in_its_info_string
+    example = "~~~markdown `demo`\n```suggestion\nexample\n```\n~~~"
+    refute(Jp.suggests?(example))
+    assert(Jp.suggests?("#{example}\n```suggestion\nreplacement\n```"))
+  end
+
+  def test_counts_only_the_replacement_among_examples_in_a_review
+    review = { id: 31, user: { id: 7 } }
+    comments =
+      [
+        '```suggestion example```',
+        "~~~markdown `diff`\n```suggestion\nold\n```\n~~~",
+        "```text example```\n```suggestion\nnew\n```"
+      ].map.with_index do |body, id|
+        { id: id + 1, pull_request_review_id: review[:id], user: review[:user], body: }
+      end
+    examples = comments.take(2)
+    assert_equal(0, Jp.count_suggestions('foo/foo', 3, 2, [review], comments: examples))
+    assert_equal(1, Jp.count_suggestions('foo/foo', 3, 2, [review], comments:))
+  end
+
   def test_suggests_does_not_close_a_fence_with_a_different_marker
     refute(Jp.suggests?("````markdown\n~~~~\n```suggestion\nexample\n```"))
   end
