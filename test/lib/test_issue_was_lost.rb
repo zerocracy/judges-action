@@ -39,6 +39,22 @@ class TestIssueWasLost < Minitest::Test
     end
   end
 
+  def test_uses_the_replay_date_for_a_new_loss_marker
+    previous = ENV.fetch('TODAY', nil)
+    ENV['TODAY'] = '2025-01-01T01:30:00+02:00'
+    fb = Factbase.new
+    Fbe.stub(:fb, fb) do
+      $loog = Loog::NULL
+      Jp.issue_was_lost('github', 42, 7)
+      lost = fb.query("(eq what 'issue-was-lost')").each.to_a
+      assert_equal(1, lost.size)
+      assert_equal(Time.utc(2024, 12, 31, 23, 30), lost.first.when)
+      assert(Fbe::Tombstone.new(fb: fb).has?('github', 42, 7))
+    end
+  ensure
+    ENV['TODAY'] = previous
+  end
+
   def test_logs_how_many_facts_were_marked_stale
     fb = Factbase.new
     f = fb.insert
