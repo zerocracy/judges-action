@@ -5,6 +5,7 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/ref'
 
 def some_release_hoc_size(fact)
   grouped = {}
@@ -31,7 +32,7 @@ def some_release_hoc_size(fact)
     return {} if releases == :retry
     releases.each do |json|
       next if json[:published_at].nil?
-      next if json[:published_at] > fact.when
+      next if json[:published_at] >= fact.when
       (grouped[repo] ||= []) << json
       break if json[:published_at] < fact.since
     end
@@ -40,7 +41,7 @@ def some_release_hoc_size(fact)
     releases.reverse.each_cons(2) do |first, last|
       compare =
         begin
-          Fbe.octo.compare(repo, first[:tag_name], last[:tag_name])
+          Fbe.octo.compare(repo, Jp.ref(first[:tag_name]), Jp.ref(last[:tag_name]))
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("Compare not found for #{repo}@#{first[:tag_name]}..#{last[:tag_name]}: #{e.message}")
           next
@@ -55,8 +56,12 @@ def some_release_hoc_size(fact)
           next
         end
       return {} if compare == :retry
+      return {} if compare[:files].nil?
       hocs << compare[:files].sum { |file| file[:changes] }
       commits << compare[:total_commits]
+    rescue Octokit::Conflict => e
+      $loog.warn("Cannot compare #{repo}@#{first[:tag_name]}..#{last[:tag_name]} yet: #{e.message}")
+      return {}
     end
   end
   {

@@ -12,7 +12,7 @@ def some_pull_hoc_size(fact)
   files = []
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
-    found = Jp.qosearch("repo:#{repo} type:pr is:merged closed:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
+    found = Jp.qosearch("repo:#{repo} type:pr is:merged merged:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
     return {} if found.nil?
     found[:items].each do |json|
       pull =
@@ -32,6 +32,7 @@ def some_pull_hoc_size(fact)
           next
         end
       return {} if pull == :retry
+      return {} if pull[:additions].nil? && pull[:deletions].nil?
       hocs << ((pull[:additions] || 0) + (pull[:deletions] || 0))
       files << (pull[:changed_files] || 0)
     end
