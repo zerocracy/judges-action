@@ -7,6 +7,7 @@ require 'fbe/octo'
 require 'fbe/unmask_repos'
 require_relative '../../lib/blobs'
 require_relative '../../lib/patches/unmask_repos'
+require_relative '../../lib/ref'
 
 def total_files(_fact)
   files = 0
@@ -23,6 +24,9 @@ def total_files(_fact)
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
         skipped = true
         break
+      rescue Octokit::ServerError => e
+        $loog.warn("[#{$judge}] GitHub failed for #{repo}; leaving the metric for retry: #{e.class}: #{e.message}")
+        :retry
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to #{repo} " \
@@ -31,10 +35,11 @@ def total_files(_fact)
         skipped = true
         break
       end
+    return {} if info == :retry
     next if info[:size].nil? || info[:size].zero?
     tree =
       begin
-        Fbe.octo.tree(repo, info[:default_branch], recursive: true)
+        Fbe.octo.tree(repo, Jp.ref(info[:default_branch]), recursive: true)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Tree not found for #{repo}@#{info[:default_branch]}: #{e.message}")
         next
@@ -42,6 +47,9 @@ def total_files(_fact)
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
         skipped = true
         break
+      rescue Octokit::ServerError => e
+        $loog.warn("[#{$judge}] GitHub failed for #{repo}; leaving the metric for retry: #{e.class}: #{e.message}")
+        :retry
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to tree for #{repo} " \
@@ -50,6 +58,7 @@ def total_files(_fact)
         skipped = true
         break
       end
+    return {} if tree == :retry
     count =
       if tree[:truncated]
         begin
@@ -60,7 +69,8 @@ def total_files(_fact)
           nil
         end
       else
-        (tree[:tree] || []).count { |item| item[:type] == 'blob' }
+        next unless tree[:tree].is_a?(Array)
+        tree[:tree].count { |item| item[:type] == 'blob' }
       end
     unless count
       $loog.info("Tree for #{repo}@#{info[:default_branch]} is incomplete, so total_files is not reported")

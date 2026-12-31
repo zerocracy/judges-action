@@ -10,12 +10,17 @@ require_relative 'jp'
 
 # @todo #2352:30min Forbidden is still swallowed as zero for reactions, resolved threads, runs and reviews
 
+def Jp.deduplicated(items)
+  seen = Set.new
+  items.select { |item| item[:id].nil? || seen.add?(item[:id]) }
+end
+
 def Jp.comments_info(pr, repo: nil)
   repo = pr.dig(:base, :repo, :full_name) if repo.nil?
   return {} if repo.nil?
   ccomments =
     begin
-      Fbe.octo.pull_request_comments(repo, pr[:number]).tap { |items| yield(items) if block_given? }
+      Jp.deduplicated(Fbe.octo.pull_request_comments(repo, pr[:number])).tap { |items| yield(items) if block_given? }
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("PR comments not found for #{repo}##{pr[:number]}: #{e.message}")
       []
@@ -28,7 +33,7 @@ def Jp.comments_info(pr, repo: nil)
     end
   icomments =
     begin
-      Fbe.octo.issue_comments(repo, pr[:number])
+      Jp.deduplicated(Fbe.octo.issue_comments(repo, pr[:number]))
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Issue comments not found for #{repo}##{pr[:number]}: #{e.message}")
       []
@@ -155,6 +160,7 @@ def Jp.fetch_workflows(pr, repo: nil)
   end
   jobs = {}
   runs = {}
+  source = pr.dig(:head, :repo, :id)
   (entries[:check_runs] || []).each do |run|
     next unless run.dig(:app, :slug) == 'github-actions'
     rid =
@@ -191,6 +197,8 @@ def Jp.fetch_workflows(pr, repo: nil)
     next if pr[:number] && !linked.empty? && !linked.include?(pr[:number])
     next unless workflow
     next unless workflow[:event] == 'pull_request'
+    origin = workflow.dig(:head_repository, :id)
+    next if linked.empty? && source && origin && source != origin
     case workflow[:conclusion]
     when 'success'
       succeeded += 1
@@ -220,6 +228,7 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
   grouped = comments&.group_by { |comment| comment[:pull_request_review_id] }
   grouped = nil if grouped&.key?(nil)
   found.sum do |review|
+    next 0 if review[:state] == 'PENDING'
     next 0 if review.dig(:user, :id) == author
     items =
       begin
@@ -242,7 +251,12 @@ end
 
 def Jp.suggests?(body)
   fence = nil
+  comment = false
   body.to_s.each_line do |line|
+    if comment || (!fence && line.match?(/\A {0,3}<!--/))
+      comment = !line.include?('-->')
+      next
+    end
     match = line.chomp.match(/\A {0,3}(`{3,}|~{3,})(.*)\z/)
     next if match.nil?
     marker = match[1]
