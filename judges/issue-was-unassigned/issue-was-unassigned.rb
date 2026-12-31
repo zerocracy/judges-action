@@ -10,6 +10,7 @@ require 'fbe/who'
 require 'tago'
 require_relative '../../lib/issue_was_lost'
 require_relative '../../lib/supervision'
+require_relative '../../lib/unassignment'
 
 Fbe.consider(
   "(and
@@ -45,11 +46,9 @@ Fbe.consider(
         )
         next
       end
-    event =
+    unassigned =
       begin
-        Fbe.octo.issue_events(repo, f.issue).sort_by { _1[:created_at] }.find do |e|
-          e[:event] == 'unassigned' && e.dig(:assignee, :id) == f.who && e[:created_at] > f.when
-        end
+        Jp.unassignment(Fbe.octo.issue_events(repo, f.issue), f.who, f.when)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Not found issue events for issue ##{f.issue} in #{repo}: #{e.message}")
         Jp.issue_was_lost('github', f.repository, f.issue)
@@ -61,8 +60,8 @@ Fbe.consider(
         )
         next
       end
-    next if event.nil?
-    f.unassigned = event[:created_at]
+    next if unassigned.nil?
+    f.unassigned = unassigned
     $loog.info("Github user #{Fbe.who(f)} was unassigned in #{Fbe.issue(f)} #{f.unassigned.ago} ago")
   end
 end
