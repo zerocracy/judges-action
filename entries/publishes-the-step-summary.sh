@@ -35,8 +35,22 @@ run_entry_script "${SELF}" success \
 
 grep -qxF '## zerocracy run' step.md || die "The run heading does not occupy its own line in $(pwd)/step.md"
 grep -qxF "${note}" step.md || die "The step summary at $(pwd)/step.md changed the earlier text"
+grep -qF '| Facts | 1 |' step.md || die 'The run report did not count its fixture fact'
 test ! -e curl-requested || die "Publishing the job summary sent an HTTP request"
 facts=$(sed -n 's/^| Facts | \(.*\) |$/\1/p' step.md)
 test -n "${facts}" || die "The job summary omitted the fact count"
 log_contains " to ${facts} facts" "The result in the log did not match the job summary"
 test ! -e summary.md || die "The run report is left as a stray file at $(pwd)/summary.md"
+
+# A completed update can still leave the reporting process unable to read the file.
+echo 'unreadable factbase' > "${name}.fb"
+: > unreadable.md
+run_entry_script "${SELF}" success \
+  "JUDGES=true" \
+  "SKIP_VERSION_CHECKING=true" \
+  "GITHUB_WORKSPACE=$(pwd)" \
+  "GITHUB_STEP_SUMMARY=$(pwd)/unreadable.md" \
+  "INPUT_FACTBASE=${name}.fb" \
+  "INPUT_DRY-RUN=true" \
+  "INPUT_GITHUB-TOKEN=THETOKEN"
+grep -qF '| Facts | ? |' unreadable.md || die 'An unreadable factbase was reported as empty'
