@@ -6,7 +6,7 @@
 require 'fbe/consider'
 require 'fbe/fb'
 require 'fbe/octo'
-require 'fbe/overwrite'
+require_relative '../../lib/revive'
 require_relative '../../lib/today'
 
 now = Jp.today
@@ -24,7 +24,7 @@ Fbe.consider("(and (eq stale 'who') (eq where 'github') (unique who))") do |f|
       Fbe.octo.user(f.who)
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("The user ##{f.who} is still stale: #{e.message}")
-      Fbe.overwrite(f, 'user_revival_checked', now)
+      Jp.revive(f, 'user_revival_checked', now)
       recent << f.who
       next
     rescue Octokit::Forbidden => e
@@ -33,7 +33,7 @@ Fbe.consider("(and (eq stale 'who') (eq where 'github') (unique who))") do |f|
     end
   $loog.info("The user ##{f.who} is not stale, it is @#{json[:login]}")
   Fbe.fb.query("(and (eq stale 'who') (eq who #{f.who}))").each do |f1|
-    Fbe.overwrite(f1, { 'stale' => f1['stale'] - ['who'], 'user_revival_checked' => [] })
+    Jp.revive(f1, { 'stale' => f1['stale'] - ['who'], 'user_revival_checked' => [] })
   end
 end
 
