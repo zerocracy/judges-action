@@ -155,6 +155,7 @@ def Jp.fetch_workflows(pr, repo: nil)
   end
   jobs = {}
   runs = {}
+  source = pr.dig(:head, :repo, :id)
   (entries[:check_runs] || []).each do |run|
     next unless run.dig(:app, :slug) == 'github-actions'
     rid =
@@ -191,6 +192,8 @@ def Jp.fetch_workflows(pr, repo: nil)
     next if pr[:number] && !linked.empty? && !linked.include?(pr[:number])
     next unless workflow
     next unless workflow[:event] == 'pull_request'
+    origin = workflow.dig(:head_repository, :id)
+    next if linked.empty? && source && origin && source != origin
     case workflow[:conclusion]
     when 'success'
       succeeded += 1
