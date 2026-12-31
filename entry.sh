@@ -56,7 +56,15 @@ if [ -n "${INPUT_TOKEN}" ]; then
     echo "::add-mask::${INPUT_TOKEN}"
 fi
 
-if [ "${INPUT_VERBOSE}" == 'true' ]; then
+enabled() {
+    case "$1" in
+        true|True|TRUE) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+dry_run=$(printenv "INPUT_DRY-RUN" || true)
+if enabled "${INPUT_VERBOSE}"; then
     set -x
 fi
 
@@ -82,7 +90,7 @@ if [ -z "${GITHUB_WORKSPACE}" ]; then
     exit 1
 fi
 
-name="$(basename "${INPUT_FACTBASE}")"
+name="$(basename -- "${INPUT_FACTBASE}")"
 name="${name%.*}"
 fb="$( [[ ${INPUT_FACTBASE} = /* ]] && echo "${INPUT_FACTBASE}" || echo "${GITHUB_WORKSPACE}/${INPUT_FACTBASE}" )"
 mkdir -p "$(dirname "${fb}")"
@@ -95,7 +103,7 @@ if [[ ! "${name}" =~ ^[a-z][a-z0-9-]{1,23}$ ]]; then
     exit 1
 fi
 
-if [ -z "${INPUT_TOKEN}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+if [ -z "${INPUT_TOKEN}" ] && ! enabled "${dry_run}"; then
     echo "The 'token' plugin parameter is not set."
     echo "We stop here, since all further operations will fail anyway."
     echo "By the way, if you want to run it in 'dry' mode,"
@@ -103,12 +111,21 @@ if [ -z "${INPUT_TOKEN}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" !=
     exit 1
 fi
 
+sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
+if [ -n "${sqlite}" ]; then
+    sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
+    if [ "${sqlite}" = "${fb}" ] || [ "${sqlite}" -ef "${fb}" ]; then
+        echo 'The SQLite cache and the factbase must use different files' >&2
+        exit 1
+    fi
+fi
+
 export GLI_DEBUG=true
 
 cd "${SELF}"
 
 declare -a gopts=(--echo)
-if [ "${INPUT_VERBOSE}" == 'true' ]; then
+if enabled "${INPUT_VERBOSE}"; then
     gopts+=('--verbose')
 else
     echo "Since 'verbose' is not set to 'true', you will not see detailed logs"
@@ -151,13 +168,24 @@ if [ "${repositories_found}" == "false" ]; then
     fi
 fi
 
+job_name_found=false
+for opt in "${options[@]}"; do
+    if [[ "${opt}" == "--option=job_name="* ]]; then
+        job_name_found=true
+        break
+    fi
+done
+if [ "${job_name_found}" == "false" ]; then
+    options+=("--option=job_name=${name}")
+fi
+
 if [ -n "${GITHUB_RUN_ID}" ]; then
     options+=("--option=job_id=${GITHUB_RUN_ID}")
 fi
 
 options+=("--option=action_version=${VERSION}")
 options+=("--option=vitals_url=${VITALS_URL}")
-if [ "$(printenv "INPUT_FAIL-FAST" || echo 'false')" == 'true' ]; then
+if enabled "$(printenv "INPUT_FAIL-FAST" || true)"; then
     options+=("--fail-fast");
     echo "Since 'fail-fast' is set to 'true', we will stop after the first failure"
 else
@@ -174,7 +202,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+if enabled "${dry_run}"; then
     ALL_JUDGES=$(mktemp -d)
     trash+=("${ALL_JUDGES}")
     options+=("--no-expect-judges")
@@ -240,8 +268,19 @@ if [ "${cache_min_age}" == "false" ]; then
     options+=("--option=sqlite_cache_min_age=3600");
 fi
 
+cycles=${INPUT_CYCLES}
+if [ -n "${cycles}" ]; then
+    if ! [[ "${cycles}" =~ ^[1-9][0-9]*$ ]]; then
+        echo "INPUT_CYCLES must be a positive integer, got: ${cycles}" >&2
+        exit 1
+    fi
+else
+    cycles=2
+fi
+echo "The total number of cycles to run is ${cycles}"
+
 owner="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+if enabled "${dry_run}"; then
     echo "We are in 'dry' mode; skipping 'pull'"
 else
     ${JUDGES} "${gopts[@]}" pull \
@@ -254,12 +293,10 @@ else
         "\$fb.query(\"(eq what 'judges-summary')\").delete!"
 fi
 
-sqlite=$(printenv "INPUT_SQLITE-CACHE" || true)
 if [ -n "${sqlite}" ]; then
-    sqlite=$(realpath "$( [[ ${sqlite} = /* ]] && echo "${sqlite}" || echo "${GITHUB_WORKSPACE}/${sqlite}" )")
     options+=("--option=sqlite_cache=${sqlite}");
     echo "Using SQLite for HTTP caching: ${sqlite}"
-    if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+    if ! enabled "${dry_run}"; then
         ${JUDGES} "${gopts[@]}" download \
             "--token=${INPUT_TOKEN}" \
             "--owner=${owner}" \
@@ -293,19 +330,10 @@ fi
 lifetime=$((lifetime * 60))
 echo "The update will run for up to ${lifetime} seconds"
 
-cycles=${INPUT_CYCLES}
-if [ -n "${cycles}" ]; then
-    if ! [[ "${cycles}" =~ ^[1-9][0-9]*$ ]]; then
-        echo "INPUT_CYCLES must be a positive integer, got: ${cycles}" >&2
-        exit 1
-    fi
-else
-    cycles=2
-fi
-echo "The total number of cycles to run is ${cycles}"
-
 pairs=$(mktemp)
-trash+=("${pairs}")
+churn_dir=$(mktemp -d)
+churn="${churn_dir}/churn.txt"
+trash+=("${pairs}" "${churn_dir}")
 declare -a flags=()
 for opt in "${options[@]}"; do
     if [[ "${opt}" == --option=github_token=* ]]; then
@@ -327,13 +355,13 @@ ${JUDGES} "${gopts[@]}" --hello update \
     --lib "${SELF}/lib" \
     --max-cycles "${cycles}" \
     --statistics \
-    --churn=churn.txt \
+    "--churn=${churn}" \
     "--options-file=${pairs}" \
     "${flags[@]}" \
     "${ALL_JUDGES}" \
     "${fb}"
 
-if [ -e "${sqlite}" ] && [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" != 'true' ]; then
+if [ -e "${sqlite}" ] && ! enabled "${dry_run}"; then
     ${JUDGES} "${gopts[@]}" upload \
         "--token=${INPUT_TOKEN}" \
         "--owner=${owner}" \
@@ -346,8 +374,9 @@ fi
 
 if [ "${SKIP_VERSION_CHECKING}" != 'true' ]; then
     resp=$(curl --retry 5 --retry-delay 5 --retry-max-time 40 --connect-timeout 5 -sL "${auth_args[@]}" https://api.github.com/repos/zerocracy/judges-action/releases/latest || true)
-    latest=$(echo -n "${resp}" | jq -Rrs "try (fromjson | .tag_name // empty) catch empty")
-    if [ -z "${latest}" ] || [ "${latest}" == "${VERSION}" ]; then
+    refreshed=$(echo -n "${resp}" | jq -Rrs "try (fromjson | .tag_name // empty) catch empty")
+    latest=${refreshed:-${latest}}
+    if [ "${latest}" == "${VERSION}" ]; then
         action_version=${VERSION}
     else
         action_version="${VERSION}!${latest}"
@@ -356,7 +385,7 @@ else
     action_version=${VERSION}
 fi
 
-if [ "$(printenv "INPUT_DRY-RUN" || echo 'false')" == 'true' ]; then
+if enabled "${dry_run}"; then
     echo "We are in 'dry' mode; skipping 'push'"
 else
     ${JUDGES} "${gopts[@]}" push \
@@ -364,7 +393,7 @@ else
         --timeout=0 \
         "--owner=${owner}" \
         "--meta=workflow_url:${owner}${GITHUB_RUN_ATTEMPT:+/attempts/${GITHUB_RUN_ATTEMPT}}" \
-        "--meta=churn:$(cat churn.txt)" \
+        "--meta=churn:$(cat "${churn}")" \
         "--meta=vitals_url:${VITALS_URL}" \
         "--meta=duration:$(($(uptime_seconds) - start))" \
         "--meta=action_version:${action_version}" \
@@ -372,13 +401,20 @@ else
         "${name}" "${fb}"
 fi
 
-churn_val=$(cat churn.txt 2>/dev/null || echo '0i/0d/0a')
+churn_val=$(cat "${churn}" 2>/dev/null || echo '0i/0d/0a')
 fb_size=$(ruby -e "require 'factbase'; f=Factbase.new; f.import(File.binread(ARGV[0])); puts f.size" "$fb" 2>/dev/null || echo '0')
 
 echo "judges-action ${action_version} did ${churn_val} to ${fb_size} facts"
 
 if [ -n "${GITHUB_STEP_SUMMARY}" ]; then
+    summary_has_text=false
+    if [ -s "${GITHUB_STEP_SUMMARY}" ]; then
+        summary_has_text=true
+    fi
     {
+        if [ "${summary_has_text}" = true ]; then
+            printf '\n\n'
+        fi
         echo "## zerocracy run"
         echo ""
         echo "| Metric | Value |"
@@ -388,6 +424,6 @@ if [ -n "${GITHUB_STEP_SUMMARY}" ]; then
         echo "| Facts | ${fb_size} |"
         echo "| Duration | $(($(uptime_seconds) - start))s |"
         echo "| Owner | ${owner} |"
-        echo "| Vitals | [View](${VITALS_URL}) |"
+        echo "| Vitals | [View](<${VITALS_URL//|/%7C}>) |"
     } >> "${GITHUB_STEP_SUMMARY}" || echo "Failed to write the run report to ${GITHUB_STEP_SUMMARY} (non-critical)"
 fi

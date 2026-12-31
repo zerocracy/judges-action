@@ -6,7 +6,22 @@
 require 'fbe/octo'
 require 'fbe/unmask_repos'
 require 'octokit'
+require_relative '../../lib/humans'
 require_relative '../../lib/qos_search'
+
+def Jp.commenters(repo, pr, fact)
+  return [] unless pr[:comments]&.positive?
+  merged = pr.dig(:pull_request, :merged_at)
+  return [] unless merged&.between?(fact.since, fact.when)
+  excluded = [pr.dig(:user, :id), 10_137]
+  Jp.human_comments(Fbe.octo.issue_comments(repo, pr[:number])).filter_map do |comment|
+    id = comment.dig(:user, :id)
+    id if !excluded.include?(id) && comment[:created_at] && comment[:created_at] <= merged
+  end
+rescue Octokit::Error, Fbe::OffQuota, Faraday::ConnectionFailed, Faraday::TimeoutError => e
+  $loog.warn("Skipping the reviewer count for #{repo}##{pr[:number]}: #{e.message}")
+  nil
+end
 
 def some_review_time(fact)
   times = []
@@ -16,7 +31,7 @@ def some_review_time(fact)
   reviews = []
   Fbe.unmask_repos do |repo|
     return {} if Fbe.octo.off_quota?
-    found = Jp.qosearch("repo:#{repo} type:pr is:merged closed:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
+    found = Jp.qosearch("repo:#{repo} type:pr is:merged merged:#{fact.since.utc.iso8601}..#{fact.when.utc.iso8601}")
     return {} if found.nil?
     found[:items].each do |pr|
       all, comments =
@@ -35,7 +50,8 @@ def some_review_time(fact)
       all = all.select { |r| r[:submitted_at] && r[:submitted_at] <= fact.when }
       seen = Set.new
       all = all.select { |r| r[:id].nil? || seen.add?(r[:id]) }
-      first = all.min_by { |r| r[:submitted_at] }
+      opened = pr[:created_at]
+      first = all.reject { |r| opened && r[:submitted_at] < opened }.min_by { |r| r[:submitted_at] }
       merged = pr.dig(:pull_request, :merged_at)
       if first && merged
         seconds = merged - first[:submitted_at]
@@ -43,8 +59,7 @@ def some_review_time(fact)
           $loog.info("The pull ##{pr[:number]} in #{repo} was reviewed after it was merged")
         else
           times << seconds
-          opened = pr[:created_at]
-          waits << (first[:submitted_at] - opened) if opened && opened <= first[:submitted_at]
+          waits << (first[:submitted_at] - opened) if opened
         end
       end
       noted = Set.new
@@ -52,8 +67,8 @@ def some_review_time(fact)
         c[:created_at] && c[:created_at] <= fact.when && (c[:id].nil? || noted.add?(c[:id]))
       end
       users = all.map { |r| r.dig(:user, :id) }
-      users.uniq!
-      reviewers << users.size
+      discussion = Jp.commenters(repo, pr, fact)
+      reviewers << (users | discussion).size if discussion
       reviews << all.size
     end
   end
