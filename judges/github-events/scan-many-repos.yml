@@ -1,11 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 ---
+runs: 5
+assert_once: false
 input: []
 options:
   testing: true
   max_events: 5
   repositories: yegor256/judges,yegor256/factbase,zerocracy/baza
-  runs: 5
 expected:
   - /fb[count(f)=7]
+  - /fb[count(f[where='github' and event_id])=4]
+  - /fb[count(f[what='iterate' and repository=1396 and events_were_scanned])=1]
+  - /fb[count(f[what='iterate' and repository=1579 and events_were_scanned])=1]
+  - /fb[count(f[what='iterate' and repository=1439 and events_were_scanned])=1]
