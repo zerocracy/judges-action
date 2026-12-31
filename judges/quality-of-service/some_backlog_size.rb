@@ -9,11 +9,11 @@ require 'fbe/unmask_repos'
 require_relative '../../lib/qos_search'
 
 def some_backlog_size(fact)
-  return {} if Fbe.octo.off_quota?(resource: :search)
-  issues = Hash.new(0)
   sample = Fbe.pmp.quality.qos_backlog_days.value || 7
-  since = fact.since.utc
-  finish = fact.when.utc
+  return {} if sample.negative? || Fbe.octo.off_quota?(resource: :search)
+  issues = Hash.new(0)
+  since = fact.since.getutc
+  finish = fact.when.getutc
   return {} unless Fbe.unmask_repos do |repo|
     (since.to_date..finish.to_date).last(sample).each do |date|
       return {} if Fbe.octo.off_quota?(resource: :search)

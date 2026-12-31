@@ -31,7 +31,7 @@ class TestQualityOfService < Jp::Test
     routes[search('repo:foo/foo type:pr closed:>2024-07-11')] = { total_count: 1, items: [] }
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = { total_count: 1, items: [] }
     routes[search('repo:foo/foo type:pr is:unmerged closed:>2024-07-11')] = { total_count: 1, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [
         {
           id: 50, number: 12, title: 'Awesome 12',
@@ -229,7 +229,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -305,6 +305,34 @@ class TestQualityOfService < Jp::Test
         assert_equal(['v4..v5'], compared, 'only window release paired with first older base release is compared')
         assert_equal([10], metrics[:some_release_hoc_size], 'releases older than first base release are excluded')
         assert_equal([1], metrics[:some_release_commits_size], 'commits older than first base release are excluded')
+      end
+    end
+  end
+
+  def test_some_release_hoc_size_returns_empty_when_compare_files_nil_and_zero_when_empty
+    $loog = Loog::NULL
+    load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { |**| false }
+    octo.define_singleton_method(:releases) do |_repo|
+      [
+        { tag_name: 'v2', published_at: Time.parse('2024-08-05 12:00:00 UTC') },
+        { tag_name: 'v1', published_at: Time.parse('2024-08-03 12:00:00 UTC') }
+      ]
+    end
+    fact = Struct.new(:since, :when).new(Time.parse('2024-08-02 21:00:00 UTC'), Time.parse('2024-08-09 21:00:00 UTC'))
+    octo.define_singleton_method(:compare) { |_repo, _base, _head| { files: nil, total_commits: 2 } }
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        assert_empty(some_release_hoc_size(fact))
+      end
+    end
+    octo.define_singleton_method(:compare) { |_repo, _base, _head| { files: [], total_commits: 2 } }
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        metrics = some_release_hoc_size(fact)
+        assert_equal([0], metrics[:some_release_hoc_size])
+        assert_equal([2], metrics[:some_release_commits_size])
       end
     end
   end
@@ -1006,7 +1034,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -1094,7 +1122,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -1379,7 +1407,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 3, incomplete_results: false,
       items: [
         {
@@ -1453,7 +1481,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 4, incomplete_results: false,
@@ -1554,7 +1582,6 @@ class TestQualityOfService < Jp::Test
   def test_some_triage_time_filters_auto_labels
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
     routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
@@ -1570,7 +1597,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 1, incomplete_results: false,
@@ -1604,14 +1631,13 @@ class TestQualityOfService < Jp::Test
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
       run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
-      assert_nil(f['some_triage_time'])
+      assert_equal([7_200.0], f['some_triage_time'])
     end
   end
 
   def test_some_triage_time_threshold_configurable
     period = '2024-08-02T21:00:00Z..2024-08-09T21:00:00Z'
     routes = {}
-    routes['GET /rate_limit'] = { rate: { remaining: 222 } }
     routes['GET /repos/foo/foo'] = build_repository
     routes[runs(period)] = { total_count: 0, workflow_runs: [] }
     routes['GET /repos/foo/foo/releases?per_page=100'] = []
@@ -1627,15 +1653,25 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
-      total_count: 1, incomplete_results: false,
+      total_count: 2, incomplete_results: false,
       items: [
         {
           id: 2_544_140_701,
           number: 51,
           title: 'Issue 51',
+          user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
+          labels: [
+            { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
+          ],
+          created_at: Time.parse('2024-08-04 12:00:00 UTC')
+        },
+        {
+          id: 2_544_140_702,
+          number: 52,
+          title: 'Issue 52',
           user: { login: 'yegor256', id: 526_301, type: 'User', site_admin: false },
           labels: [
             { id: 6_937_082_637, name: 'bug', description: "Something isn't working" }
@@ -1655,10 +1691,13 @@ class TestQualityOfService < Jp::Test
     insert_label_was_attached_fact(
       fb, where: 'github', repository: 42, issue: 51, when: Time.parse('2024-08-04 13:00:00 UTC'), label: 'bug'
     )
+    insert_label_was_attached_fact(
+      fb, where: 'github', repository: 42, issue: 52, when: Time.parse('2024-08-04 14:00:00 UTC'), label: 'bug'
+    )
     Time.stub(:now, Time.parse('2024-08-09 21:00:00 UTC')) do
       run_quality(routes, fb)
       f = fb.query('(eq what "quality-of-service")').each.first
-      assert_nil(f['some_triage_time'])
+      assert_equal([7_200.0], f['some_triage_time'])
     end
   end
 
@@ -1680,7 +1719,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 2, incomplete_results: false,
@@ -1745,7 +1784,7 @@ class TestQualityOfService < Jp::Test
     end
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:issue created:#{period}")] = {
       total_count: 2, incomplete_results: false,
@@ -1844,9 +1883,9 @@ class TestQualityOfService < Jp::Test
       total_count: 2, incomplete_results: false,
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
-    routes[search('repo:foo/foo type:pr is:merged closed:2024-07-02T21:00:00Z..2024-07-09T21:00:00Z')] =
+    routes[search('repo:foo/foo type:pr is:merged merged:2024-07-02T21:00:00Z..2024-07-09T21:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
-    routes[search('repo:foo/foo type:pr is:merged closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
+    routes[search('repo:foo/foo type:pr is:merged merged:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr is:unmerged closed:2024-07-02T22:00:00Z..2024-07-09T22:00:00Z')] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -1965,7 +2004,7 @@ class TestQualityOfService < Jp::Test
       total_count: 2, incomplete_results: false,
       items: [{ id: 42, number: 10, title: 'Awesome 10' }, { id: 43, number: 11, title: 'Awesome 11' }]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -2007,8 +2046,8 @@ class TestQualityOfService < Jp::Test
     end
     Time.stub(:now, Time.parse('2024-08-10 21:00:00 UTC')) do
       run_quality(routes, fb)
-      fs = fb.query('(eq what "quality-of-service")').each.sort_by(&:_time)
-      assert_equal(2, fs.size)
+      fs = fb.query('(eq what "quality-of-service")').each.sort_by(&:_id)
+      assert_equal([1, 2], fs.map(&:_id), 'both original windows should remain in the factbase')
       first, second = fs
       assert_nil(first['since'])
       assert_nil(first['when'])
@@ -2156,7 +2195,7 @@ class TestQualityOfService < Jp::Test
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
     routes[search('repo:foo/foo type:pr closed:>2025-08-21')] = { total_count: 0, incomplete_results: false, items: [] }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
       { total_count: 0, incomplete_results: false, items: [] }
@@ -2215,7 +2254,7 @@ class TestQualityOfService < Jp::Test
       routes[search("repo:foo/foo type:issue created:#{period}")] =
         { total_count: 0, incomplete_results: false, items: [] }
       routes[search("repo:foo/foo type:pr closed:#{period}")] = { total_count: 0, incomplete_results: false, items: [] }
-      routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] =
+      routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] =
         { total_count: 0, incomplete_results: false, items: [] }
       routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] =
         { total_count: 0, incomplete_results: false, items: [] }
@@ -2254,6 +2293,66 @@ class TestQualityOfService < Jp::Test
     end
   end
 
+  def test_counts_premerge_conversation_participants_once_across_review_sources
+    load(File.join(__dir__, '../../judges/quality-of-service/some_review_time.rb'))
+    $global = {}
+    $loog = Loog::NULL
+    $options = Judges::Options.new({ 'bots' => 'rultor' })
+    rate_limit_up
+    merged = Time.utc(2026, 11, 2, 8, 23, 3)
+    repo = 'foo/foo'
+    api = "https://api.github.com/repos/#{repo}"
+    author = { id: 1, login: 'author', type: 'User' }
+    human = { id: 2, login: 'reviewer', type: 'User' }
+    other = { id: 3, login: 'maintainer', type: 'User' }
+    ghost = { id: 10_137, login: 'ghost', type: 'User' }
+    pulls =
+      { 2615 => 1, 20 => 105, 21 => 0, 22 => 1 }.map do |number, comments|
+        { number:, comments:, user: author, pull_request: { merged_at: merged } }
+      end
+    pulls.each do |pull|
+      number = pull[:number]
+      reviews = number == 20 ? [{ user: human, submitted_at: (merged - 60).iso8601 }] : []
+      stub_github("#{api}/pulls/#{number}/reviews?per_page=100", body: reviews)
+      stub_github("#{api}/pulls/#{number}/comments?per_page=100", body: [])
+    end
+    comment = { user: other, created_at: (merged - 1).iso8601 }
+    stub_github("#{api}/issues/2615/comments?per_page=100", body: [comment])
+    second = "#{api}/issues/20/comments?page=2&per_page=100"
+    stub_github(
+      "#{api}/issues/20/comments?per_page=100",
+      body: Array.new(97, comment.merge(user: human)) + [author, nil, ghost].map { |user| comment.merge(user:) },
+      headers: {
+        'Content-Type' => 'application/json', 'X-RateLimit-Remaining' => '999', 'Link' => "<#{second}>; rel=\"next\""
+      }
+    )
+    stub_github(
+      second,
+      body: [
+        comment.merge(created_at: merged.iso8601), comment.merge(created_at: merged.iso8601),
+        comment.merge(user: { id: 4, login: 'builder[bot]', type: 'Bot' }),
+        comment.merge(user: { id: 5, login: 'Rultor', type: 'User' }),
+        comment.merge(user: { id: 6, login: 'late', type: 'User' }, created_at: (merged + 1).iso8601)
+      ]
+    )
+    stub_github("#{api}/issues/22/comments?per_page=100", body: { message: 'Forbidden' }, status: 403)
+    window = Struct.new(:since, :when).new(merged - 60, merged)
+    Fbe.stub(:unmask_repos, ->(&block) { block.call(repo) }) do
+      Jp.stub(:qosearch, { items: pulls }) do
+        metrics = some_review_time(window)
+        assert_equal([1, 2, 0], metrics[:some_reviewers_per_pull])
+        assert_equal([0, 1, 0, 0], metrics[:some_reviews_per_pull])
+        assert_equal([0, 0, 0, 0], metrics[:some_review_size])
+        assert_equal([60], metrics[:some_review_time])
+        [window.since - 1, window.when + 1, nil].each do |stamp|
+          assert_empty(Jp.commenters(repo, pulls.first.merge(number: 23, pull_request: { merged_at: stamp }), window))
+        end
+      end
+    end
+    assert_requested(:get, second, times: 1)
+    [21, 23].each { |number| assert_not_requested(:get, "#{api}/issues/#{number}/comments?per_page=100") }
+  end
+
   def test_some_pull_hoc_size_handles_nil_additions_or_deletions
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_pull_hoc_size.rb'))
@@ -2288,6 +2387,38 @@ class TestQualityOfService < Jp::Test
         metrics = some_pull_hoc_size(fact)
         assert_equal([5, 10], metrics[:some_pull_hoc_size])
         assert_equal([1, 2], metrics[:some_pull_files_size])
+      end
+    end
+  end
+
+  def test_merged_pull_metrics_use_the_merge_time
+    %w[some_merged_pulls some_pull_hoc_size some_review_time].each do |metric|
+      load(File.join(__dir__, "../../judges/quality-of-service/#{metric}.rb"))
+    end
+    merged = Time.utc(2026, 12, 14, 5, 40, 43)
+    fact = Struct.new(:since, :when).new(merged - 3, merged)
+    pull = { number: 3402, closed_at: merged + 1, pull_request: { merged_at: merged } }
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { false }
+    octo.define_singleton_method(:pull_request) { |*| { additions: 79, deletions: 117, changed_files: 1 } }
+    octo.define_singleton_method(:pull_request_reviews) { |*| [{ submitted_at: merged - 30 }] }
+    octo.define_singleton_method(:review_comments) { |*| [] }
+    period = '2026-12-14T05:40:40Z..2026-12-14T05:40:43Z'
+    search =
+      lambda do |query|
+        case query
+        when "repo:foo/foo type:pr is:merged merged:#{period}" then { total_count: 1, items: [pull] }
+        when "repo:foo/foo type:pr is:unmerged closed:#{period}" then { total_count: 2 }
+        else { total_count: 0, items: [] }
+        end
+      end
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        Jp.stub(:qosearch, search) do
+          assert_equal({ some_merged_pulls: [1], some_unmerged_pulls: [2] }, some_merged_pulls(fact))
+          assert_equal([196], some_pull_hoc_size(fact)[:some_pull_hoc_size])
+          assert_equal([30], some_review_time(fact)[:some_review_time])
+        end
       end
     end
   end
@@ -2572,7 +2703,7 @@ class TestQualityOfService < Jp::Test
     routes[search("repo:foo/foo type:pr is:unmerged closed:#{period}")] = {
       total_count: 1, incomplete_results: false, items: [{ id: 42, number: 10, title: 'Awesome 10' }]
     }
-    routes[search('repo:foo/foo type:pr is:merged closed:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = {
+    routes[search('repo:foo/foo type:pr is:merged merged:2024-08-02T21:00:00Z..2024-08-09T21:00:00Z')] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
@@ -2581,7 +2712,7 @@ class TestQualityOfService < Jp::Test
         }
       ]
     }
-    routes[search("repo:foo/foo type:pr is:merged closed:#{period}")] = {
+    routes[search("repo:foo/foo type:pr is:merged merged:#{period}")] = {
       total_count: 1, incomplete_results: false,
       items: [
         {
