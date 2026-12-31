@@ -2036,8 +2036,8 @@ class TestQualityOfService < Jp::Test
     end
     Time.stub(:now, Time.parse('2024-08-10 21:00:00 UTC')) do
       run_quality(routes, fb)
-      fs = fb.query('(eq what "quality-of-service")').each.sort_by(&:_time)
-      assert_equal(2, fs.size)
+      fs = fb.query('(eq what "quality-of-service")').each.sort_by(&:_id)
+      assert_equal([1, 2], fs.map(&:_id), 'both original windows should remain in the factbase')
       first, second = fs
       assert_nil(first['since'])
       assert_nil(first['when'])
