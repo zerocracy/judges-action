@@ -43,6 +43,34 @@ class TestIssueWasUnassigned < Jp::Test
     assert_equal(Time.utc(2025, 10, 2), fb.pick(issue: 45).unassigned)
   end
 
+  def test_watches_an_assignment_made_after_an_earlier_closure
+    event = { id: 1, event: 'unassigned', assignee: { id: 421 }, created_at: '2025-10-03T00:00:00Z' }
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /user/421' => { id: 421, login: 'user1' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => [event]
+    }
+    fb = Factbase.new
+    fields = { where: 'github', repository: 42, issue: 44 }
+    fb.with(**fields, what: 'issue-was-closed', when: Time.utc(2025, 10, 1))
+      .with(**fields, what: 'issue-was-assigned', who: 421, when: Time.utc(2025, 10, 2))
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
+    assert_equal(Time.utc(2025, 10, 3), fb.pick(what: 'issue-was-assigned').unassigned)
+  end
+
+  def test_stops_watching_when_the_closure_has_no_timestamp
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/events?per_page=100' => []
+    }
+    fb = Factbase.new
+    fields = { where: 'github', repository: 42, issue: 44 }
+    fb.with(**fields, what: 'issue-was-assigned', who: 421, when: Time.utc(2025, 10, 2))
+      .with(**fields, what: 'issue-was-closed')
+    refute_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/events?per_page=100')
+  end
+
   def test_stops_watching_a_closed_issue
     routes = {
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
