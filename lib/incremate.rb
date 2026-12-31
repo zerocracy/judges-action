@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require 'elapsed'
+require 'factbase/fact'
 require 'fbe/octo'
 require 'fbe/over'
 require 'fbe/overwrite'
@@ -18,7 +19,7 @@ def Jp.incremate(
   max_per_fact: nil,
   epoch: $epoch || Time.now, kickoff: $kickoff || Time.now
 )
-  return if max_per_fact&.zero?
+  return if max_per_fact && !max_per_fact.positive?
   evaluated = 0
   files = Dir.glob("#{prefix}_*.rb", base: dir)
   cursor = "_incremate_#{prefix}_cursor"
@@ -40,6 +41,7 @@ def Jp.incremate(
       next
     end
     if pause.positive? && evaluated.positive?
+      break if Fbe.over?(epoch: epoch - pause, kickoff: kickoff - pause, quota_aware: false)
       $loog.debug("Pausing for #{pause}s before next #{prefix}_* evaluation...")
       sleep(pause)
     end
@@ -58,12 +60,11 @@ def Jp.incremate(
       h.each do |k, v|
         next if [n, 'some_issue_lifetime_done'].include?(k.to_s)
         next if avoid_duplicate && fact.all_properties.include?(k.to_s)
-        (v.is_a?(Time) ? [v] : Array(v)).each { fact.__send__("#{k}=", _1) }
+        Jp.sample(fact, k, v)
       end
       marker = h.keys.find { |k| k.to_s == n }
       if !marker.nil? && !(avoid_duplicate && fact.all_properties.include?(n))
-        value = h[marker]
-        (value.is_a?(Time) ? [value] : Array(value)).each { fact.__send__("#{n}=", _1) }
+        Jp.sample(fact, n, h[marker])
       end
       if marker && h[marker] == [] && n != 'some_issue_lifetime'
         fact.__send__("#{Jp::INCREMATE_MARKER}=", n)
@@ -91,6 +92,11 @@ def Jp.incremate(
     fact._id = (Fbe.fb.query('(max _id)').one || 0) + 1
     @schedules[[dir, prefix, fact['_id']]] = schedule
   end
+  id = fact['_id'].first
+  unless Fbe.fb.query("(eq _id #{id})").each.take(2).one?
+    $loog.warn("Cannot persist #{cursor} because the metric fact has no unique ID (#{id})")
+    return
+  end
   Fbe.overwrite(fact, cursor, deferred)
 end
 
@@ -102,4 +108,13 @@ def Jp.collected?(fact, name)
   else
     !fact[name].nil? || (fact[Jp::INCREMATE_MARKER] || []).include?(name)
   end
+end
+
+def Jp.sample(fact, key, value)
+  values = value.is_a?(Time) ? [value] : Array(value)
+  if values.size > 1
+    probe = Factbase::Fact.new({})
+    values.each { |item| probe.public_send("#{key}=", item) }
+  end
+  values.each { |item| fact.public_send("#{key}=", item) }
 end
