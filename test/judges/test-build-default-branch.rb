@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 
+require 'judges/options'
 require_relative '../../judges/quality-of-service/some_build_success_rate'
 require_relative '../fake_github'
 require_relative '../test__helper'
@@ -25,6 +26,76 @@ class TestBuildDefaultBranch < Jp::Test
       assert_empty(metrics)
       assert_equal(routes.keys.first(3), calls.uniq)
     end
+  end
+
+  def test_a_redirected_listing_leaves_the_sample_pending
+    routes = listings
+    path = routes.keys[1]
+    routes[path] = [301, { message: 'Moved Permanently' }, { 'Location' => '/repositories/42/actions/runs' }]
+    routes['GET /repositories/42/actions/runs'] = 204
+    routes['GET /rate_limit'] = { rate: { remaining: 1000, limit: 1000 } }
+    $loog = Loog::NULL
+    $global = {}
+    $options = Judges::Options.new({ 'repositories' => 'org/project' })
+    fact = Struct.new(:since, :when).new(Time.utc(2026, 12, 5), Time.utc(2026, 12, 11, 23, 59, 59))
+    github = Jp::FakeGithub.new(routes)
+    github.run do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
+        assert_empty(some_build_success_rate(fact), 'an unreadable listing should leave the window pending')
+      end
+    end
+    assert_includes(github.requests, path, 'the repository lookup should succeed before the listing fails')
+  end
+
+  def test_an_incomplete_branch_listing_keeps_the_sample_pending
+    routes = listings
+    routes[branch] = { total_count: 3 }
+    metrics, calls = measure(routes)
+    assert_includes(calls, branch, 'a large repository requires a separate default branch sample')
+    assert_empty(metrics, 'the branch sample cannot be completed')
+  end
+
+  def test_a_successful_empty_listing_records_empty_metrics
+    routes = listings
+    routes[routes.keys[1]] = { total_count: 0, workflow_runs: [] }
+    metrics, = measure(routes)
+    expected = { some_build_duration: [], some_build_mttr: [], some_build_success_rate: [] }
+    assert_equal(expected, metrics, 'the empty list is a complete sample')
+  end
+
+  def test_rejects_a_missing_list_on_a_later_repository_page
+    routes = listings
+    path = routes.keys[1]
+    routes['GET /rate_limit'] = { rate: { remaining: 1000, limit: 1000 } }
+    $loog = Loog::NULL
+    $global = {}
+    $options = Judges::Options.new({ 'repositories' => 'org/project' })
+    github = Jp::FakeGithub.new(routes)
+    github.run do |uri|
+      paginate(routes, uri, path, { total_count: 1002 })
+      fact = Struct.new(:since, :when).new(Time.utc(2026, 12, 5), Time.utc(2026, 12, 11, 23, 59, 59))
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
+        assert_empty(some_build_success_rate(fact))
+      end
+    end
+    assert_includes(github.requests, second_page(path))
+    refute_includes(github.requests, branch)
+  end
+
+  def test_rejects_a_missing_list_on_a_later_branch_page
+    routes = listings
+    metrics, calls = measure(routes) { |uri| paginate(routes, uri, branch, { total_count: 3 }) }
+    assert_equal([*routes.keys.first(3), second_page(branch)], calls)
+    assert_empty(metrics)
+  end
+
+  def test_includes_a_default_branch_failure_found_only_on_the_next_page
+    routes = listings
+    older = routes[branch][:workflow_runs].pop
+    metrics, calls = measure(routes) { |uri| paginate(routes, uri, branch, { workflow_runs: [older] }) }
+    assert_equal([0, 1], metrics[:some_build_success_rate])
+    assert_equal([1, 2], metrics[:some_build_duration])
+    assert_equal(routes.keys.sort, calls.sort)
   end
 
   def test_propagates_an_unexpected_client_error
@@ -109,6 +180,16 @@ class TestBuildDefaultBranch < Jp::Test
     "GET /repos/org/project/actions/runs?branch=stable&created=#{range}&per_page=100"
   end
 
+  def second_page(path)
+    path.sub('&per_page=', '&page=2&per_page=')
+  end
+
+  def paginate(routes, uri, path, second)
+    page = second_page(path)
+    routes[path] = [200, routes.fetch(path), { 'Link' => %(<#{uri}#{page.delete_prefix('GET ')}>; rel="next") }]
+    routes[page] = second
+  end
+
   def range
     '2026-12-05T00%3A00%3A00Z..2026-12-11T23%3A59%3A59Z'
   end
@@ -140,7 +221,8 @@ class TestBuildDefaultBranch < Jp::Test
     $loog = Loog::NULL
     github = Jp::FakeGithub.new(routes)
     fact = Struct.new(:since, :when).new(Time.utc(2026, 12, 5), Time.utc(2026, 12, 11, 23, 59, 59.5))
-    github.run do
+    github.run do |uri|
+      yield(uri) if block_given?
       octo = Octokit::Client.new(auto_paginate: true)
       octo.define_singleton_method(:off_quota?) { (quota -= 1).negative? }
       Fbe.stub(:octo, octo) do

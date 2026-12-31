@@ -26,7 +26,7 @@ def some_build_success_rate(fact)
       return {} if Fbe.octo.off_quota?
       first = fact.since.getutc.floor
       last = fact.when.getutc.floor
-      listing = Fbe.octo.repository_workflow_runs(repo, created: "#{first.iso8601}..#{last.iso8601}")
+      listing = Jp.workflows(repo, created: "#{first.iso8601}..#{last.iso8601}")
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Workflow runs not found for #{repo}: #{e.message}")
       next
@@ -37,7 +37,9 @@ def some_build_success_rate(fact)
       )
       next
     end
-    eligible = listing[:workflow_runs].select(&finished)
+    runs = Jp.runs(listing, repo)
+    return {} unless runs
+    eligible = runs.select(&finished)
     eligible.uniq! { |run| run[:id] }
     sample = eligible.first(60)
     branch = repository[:default_branch]
