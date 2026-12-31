@@ -35,7 +35,8 @@ class TestIssueWasOpened < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/45' => {
-        number: 45, user: { id: 44, login: 'spammer' }, created_at: '2025-09-27 06:03:16 UTC'
+        number: 45, repository_url: 'https://api.github.com/repos/foo/foo',
+        user: { id: 44, login: 'spammer' }, created_at: '2025-09-27 06:03:16 UTC'
       },
       'GET /user/44' => [404, { message: 'Not Found' }]
     ).run do
@@ -56,6 +57,7 @@ class TestIssueWasOpened < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo/issues/44' => {
+        repository_url: 'https://api.github.com/repos/foo/foo',
         number: 44, created_at: Time.parse('2025-01-01 12:00:00 UTC'), user: nil
       }
     ).run do

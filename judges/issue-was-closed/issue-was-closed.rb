@@ -10,17 +10,19 @@ require 'fbe/octo'
 require 'fbe/who'
 require 'octokit'
 require 'tago'
+require_relative '../../lib/closure_retries'
 require_relative '../../lib/issue_was_lost'
 require_relative '../../lib/today'
 
 badges = %w[bug enhancement question]
 
-Fbe.iterate do
+retries = Jp::ClosureRetries.new
+retries.iterate do
   as 'issues_were_scanned'
   sort_by 'issue'
   by "
     (and
-      (gt issue $before)
+      #{retries.filter}
       (or
         (eq what 'issue-was-opened')
         (eq what 'bug-was-accepted')
@@ -56,11 +58,12 @@ Fbe.iterate do
         )
         next issue
       end
-    json =
+    json, identity =
       begin
-        Fbe.octo.issue(repo, issue)
+        Jp.lookup(repo, repository, issue, :state)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("The issue #{repo}##{issue} doesn't exist: #{e.message}")
+        retries.remember(repository, issue, false)
         Jp.issue_was_lost('github', repository, issue)
         next issue
       rescue Octokit::Forbidden => e
@@ -70,6 +73,14 @@ Fbe.iterate do
         )
         next issue
       end
+    retries.remember(repository, issue, identity == :unknown)
+    case identity
+    when :unknown
+      next issue
+    when :transferred
+      Jp.issue_was_lost('github', repository, issue)
+      next issue
+    end
     next issue if json[:pull_request]
     unless json[:state] == 'closed'
       $loog.debug("The issue #{repo}##{issue} is not closed: #{json[:state].inspect}")

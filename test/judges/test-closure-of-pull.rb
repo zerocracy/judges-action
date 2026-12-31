@@ -14,7 +14,10 @@ class TestClosureOfPull < Jp::Test
     fb = Factbase.new
     fb.with(what: 'bug-was-resolved', repository: 42, issue: 44, where: 'github')
       .with(what: 'bug-was-resolved', repository: 42, issue: 45, where: 'github')
-    closed = { state: 'closed', closed_by: { id: 421 }, closed_at: '2025-10-01T00:00:00Z' }
+    closed = {
+      repository_url: 'https://api.github.com/repos/foo/foo', state: 'closed',
+      closed_by: { id: 421 }, closed_at: '2025-10-01T00:00:00Z'
+    }
     pull = { url: 'https://api.github.com/repos/foo/foo/pulls/44' }
     timeline = 'GET /repos/foo/foo/issues/44/timeline?per_page=100'
     git = Jp::FakeGithub.new(

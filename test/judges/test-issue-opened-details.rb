@@ -30,7 +30,9 @@ class TestIssueOpenedDetails < Jp::Test
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
       'GET /user/421' => { id: 421, login: 'alice' },
-      'GET /repos/foo/foo/issues/44' => { number: 44, created_at: '2025-01-01T12:00:00Z', user: }
+      'GET /repos/foo/foo/issues/44' => {
+        number: 44, repository_url: 'https://api.github.com/repos/foo/foo', created_at: '2025-01-01T12:00:00Z', user:
+      }
     ).run do
       load_it('issue-was-opened', fb)
     end

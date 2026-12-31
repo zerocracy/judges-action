@@ -14,7 +14,10 @@ class TestIssueOpenedOnPull < Jp::Test
     fb = Factbase.new
     [41, 42, 43].each { |n| fb.with(_id: n, what: 'label-was-attached', repository: 10, issue: n, where: 'github') }
     fb.with(_id: 44, what: 'pull-was-opened', repository: 10, issue: 41, where: 'github')
-    issue = { created_at: '2025-02-01T10:00:00Z', user: { id: 8 } }
+    issue = {
+      repository_url: 'https://api.github.com/repos/example/widgets',
+      created_at: '2025-02-01T10:00:00Z', user: { id: 8 }
+    }
     Jp::FakeGithub.new(
       'GET /rate_limit' => { rate: { remaining: 1000 } },
       'GET /repositories/10' => { id: 10, full_name: 'example/widgets' },

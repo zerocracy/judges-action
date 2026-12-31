@@ -16,7 +16,7 @@ class TestIssueClosureTime < Jp::Test
     fb = Factbase.new
     fields = { what: 'issue-was-opened', repository: 42, where: 'github' }
     fb.with(**fields, issue: 44).with(**fields, issue: 45)
-    closed = { state: 'closed', closed_by: { id: 8 } }
+    closed = { repository_url: 'https://api.github.com/repos/foo/foo', state: 'closed', closed_by: { id: 8 } }
     server = Jp::FakeGithub.new(
       'GET /rate_limit' => { rate: { remaining: 1000 } },
       'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
