@@ -25,11 +25,16 @@ class TestTotalFilesTruncated < Jp::Test
       'GET /repos/foo/big/git/trees/lib' => { tree: [{ type: 'tree', sha: 'nested' }, { type: 'blob' }] },
       'GET /repos/foo/big/git/trees/nested?recursive=true' => { tree: [{ type: 'blob' }, { type: 'blob' }] }
     }
+    server = Jp::FakeGithub.new(paths)
     result =
-      Jp::FakeGithub.new(paths).run do
+      server.run do
         Fbe.stub(:unmask_repos, proc { |&b| b.call('foo/big') }) { total_files(nil) }
       end
     assert_equal({ total_files: 7 }, result)
+    %w[lib?recursive=true lib nested?recursive=true].each do |path|
+      request = "GET /repos/foo/big/git/trees/#{path}"
+      assert_equal(1, server.requests.count(request), request)
+    end
     paths.delete('GET /repos/foo/big/git/trees/nested?recursive=true')
     $global = {}
     Jp::FakeGithub.new(paths).run do
