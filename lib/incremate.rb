@@ -36,7 +36,7 @@ def Jp.incremate(
   deferred = nil
   files.each do |rb|
     n = File.basename(rb, '.rb')
-    if fact[n] || fact[Jp::INCREMATE_MARKER]&.include?(n)
+    if Jp.collected?(fact, n)
       $loog.debug("#{n} is here: #{fact[n]&.first || 'empty'}")
       next
     end
@@ -58,7 +58,7 @@ def Jp.incremate(
     elapsed($loog, level: Logger::INFO) do
       h = __send__(n, fact)
       h.each do |k, v|
-        next if k.to_s == n
+        next if [n, 'some_issue_lifetime_done'].include?(k.to_s)
         next if avoid_duplicate && fact.all_properties.include?(k.to_s)
         Jp.sample(fact, k, v)
       end
@@ -66,10 +66,14 @@ def Jp.incremate(
       if !marker.nil? && !(avoid_duplicate && fact.all_properties.include?(n))
         Jp.sample(fact, n, h[marker])
       end
-      if marker && h[marker] == []
+      if marker && h[marker] == [] && n != 'some_issue_lifetime'
         fact.__send__("#{Jp::INCREMATE_MARKER}=", n)
       end
-      deferred = rb if max_per_fact && !fact[n] && !fact[Jp::INCREMATE_MARKER]&.include?(n)
+      done = h.keys.find { |k| k.to_s == 'some_issue_lifetime_done' }
+      if done && !(avoid_duplicate && fact.all_properties.include?('some_issue_lifetime_done'))
+        Array(h[done]).each { fact.some_issue_lifetime_done = _1 }
+      end
+      deferred = rb if max_per_fact && !Jp.collected?(fact, n)
       throw(:"Collected #{n}: [#{h.map { |k, v| "#{k}: #{v}" }.join(', ')}]")
     end
     evaluated += 1
@@ -94,6 +98,16 @@ def Jp.incremate(
     return
   end
   Fbe.overwrite(fact, cursor, deferred)
+end
+
+def Jp.collected?(fact, name)
+  if name == 'some_issue_lifetime'
+    return true if fact['some_issue_lifetime_done']
+    return true if fact['some_issue_lifetime'] && fact['some_pull_lifetime']
+    false
+  else
+    !fact[name].nil? || (fact[Jp::INCREMATE_MARKER] || []).include?(name)
+  end
 end
 
 def Jp.sample(fact, key, value)
