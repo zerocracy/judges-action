@@ -1501,6 +1501,28 @@ class TestGithubEvents < Jp::Test
     assert_equal(1, fb.query('(eq what "pull-was-closed")').each.to_a.size)
   end
 
+  def test_reopening_respects_completed_and_buried_pulls
+    fb = Factbase.new
+    events =
+      [456, 455, 454].map do |issue|
+        fb.with(what: 'pull-was-closed', where: 'github', repository: 42, issue:, who: 45)
+        {
+          id: issue.to_s, type: 'PullRequestEvent', actor: { id: 45 }, repo: { id: 42, name: 'foo/foo' },
+          payload: { action: 'reopened', pull_request: { number: issue } },
+          created_at: '2025-06-27 19:00:05 UTC'
+        }
+      end
+    fb.with(what: 'pull-was-opened', where: 'github', repository: 42, issue: 456, done: Time.utc(2025, 6, 26))
+    fb.with(what: 'tombstone', where: 'github', repository: 42, issues: '455')
+    events(*events)
+    scan(fb)
+    assert(fb.one?(what: 'pull-was-closed', issue: 456), 'a done pull lost its closure')
+    assert(fb.one?(what: 'pull-was-closed', issue: 455), 'a buried pull lost its closure')
+    assert(fb.none?(what: 'pull-was-closed', issue: 454), 'an active pull kept an obsolete closure')
+    assert(fb.one?(what: 'iterate', repository: 42, events_were_scanned: 456))
+    assert(fb.none?(event_type: 'PullRequestEvent'))
+  end
+
   def test_reopened_pull_drops_its_stale_closure
     repository(id: 42, name: 'foo', full_name: 'foo/foo', default_branch: 'master')
     @routes['GET /repositories/42/events?per_page=100'] = [

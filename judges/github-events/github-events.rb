@@ -181,6 +181,16 @@ Fbe.iterate do
     ).each.any?
   end
 
+  def self.finished?(fact)
+    Fbe.fb.query(
+      "(and
+        (eq where '#{fact.where}')
+        (eq repository #{fact.repository})
+        (eq issue #{fact.issue})
+        (exists done))"
+    ).each.any? || Fbe::Tombstone.new.has?(fact.where, fact.repository, fact.issue)
+  end
+
   def self.fill(fact, json, names)
     published = json.dig(:payload, :release, :published_at) if json[:type] == 'ReleaseEvent'
     if json[:type] == 'IssuesEvent' && json.dig(:payload, :action) == 'closed'
@@ -312,6 +322,7 @@ Fbe.iterate do
           "with #{fact.hoc} HoC and #{fact.comments} comments."
         $loog.debug("PR #{ticket} closed by #{Fbe.who(fact)}")
       when 'reopened'
+        skip(json) if finished?(fact)
         Fbe.fb.query(
           "(and
             (eq where 'github')
@@ -531,16 +542,7 @@ Fbe.iterate do
               throw :rollback
             end
             uniques.each { |w, ff| throw :rollback if Jp.twice?(fbt, f, w, ff) }
-            if f['issue']
-              throw :rollback unless Fbe.fb.query(
-                "(and
-                  (eq where '#{f.where}')
-                  (eq repository #{f.repository})
-                  (eq issue #{f.issue})
-                  (exists done))"
-              ).each.none?
-              throw :rollback if Fbe::Tombstone.new.has?(f.where, f.repository, f.issue)
-            end
+            throw :rollback if f['issue'] && finished?(f)
             $loog.info("Detected new event_id ##{id} (no.#{idx}) in #{json[:repo][:name]}: #{json[:type]}")
             detected += 1
           end
