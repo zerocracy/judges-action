@@ -21,6 +21,10 @@ module Fbe
       listings = {}
       octo = Fbe.octo(loog:, global:, options:)
       masks = (options.repositories || '').split(',')
+      masks.each do |mask|
+        next if mask.delete_prefix('-').match?(%r{\A[^/]+/[^/]+\z})
+        raise(Fbe::Error, "Expected an owner/repository mask, got #{mask.inspect}")
+      end
       masks.reject { |m| m.start_with?('-') }.each do |mask|
         unless mask.include?('*')
           repos << mask
