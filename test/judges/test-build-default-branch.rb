@@ -17,6 +17,37 @@ class TestBuildDefaultBranch < Jp::Test
     assert_equal(routes.keys.sort, calls.sort)
   end
 
+  def test_supplements_a_full_repository_listing_without_a_total
+    routes = listings
+    routes.values[1].delete(:total_count)
+    metrics, calls = measure(routes)
+    assert_equal([0, 1], metrics[:some_build_success_rate])
+    assert_equal([1, 2], metrics[:some_build_duration])
+    assert_equal(routes.keys.sort, calls.sort)
+  end
+
+  def test_pages_a_full_branch_listing_without_a_total
+    routes = listings
+    newest, fork, older = routes[branch][:workflow_runs]
+    extra = Array.new(999) { |i| fork.merge(id: i + 1003, created_at: newest[:created_at]) }
+    routes[branch] = { workflow_runs: [newest] + extra }
+    routes[branch.sub('11T23%3A59%3A59', '10T12%3A00%3A00')] = { workflow_runs: [newest, older] }
+    metrics, calls = measure(routes)
+    assert_equal([0, 1], metrics[:some_build_success_rate])
+    assert_equal([1, 2], metrics[:some_build_duration])
+    assert_equal(routes.keys.sort, calls.sort)
+  end
+
+  def test_treats_a_total_of_exactly_one_thousand_as_complete
+    routes = listings
+    routes.values[1][:total_count] = 1000
+    routes.delete(branch)
+    routes.delete('GET /repos/org/project/actions/runs/3/timing')
+    metrics, calls = measure(routes)
+    assert_equal([1], metrics[:some_build_success_rate])
+    assert_equal(routes.keys.sort, calls.sort)
+  end
+
   def test_leaves_the_sample_pending_if_the_branch_listing_fails
     [403, 429, 500].each do |status|
       routes = listings
