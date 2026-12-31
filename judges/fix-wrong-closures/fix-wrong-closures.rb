@@ -82,6 +82,8 @@ Fbe.iterate do
         next issue
       end
       fields = { 'what' => 'pull-was-merged', 'when' => json[:merged_at] }
+      fields['hoc'] = json[:additions] + json[:deletions] if json[:additions] && json[:deletions]
+      fields['files'] = json[:changed_files] if json[:changed_files]
       merger = json.dig(:merged_by, :id)
       fields['who'] = merger unless merger.nil?
       Fbe.overwrite(latest, fields, fb:)
