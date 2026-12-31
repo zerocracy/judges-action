@@ -284,7 +284,10 @@ Fbe.iterate do
         skip(json) if pl.nil?
         fact.what = "pull-was-#{pl[:merged_at].nil? ? 'closed' : 'merged'}"
         skip(json) if seen?(fact)
-        fact.hoc = (pl[:additions] || 0) + (pl[:deletions] || 0)
+        if pl[:additions] || pl[:deletions]
+          fact.hoc = (pl[:additions] || 0) + (pl[:deletions] || 0)
+          changes = "#{fact.hoc} HoC and "
+        end
         fact.files = pl[:changed_files] unless pl[:changed_files].nil?
         Jp.fill_fact_by_hash(fact, Jp.comments_info(pl, repo: rname))
         Jp.fill_fact_by_hash(fact, Jp.fetch_workflows(pl, repo: rname))
@@ -309,7 +312,7 @@ Fbe.iterate do
         fact.details =
           "The pull request #{ticket} " \
           "has been #{json[:payload][:action]} by #{Fbe.who(fact)}, " \
-          "with #{fact.hoc} HoC and #{fact.comments} comments."
+          "with #{changes}#{fact.comments} comments."
         $loog.debug("PR #{ticket} closed by #{Fbe.who(fact)}")
       when 'reopened'
         Fbe.fb.query(
