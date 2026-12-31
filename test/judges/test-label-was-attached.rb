@@ -4,19 +4,31 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
+require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestLabelWasAttached < Jp::Test
   using SmartFactbase
 
+  def scan(fb, routes)
+    routes = routes.merge(
+      'GET /rate_limit' => {
+        resources: { search: { remaining: 30, limit: 30 } },
+        rate: { remaining: 1000, limit: 1000 }
+      }
+    )
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('label-was-attached', fb) }
+    assert_empty(server.requests - routes.keys)
+    server.requests
+  end
+  private :scan
+
   def test_label_attached_with_duplicate_event
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      body: [
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
         {
           id: 195,
           actor: { id: 421, login: 'user' },
@@ -31,34 +43,34 @@ class TestLabelWasAttached < Jp::Test
           created_at: '2025-09-30 06:14:39 UTC',
           label: { name: 'bug', color: 'd73a4a' }
         }
+    ],
+      'GET /repos/foo/foo/issues/45/timeline?per_page=100' => [
+        404,
+        { message: 'Not Found', documentation_url: 'https://docs.github.com', status: '404' }
       ]
-    )
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/45/timeline?per_page=100',
-      status: 404,
-      body: { message: 'Not Found', documentation_url: 'https://docs.github.com', status: '404' }
-    )
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
     fb.with(_id: 2, what: 'issue-was-opened', repository: 42, issue: 45, where: 'github')
-    load_it('label-was-attached', fb)
+    requests = scan(fb, routes)
+    assert_includes(requests, 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
+    assert_includes(requests, 'GET /repos/foo/foo/issues/45/timeline?per_page=100')
     assert(fb.one?(what: 'label-was-attached', repository: 42, issue: 44, where: 'github', label: 'bug', who: 421))
     assert(fb.one?(what: 'issue-was-opened', repository: 42, issue: 45, where: 'github', stale: 'issue'))
   end
 
   def test_rescues_forbidden_on_timeline_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      status: 403,
-      body: { message: 'Resource not accessible by integration' }
-    )
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
+        403,
+        { message: 'Resource not accessible by integration' }
+      ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     f = fb.query('(eq issue 44)').each.first
     refute_nil(f)
     assert_nil(
@@ -68,13 +80,10 @@ class TestLabelWasAttached < Jp::Test
   end
 
   def test_attaches_tracked_labels_ignores_others
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      body: [
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
         {
           id: 100, actor: { id: 421, login: 'alice' }, event: 'assigned',
           created_at: '2025-09-30 05:00:00 UTC'
@@ -99,11 +108,11 @@ class TestLabelWasAttached < Jp::Test
           created_at: '2025-09-30 06:30:00 UTC',
           label: { name: 'wontfix', color: 'ffffff' }
         }
-      ]
-    )
+    ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     assert(fb.one?(what: 'label-was-attached', repository: 42, issue: 44, where: 'github', label: 'bug', who: 421))
     assert(
       fb.one?(what: 'label-was-attached', repository: 42, issue: 44, where: 'github', label: 'enhancement', who: 421)
@@ -117,48 +126,42 @@ class TestLabelWasAttached < Jp::Test
   end
 
   def test_ignores_labeled_event_without_label_payload
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      body: [
-        {
-          id: 100,
-          actor: { id: 421, login: 'alice' },
-          event: 'labeled',
-          created_at: '2025-09-30 06:00:00 UTC',
-          label: nil
-        }
-      ]
-    )
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
+      {
+        id: 100,
+        actor: { id: 421, login: 'alice' },
+        event: 'labeled',
+        created_at: '2025-09-30 06:00:00 UTC',
+        label: nil
+      }
+    ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     assert_equal(0, fb.query("(eq what 'label-was-attached')").each.to_a.size)
   end
 
   def test_attaches_label_without_actor_payload
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      body: [
-        {
-          id: 100,
-          actor: nil,
-          event: 'labeled',
-          created_at: '2025-09-30 06:00:00 UTC',
-          label: { name: 'bug', color: 'd73a4a' }
-        }
-      ]
-    )
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
+      {
+        id: 100,
+        actor: nil,
+        event: 'labeled',
+        created_at: '2025-09-30 06:00:00 UTC',
+        label: { name: 'bug', color: 'd73a4a' }
+      }
+    ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     f = fb.query("(and (eq what 'label-was-attached') (eq label 'bug'))").each.first
     refute_nil(f)
     assert_nil(f['who'])
@@ -166,18 +169,17 @@ class TestLabelWasAttached < Jp::Test
   end
 
   def test_marks_stale_when_timeline_returns_not_found
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repositories/42', body: { id: 42, full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, full_name: 'foo/foo' })
-    stub_github(
-      'https://api.github.com/repos/foo/foo/issues/44/timeline?per_page=100',
-      status: 404,
-      body: { message: 'Not Found', documentation_url: 'https://docs.github.com', status: '404' }
-    )
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/44/timeline?per_page=100' => [
+        404,
+        { message: 'Not Found', documentation_url: 'https://docs.github.com', status: '404' }
+      ]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/issues/44/timeline?per_page=100')
     assert(
       fb.one?(what: 'issue-was-opened', repository: 42, issue: 44, where: 'github', stale: 'issue'),
       '404 is permanent — issue must be marked stale via Jp.issue_was_lost'
@@ -185,13 +187,13 @@ class TestLabelWasAttached < Jp::Test
   end
 
   def test_rescues_not_found_on_repo_name_lookup
-    WebMock.disable_net_connect!
-    rate_limit_up
-    stub_github('https://api.github.com/repos/foo/foo', body: { id: 42, name: 'foo', full_name: 'foo/foo' })
-    stub_github('https://api.github.com/repositories/42', status: 404, body: { message: 'Not Found' })
+    routes = {
+      'GET /repos/foo/foo' => { id: 42, name: 'foo', full_name: 'foo/foo' },
+      'GET /repositories/42' => [404, { message: 'Not Found' }]
+    }
     fb = Factbase.new
     fb.with(_id: 1, what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
-    load_it('label-was-attached', fb)
+    assert_includes(scan(fb, routes), 'GET /repositories/42')
     assert_empty(
       fb.query("(eq what 'label-was-attached')").each.to_a,
       'A vanished repository must produce no facts and must not abort the judge'
