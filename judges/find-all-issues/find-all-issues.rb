@@ -98,6 +98,10 @@ require_relative '../../lib/who_of'
                 issue = ff.issue
               end
             next if f.nil?
+            if json[:created_at].nil?
+              deferred = true
+              throw(:rollback)
+            end
             f.when = json[:created_at]
             Jp.author(f, json.dig(:user, :id))
             if type == 'pull'

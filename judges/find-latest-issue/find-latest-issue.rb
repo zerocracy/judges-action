@@ -59,6 +59,10 @@ Fbe.iterate do
           ff.where = 'github'
         end
       next if f.nil?
+      if json[:created_at].nil?
+        deferred = true
+        throw(:rollback)
+      end
       f.when = json[:created_at]
       Jp.author(f, json.dig(:user, :id))
       if json[:pull_request]
