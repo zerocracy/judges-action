@@ -280,33 +280,35 @@ fi
 echo "The total number of cycles to run is ${cycles}"
 
 owner="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-if enabled "${dry_run}"; then
-    echo "We are in 'dry' mode; skipping 'pull'"
-else
-    ${JUDGES} "${gopts[@]}" pull \
-        --timeout=0 \
-        "--token=${INPUT_TOKEN}" \
-        "--owner=${owner}" \
-        "${name}" "${fb}"
-    ${JUDGES} "${gopts[@]}" eval \
-        "${fb}" \
-        "\$fb.query(\"(eq what 'judges-summary')\").delete!"
-fi
-
-if [ -n "${sqlite}" ]; then
-    options+=("--option=sqlite_cache=${sqlite}");
-    echo "Using SQLite for HTTP caching: ${sqlite}"
-    if ! enabled "${dry_run}"; then
-        ${JUDGES} "${gopts[@]}" download \
+sync_factbase() {
+    if enabled "${dry_run}"; then
+        echo "We are in 'dry' mode; skipping 'pull'"
+    else
+        ${JUDGES} "${gopts[@]}" pull \
+            --timeout=0 \
             "--token=${INPUT_TOKEN}" \
             "--owner=${owner}" \
-            "${name}" "${sqlite}"
-    else
-        echo "We are in 'dry' mode; skipping SQLite download"
+            "${name}" "${fb}"
+        ${JUDGES} "${gopts[@]}" eval \
+            "${fb}" \
+            "\$fb.query(\"(eq what 'judges-summary')\").delete!"
     fi
-else
-    echo "SQLite is not used for HTTP caching because the sqlite-cache option is not set"
-fi
+
+    if [ -n "${sqlite}" ]; then
+        options+=("--option=sqlite_cache=${sqlite}");
+        echo "Using SQLite for HTTP caching: ${sqlite}"
+        if ! enabled "${dry_run}"; then
+            ${JUDGES} "${gopts[@]}" download \
+                "--token=${INPUT_TOKEN}" \
+                "--owner=${owner}" \
+                "${name}" "${sqlite}"
+        else
+            echo "We are in 'dry' mode; skipping SQLite download"
+        fi
+    else
+        echo "SQLite is not used for HTTP caching because the sqlite-cache option is not set"
+    fi
+}
 
 timeout=${INPUT_TIMEOUT}
 if [ -z "${timeout}" ]; then
@@ -328,6 +330,7 @@ if ! [[ "${lifetime}" =~ ^[1-9][0-9]*$ ]]; then
     exit 1
 fi
 lifetime=$((lifetime * 60))
+sync_factbase
 echo "The update will run for up to ${lifetime} seconds"
 
 pairs=$(mktemp)
