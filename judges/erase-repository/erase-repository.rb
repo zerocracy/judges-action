@@ -33,7 +33,7 @@ end
 
 good.each do |repo, ok|
   next if ok
-  Fbe.fb.query("(and (eq where 'github') (eq repository #{repo}) (absent stale))").each do |f|
+  Fbe.fb.query("(and (eq where 'github') (eq repository #{repo}) (not (eq stale 'repository')))").each do |f|
     f.stale = 'repository'
   end
 end

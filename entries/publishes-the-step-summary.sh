@@ -11,7 +11,7 @@ source "${SELF}/makes/test-common.sh"
 setup_test_env "${SELF}" name
 
 note="earlier step wrote ${name} ünïcödé"
-echo "${note}" > step.md
+printf '%s' "${note}" > step.md
 curl() {
   touch "${CURL_MARKER}"
   return 1
@@ -33,8 +33,8 @@ run_entry_script "${SELF}" success \
   "INPUT_DRY-RUN=true" \
   "INPUT_GITHUB-TOKEN=THETOKEN"
 
-grep -qF '## zerocracy run' step.md || die "The run report is not published to the step summary at $(pwd)/step.md"
-grep -qF "${note}" step.md || die "The step summary at $(pwd)/step.md lost what an earlier step wrote into it"
+grep -qxF '## zerocracy run' step.md || die "The run heading does not occupy its own line in $(pwd)/step.md"
+grep -qxF "${note}" step.md || die "The step summary at $(pwd)/step.md changed the earlier text"
 test ! -e curl-requested || die "Publishing the job summary sent an HTTP request"
 facts=$(sed -n 's/^| Facts | \(.*\) |$/\1/p' step.md)
 test -n "${facts}" || die "The job summary omitted the fact count"
