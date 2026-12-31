@@ -8,6 +8,32 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestAddReviewCommentsClosed < Jp::Test
+  def test_uses_one_lookup_for_all_facts_of_a_pull
+    fb = Factbase.new
+    kinds = %w[pull-was-reviewed pull-was-reviewed pull-was-merged]
+    [42, 43].each do |repo|
+      kinds.each_with_index do |kind, who|
+        f = fb.insert
+        f.where = 'github'
+        f.what = kind
+        f.issue = 93
+        f.repository = repo
+        f.who = who + 1
+      end
+    end
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { limit: 1000, remaining: 999 } },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/43' => { id: 43, full_name: 'foo/bar' },
+      'GET /repos/foo/foo/pulls/93' => { review_comments: 0 },
+      'GET /repos/foo/bar/pulls/93' => { review_comments: 4 }
+    )
+    server.run { load_it('add-review-comments', fb) }
+    assert_equal([0, 0, 0], fb.query('(eq repository 42)').each.map(&:review_comments))
+    assert_equal([4, 4, 4], fb.query('(eq repository 43)').each.map(&:review_comments))
+    assert_equal(2, server.requests.count { |path| path.end_with?('/pulls/93') })
+  end
+
   def test_fills_review_comments_of_a_closed_pull
     routes = {
       'GET /repos/foo/foo/pulls/93' => {
