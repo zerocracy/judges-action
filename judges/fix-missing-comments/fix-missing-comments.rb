@@ -58,7 +58,8 @@ Fbe.consider(
       next
     end
   begin
-    Jp.fill_fact_by_hash(f, Jp.comments_info(json, repo:))
+    counts = Jp.comments_info(json, repo:)
+    Jp.fill_fact_by_hash(f, counts.reject { |key, _| f[key.to_s] })
   rescue Octokit::Forbidden
     next
   end
