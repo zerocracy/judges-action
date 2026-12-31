@@ -18,7 +18,10 @@ def Jp.duration(repo, run)
   return unless attempt
   listing = Fbe.octo.workflow_run_attempt_jobs(repo, run[:id], attempt)
   jobs = listing[:jobs] if listing.respond_to?(:to_hash)
-  return if jobs.nil? || jobs.empty? || jobs.size != listing[:total_count]
+  return if jobs.nil? || jobs.empty?
+  seen = Set.new
+  jobs = jobs.select { |job| job[:id].nil? || seen.add?(job[:id]) }
+  return if jobs.size != listing[:total_count]
   endings = jobs.map { |job| job[:completed_at] }
   return if endings.any?(&:nil?)
   completed = endings.max

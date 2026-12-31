@@ -107,6 +107,18 @@ class TestBuildDurationFromJobs < Jp::Test
     end
   end
 
+  def test_an_overlap_cannot_fill_a_missing_job
+    assert_nil(duration_from_pages([100]))
+  end
+
+  def test_measures_a_complete_attempt_despite_a_repeated_job
+    assert_equal(120, duration_from_pages([100, 101]))
+  end
+
+  def test_measures_a_complete_attempt_with_disjoint_pages
+    assert_equal(120, duration_from_pages([101]))
+  end
+
   def test_no_content_timing_uses_the_attempt_jobs
     assert_equal(17, duration_from_response(204))
   end
@@ -124,6 +136,27 @@ class TestBuildDurationFromJobs < Jp::Test
   end
 
   private
+
+  def duration_from_pages(second)
+    start = Time.utc(2026, 2, 5, 12)
+    run = { id: 8, run_started_at: start, run_attempt: 2 }
+    path = '/repos/org/project/actions/runs/8/attempts/2/jobs'
+    first = (1..100).map { |id| { id:, completed_at: (start + id).iso8601 } }
+    jobs = first + [{ id: 101, completed_at: (start + 120).iso8601 }]
+    server = Jp::FakeGithub.new(
+      'GET /repos/org/project/actions/runs/8/timing' => 410,
+      "GET #{path}?per_page=100" => [
+        200, { total_count: 101, jobs: first }, { 'Link' => %(<#{path}?page=2&per_page=100>; rel="next") }
+      ],
+      "GET #{path}?page=2&per_page=100" => { total_count: 101, jobs: second.map { |id| jobs.fetch(id - 1) } }
+    )
+    elapsed =
+      server.run do
+        Fbe.stub(:octo, Octokit::Client.new(auto_paginate: true)) { Jp.duration('org/project', run) }
+      end
+    assert_includes(server.requests, "GET #{path}?page=2&per_page=100")
+    elapsed
+  end
 
   def duration_from_response(status, value = nil, jobs_status = 200)
     empty = Object.new
