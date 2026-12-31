@@ -430,6 +430,22 @@ class TestPullWasMerged < Jp::Test
     assert(fb.one?(what: 'pull-was-merged', where: 'github', stale: 'who', repository: 42, issue: 45, hoc: 17))
   end
 
+  def test_does_not_request_already_merged_pull
+    refute_includes(ignores('pull-was-merged').last, 'GET /repos/foo/foo/pulls/44')
+  end
+
+  def test_does_not_request_already_closed_pull
+    refute_includes(ignores('pull-was-closed').last, 'GET /repos/foo/foo/pulls/44')
+  end
+
+  def test_keeps_factbase_unchanged_for_already_merged_pull
+    assert_equal(2, ignores('pull-was-merged').first.size)
+  end
+
+  def test_keeps_factbase_unchanged_for_already_closed_pull
+    assert_equal(2, ignores('pull-was-closed').first.size)
+  end
+
   def test_records_hijack_when_closed_issue_belongs_to_another_user
     fb = Factbase.new
     fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
@@ -543,6 +559,13 @@ class TestPullWasMerged < Jp::Test
   end
 
   private
+
+  def ignores(what)
+    fb = Factbase.new
+    fb.with(_id: 1, what: 'pull-was-opened', repository: 42, issue: 44, where: 'github')
+      .with(_id: 2, what:, repository: 42, issue: 44, where: 'github')
+    [fb, run_merge(fb, successful_pull(44))]
+  end
 
   def stub_broken_closing_issues
     Class.new(Fbe::Graph::Fake) do
