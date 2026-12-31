@@ -12,6 +12,7 @@ require_relative '../../lib/ref'
 def total_files(_fact)
   files = 0
   measured = false
+  skipped = false
   Fbe.unmask_repos do |repo|
     info =
       begin
@@ -21,6 +22,7 @@ def total_files(_fact)
         next
       rescue Octokit::TooManyRequests => e
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        skipped = true
         break
       rescue Octokit::ServerError => e
         $loog.warn("[#{$judge}] GitHub failed for #{repo}; leaving the metric for retry: #{e.class}: #{e.message}")
@@ -30,7 +32,8 @@ def total_files(_fact)
           "[#{$judge}] Access forbidden to #{repo} " \
           "(transient, will retry next cycle): #{e.class}: #{e.message}"
         )
-        next
+        skipped = true
+        break
       end
     return {} if info == :retry
     next if info[:size].nil? || info[:size].zero?
@@ -42,6 +45,7 @@ def total_files(_fact)
         next
       rescue Octokit::TooManyRequests => e
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        skipped = true
         break
       rescue Octokit::ServerError => e
         $loog.warn("[#{$judge}] GitHub failed for #{repo}; leaving the metric for retry: #{e.class}: #{e.message}")
@@ -51,7 +55,8 @@ def total_files(_fact)
           "[#{$judge}] Access forbidden to tree for #{repo} " \
           "(transient, will retry next cycle): #{e.class}: #{e.message}"
         )
-        next
+        skipped = true
+        break
       end
     return {} if tree == :retry
     count =
@@ -74,6 +79,7 @@ def total_files(_fact)
     measured = true
     files += count
   end
+  return {} if skipped
   return {} unless measured
   { total_files: files }
 end

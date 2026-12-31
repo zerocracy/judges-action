@@ -10,6 +10,7 @@ require_relative '../../lib/patches/unmask_repos'
 def total_contributors(_fact)
   contributors = Set.new
   measured = false
+  skipped = false
   Fbe.unmask_repos do |repo|
     json =
       begin
@@ -19,6 +20,7 @@ def total_contributors(_fact)
         next
       rescue Octokit::TooManyRequests => e
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        skipped = true
         break
       rescue Octokit::ServerError => e
         $loog.warn("[#{$judge}] GitHub failed for #{repo}; leaving the metric for retry: #{e.class}: #{e.message}")
@@ -28,7 +30,8 @@ def total_contributors(_fact)
           "[#{$judge}] Access forbidden to #{repo} " \
           "(transient, will retry next cycle): #{e.class}: #{e.message}"
         )
-        next
+        skipped = true
+        break
       end
     return {} if json == :retry
     next if json[:size].nil? || json[:size].zero?
@@ -40,6 +43,7 @@ def total_contributors(_fact)
         next
       rescue Octokit::TooManyRequests => e
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        skipped = true
         break
       rescue Octokit::ServerError => e
         $loog.warn("[#{$judge}] GitHub failed for #{repo}; leaving the metric for retry: #{e.class}: #{e.message}")
@@ -49,7 +53,8 @@ def total_contributors(_fact)
           "[#{$judge}] Access forbidden to contributors for #{repo} " \
           "(transient, will retry next cycle): #{e.class}: #{e.message}"
         )
-        next
+        skipped = true
+        break
       end
     return {} if list == :retry
     next unless list.is_a?(Array)
@@ -59,6 +64,7 @@ def total_contributors(_fact)
       contributors << id unless id.nil?
     end
   end
+  return {} if skipped
   return {} unless measured
   { total_contributors: contributors.count }
 end

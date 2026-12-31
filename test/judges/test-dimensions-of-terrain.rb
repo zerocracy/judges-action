@@ -390,7 +390,7 @@ class TestDimensionsOfTerrain < Jp::Test
     fb.query("(eq what 'dimensions-of-terrain')").each.first
   end
 
-  def test_total_issues_skips_failing_graph_repo
+  def test_total_issues_drops_total_when_one_repo_fails
     WebMock.disable_net_connect!
     rate_limit_up
     %w[bad good].each do |name|
@@ -409,10 +409,7 @@ class TestDimensionsOfTerrain < Jp::Test
     end.new
     Fbe.stub(:github_graph, graph) do
       load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_issues.rb'))
-      assert_equal(
-        { total_issues: 7, total_pulls: 5 }, total_issues(nil),
-        'a GraphQL failure changes the totals from the reachable repository'
-      )
+      assert_empty(total_issues(nil), 'a GraphQL failure leaves an incomplete total')
     end
   end
 
@@ -691,11 +688,9 @@ class TestDimensionsOfTerrain < Jp::Test
     end
   end
 
-  def test_total_commits_keeps_repos_counted_after_batch_failure
+  def test_total_commits_drops_partial_count_when_one_repo_fails
     WebMock.disable_net_connect!
     rate_limit_up
-    seed = Random.new_seed
-    count = Random.new(seed).rand(1..10_000)
     %w[alive broken].each do |name|
       stub_github(
         "https://api.github.com/repos/foo/#{name}", body: {
@@ -713,15 +708,12 @@ class TestDimensionsOfTerrain < Jp::Test
       define_method(:total_commits) do |owner = nil, name = nil, branch = nil, repos: nil|
         raise(Fbe::Error, 'Repository or branch not found') unless repos.nil?
         raise(Fbe::Error, "Repository '#{owner}/#{name}' or branch '#{branch}' not found") if name == 'broken'
-        count
+        4
       end
     end.new
     Fbe.stub(:github_graph, graph) do
       load(File.join(__dir__, '../../judges/dimensions-of-terrain/total_commits.rb'))
-      assert_equal(
-        { total_commits: count }, total_commits(nil),
-        "commits of the reachable repository are not kept, seed: #{seed}"
-      )
+      assert_empty(total_commits(nil), 'a failed repository leaves an incomplete total')
     end
   end
 
@@ -1338,9 +1330,9 @@ class TestDimensionsOfTerrain < Jp::Test
     refute_nil(f, 'a forbidden tree prevents recording the terrain fact')
   end
 
-  def test_counts_files_in_the_readable_repository_with_a_forbidden_tree
+  def test_omits_total_files_with_a_forbidden_tree
     f = terrain_with_forbidden_tree
-    assert_equal(1, f.total_files, 'a forbidden tree changes the count from the readable repository')
+    assert_nil(f['total_files'], 'a forbidden tree leaves an incomplete file count')
   end
 
   def terrain_with_forbidden_tree

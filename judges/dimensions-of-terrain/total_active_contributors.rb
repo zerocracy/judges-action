@@ -10,6 +10,7 @@ require_relative '../../lib/qos_search'
 
 def total_active_contributors(fact)
   seen = Set.new
+  skipped = false
   period = "#{(fact.when.to_date - 30).next_day}..#{fact.when.getutc.iso8601}"
   Fbe.unmask_repos do |repo|
     commits =
@@ -20,13 +21,15 @@ def total_active_contributors(fact)
         next
       rescue Octokit::TooManyRequests => e
         $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+        skipped = true
         break
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to commit search for #{repo} " \
           "(transient, will retry next cycle): #{e.class}: #{e.message}"
         )
-        next
+        skipped = true
+        break
       end
     return {} if commits.nil?
     commits[:items].each do |commit|
@@ -36,5 +39,6 @@ def total_active_contributors(fact)
       seen << author unless author.nil?
     end
   end
+  return {} if skipped
   { total_active_contributors: seen.count }
 end
