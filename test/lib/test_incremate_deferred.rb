@@ -99,4 +99,37 @@ class TestIncremateDeferred < Jp::Test
     $options = previous
     $loog = logger
   end
+
+  def test_rotates_unavailable_metrics_separately_for_each_window
+    saved = [$loog, $options]
+    $loog = Loog::NULL
+    $options = Judges::Options.new({})
+    epoch = Time.utc(2026, 8, 3)
+    fb = Factbase.new
+    windows =
+      [1, 2].map do |day|
+        window = fb.insert
+        window.what = 'quality-of-service'
+        window.since = Time.utc(2026, 8, day)
+        window.when = Time.utc(2026, 8, day + 1)
+        window
+      end
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'daily_blocked.rb'), 'def daily_blocked(_fact); {}; end')
+      File.write(File.join(dir, 'daily_ready.rb'), 'def daily_ready(fact); { daily_ready: fact.since.day }; end')
+      Fbe.stub(:over?, false) do
+        windows.each do |window|
+          Jp.incremate(window, dir, 'daily', max_per_fact: 1, epoch:)
+          assert_equal(['daily_blocked.rb'], window['_incremate_daily_cursor'])
+          assert_nil(window['daily_ready'])
+        end
+        windows.reverse_each do |window|
+          Jp.incremate(window, dir, 'daily', max_per_fact: 1, epoch:)
+        end
+      end
+    end
+    assert_equal([[1], [2]], windows.map { |window| window['daily_ready'] })
+  ensure
+    $loog, $options = saved
+  end
 end
