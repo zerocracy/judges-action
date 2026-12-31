@@ -48,6 +48,8 @@ def some_review_time(fact)
           next
         end
       all = all.select { |r| r[:submitted_at] && r[:submitted_at] <= fact.when }
+      seen = Set.new
+      all = all.select { |r| r[:id].nil? || seen.add?(r[:id]) }
       opened = pr[:created_at]
       first = all.reject { |r| opened && r[:submitted_at] < opened }.min_by { |r| r[:submitted_at] }
       merged = pr.dig(:pull_request, :merged_at)
@@ -60,7 +62,10 @@ def some_review_time(fact)
           waits << (first[:submitted_at] - opened) if opened
         end
       end
-      sizes << comments.count { |c| c[:created_at] && c[:created_at] <= fact.when }
+      noted = Set.new
+      sizes << comments.count do |c|
+        c[:created_at] && c[:created_at] <= fact.when && (c[:id].nil? || noted.add?(c[:id]))
+      end
       users = all.map { |r| r.dig(:user, :id) }
       discussion = Jp.commenters(repo, pr, fact)
       reviewers << (users | discussion).size if discussion
