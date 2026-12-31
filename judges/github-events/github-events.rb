@@ -13,6 +13,7 @@ require 'tago'
 require_relative '../../lib/approval'
 require_relative '../../lib/fill_fact'
 require_relative '../../lib/pull_request'
+require_relative '../../lib/ref'
 require_relative '../../lib/supervision'
 require_relative '../../lib/twice'
 
@@ -110,7 +111,7 @@ Fbe.iterate do
   end
 
   def self.comparison(repo, since, tag)
-    Fbe.octo.compare(repo, since, tag)
+    Fbe.octo.compare(repo, Jp.ref(since), Jp.ref(tag))
   rescue Octokit::NotFound, Octokit::Deprecated => e
     $loog.info("Compare API failed for #{repo} between #{since} and #{tag}: #{e.message}")
     nil
