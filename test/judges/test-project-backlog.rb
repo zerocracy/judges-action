@@ -19,11 +19,15 @@ class TestProjectBacklog < Jp::Test
     assert_empty(sampled(stop_after_first: true))
   end
 
+  def test_a_negative_sample_leaves_the_backlog_pending
+    assert_empty(sampled(days: -1))
+  end
+
   private
 
-  def sampled(stop_after_first: false)
+  def sampled(stop_after_first: false, days: 2)
     fb = Factbase.new
-    fb.with(what: 'pmp', area: 'quality', qos_backlog_days: 2)
+    fb.with(what: 'pmp', area: 'quality', qos_backlog_days: days)
     fact = fb.insert
     fact.since = Time.utc(2025, 1, 1)
     fact.when = Time.utc(2025, 1, 2, 23, 59, 59)

@@ -13,6 +13,11 @@ class TestWorkflowConfig < Jp::Test
     YAML.load_file(File.expand_path('../.github/workflows/zerocracy.yml', __dir__))
   end
 
+  def test_fallback_run_name_includes_the_run_id
+    workflow = YAML.load_file(File.expand_path('../.github/workflows/zerocracy.yml', __dir__))
+    assert_includes(workflow.fetch('run-name'), '#${{ github.run_id }}')
+  end
+
   def test_no_stale_baza
     text = File.read(File.expand_path('../.github/workflows/zerocracy.yml', __dir__))
     repos = text[/repositories: (\S+)/, 1]
@@ -33,6 +38,16 @@ class TestWorkflowConfig < Jp::Test
         /^\| Timestamp \| .*\d{2}:\d{2}:\d{2}.* \|$/, File.read(file), 'timestamp row is not the evaluated date'
       )
     end
+  end
+
+  def test_gives_pages_more_than_five_minutes
+    steps = YAML.load_file(
+      File.expand_path('../.github/workflows/zerocracy.yml', __dir__)
+    )['jobs']['zerocracy']['steps']
+    assert_operator(
+      steps.find { |s| s.fetch('uses', '').start_with?('zerocracy/pages-action@') }['with'].fetch('lifetime', 5), :>, 5,
+      'pages-action is not given more than its default five minutes'
+    )
   end
 
   def test_reusable_yaml_check_works_without_a_configuration_file_in_the_caller
