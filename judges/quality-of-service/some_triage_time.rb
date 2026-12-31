@@ -8,6 +8,7 @@ require 'fbe/octo'
 require 'fbe/pmp'
 require 'fbe/unmask_repos'
 require_relative '../../lib/qos_search'
+require_relative '../../lib/rate_limit'
 
 def some_triage_time(fact)
   threshold = Fbe.pmp.quality.qos_min_triage_seconds.value || 60
@@ -22,6 +23,8 @@ def some_triage_time(fact)
       rescue Fbe::Error, Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Repository #{repo} not accessible: #{e.message}")
         next
+      rescue Jp::RateLimit
+        raise
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to #{repo} " \
@@ -55,4 +58,7 @@ def some_triage_time(fact)
   {
     some_triage_time: times
   }
+rescue Jp::RateLimit => e
+  $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+  {}
 end

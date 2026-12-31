@@ -8,6 +8,7 @@ require 'fbe/unmask_repos'
 require 'octokit'
 require_relative '../../lib/humans'
 require_relative '../../lib/qos_search'
+require_relative '../../lib/rate_limit'
 
 def Jp.commenters(repo, pr, fact)
   return [] unless pr[:comments]&.positive?
@@ -18,7 +19,9 @@ def Jp.commenters(repo, pr, fact)
     id = comment.dig(:user, :id)
     id if !excluded.include?(id) && comment[:created_at] && comment[:created_at] <= merged
   end
-rescue Octokit::Error, Fbe::OffQuota, Faraday::ConnectionFailed, Faraday::TimeoutError => e
+rescue Jp::RateLimit
+  raise
+rescue Octokit::Error, Faraday::ConnectionFailed, Faraday::TimeoutError => e
   $loog.warn("Skipping the reviewer count for #{repo}##{pr[:number]}: #{e.message}")
   nil
 end
@@ -40,6 +43,8 @@ def some_review_time(fact)
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("The pull ##{pr[:number]} doesn't exist in #{repo}: #{e.message}")
           next
+        rescue Jp::RateLimit
+          raise
         rescue Octokit::Forbidden => e
           $loog.warn(
             "[#{$judge}] Access forbidden to pull ##{pr[:number]} in #{repo} " \
@@ -74,4 +79,7 @@ def some_review_time(fact)
     some_reviewers_per_pull: reviewers,
     some_reviews_per_pull: reviews
   }
+rescue Jp::RateLimit => e
+  $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+  {}
 end

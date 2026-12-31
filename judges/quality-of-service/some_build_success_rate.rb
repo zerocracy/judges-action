@@ -5,6 +5,7 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/rate_limit'
 require_relative '../../lib/recovered'
 require_relative '../../lib/workflow_duration'
 require_relative '../../lib/workflow_sample'
@@ -30,6 +31,8 @@ def some_build_success_rate(fact)
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Workflow runs not found for #{repo}: #{e.message}")
       next
+    rescue Jp::RateLimit
+      raise
     rescue Octokit::Forbidden => e
       $loog.warn(
         "[#{$judge}] Access forbidden to workflow runs for #{repo} " \
@@ -68,6 +71,8 @@ def some_build_success_rate(fact)
           rescue Octokit::NotFound, Octokit::Deprecated => e
             $loog.info("Workflow run usage not found for #{repo}##{json[:id]}: #{e.message}")
             next
+          rescue Jp::RateLimit
+            raise
           rescue Octokit::Forbidden => e
             $loog.warn(
               "[#{$judge}] Access forbidden to workflow run usage for #{repo}##{json[:id]} " \
@@ -97,10 +102,15 @@ def some_build_success_rate(fact)
       recovery = Jp.recovered(repo, wid, fact.when, failed_at: broke)
       next if recovery.nil?
       ttrs << (recovery - broke)
+    rescue Jp::RateLimit
+      return {}
     end
     failed.clear
   end
   metrics = { some_build_duration: duration, some_build_mttr: ttrs }
   metrics[:some_build_success_rate] = success if complete
   metrics
+rescue Jp::RateLimit => e
+  $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+  {}
 end

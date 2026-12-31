@@ -5,6 +5,7 @@
 
 require 'fbe/octo'
 require 'fbe/unmask_repos'
+require_relative '../../lib/rate_limit'
 require_relative '../../lib/ref'
 
 def some_release_hoc_size(fact)
@@ -19,6 +20,8 @@ def some_release_hoc_size(fact)
       rescue Octokit::NotFound, Octokit::Deprecated => e
         $loog.info("Releases not found for #{repo}: #{e.message}")
         next
+      rescue Jp::RateLimit
+        raise
       rescue Octokit::Forbidden => e
         $loog.warn(
           "[#{$judge}] Access forbidden to releases for #{repo} " \
@@ -41,6 +44,8 @@ def some_release_hoc_size(fact)
         rescue Octokit::NotFound, Octokit::Deprecated => e
           $loog.info("Compare not found for #{repo}@#{first[:tag_name]}..#{last[:tag_name]}: #{e.message}")
           next
+        rescue Jp::RateLimit
+          raise
         rescue Octokit::Forbidden => e
           $loog.warn(
             "[#{$judge}] Access forbidden to compare for #{repo} " \
@@ -62,5 +67,8 @@ def some_release_hoc_size(fact)
   }
 rescue Fbe::OffQuota => e
   $loog.info("GitHub quota ran out while measuring releases, leaving the window for a later cycle: #{e.message}")
+  {}
+rescue Jp::RateLimit => e
+  $loog.warn("[#{$judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
   {}
 end

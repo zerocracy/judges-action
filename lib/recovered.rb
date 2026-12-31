@@ -6,9 +6,10 @@
 require 'fbe/octo'
 require 'octokit'
 require_relative 'jp'
+require_relative 'rate_limit'
 
 def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $loog)
-  return if Fbe.octo.off_quota?
+  raise(Fbe::OffQuota, 'No quota left for workflow recovery') if Fbe.octo.off_quota?
   query = { status: 'success', created: ">#{since.utc.iso8601}" }
   Fbe.octo.with_disable_auto_paginate do |octo|
     first = octo.workflow_runs(repo, workflow, **query, per_page: 1)
@@ -20,7 +21,7 @@ def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $lo
     pages = (total + 99) / 100
     runs =
       (1..pages).flat_map do |page|
-        break [] if Fbe.octo.off_quota?
+        raise(Fbe::OffQuota, 'No quota left for workflow recovery') if Fbe.octo.off_quota?
         batch = octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)
         break [] if batch[:total_count] && batch[:total_count] != total
         batch[:workflow_runs] || []
@@ -33,6 +34,9 @@ def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $lo
 rescue Octokit::NotFound, Octokit::Deprecated => e
   loog.info("No later runs of workflow ##{workflow} in #{repo}: #{e.message}")
   nil
+rescue Jp::RateLimit => e
+  loog.warn("[#{judge}] API rate limit exhausted, stopping the scan: #{e.class}: #{e.message}")
+  raise
 rescue Octokit::Forbidden => e
   loog.warn(
     "[#{judge}] Access forbidden to later runs of workflow ##{workflow} in #{repo} " \
