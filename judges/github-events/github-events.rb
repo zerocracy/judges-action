@@ -5,7 +5,6 @@
 
 require 'fbe/github_graph'
 require 'fbe/if_absent'
-require 'fbe/issue'
 require 'fbe/iterate'
 require 'fbe/octo'
 require 'fbe/tombstone'
@@ -181,7 +180,7 @@ Fbe.iterate do
     ).each.any?
   end
 
-  def self.fill(fact, json)
+  def self.fill(fact, json, names)
     published = json.dig(:payload, :release, :published_at) if json[:type] == 'ReleaseEvent'
     if json[:type] == 'IssuesEvent' && json.dig(:payload, :action) == 'closed'
       closed = json.dig(:payload, :issue, :closed_at)
@@ -192,7 +191,7 @@ Fbe.iterate do
     who = json.dig(:payload, :release, :author, :id) || json.dig(:actor, :id)
     fact.who = Integer(who) unless who.nil?
     begin
-      rname = Fbe.octo.repo_name_by_id(fact.repository)
+      rname = names[fact.repository] ||= Fbe.octo.repo_name_by_id(fact.repository)
     rescue Octokit::NotFound, Octokit::Deprecated => e
       $loog.info("Repository ##{fact.repository} not found by ID: #{e.message}")
       skip(json)
@@ -253,6 +252,7 @@ Fbe.iterate do
       $loog.debug("New PushEvent ##{json[:payload][:push_id]} recorded")
     when 'PullRequestEvent'
       fact.issue = json.dig(:payload, :pull_request, :number)
+      ticket = "#{rname}##{fact.issue}"
       case json[:payload][:action]
       when 'opened'
         fact.what = 'pull-was-opened'
@@ -264,8 +264,8 @@ Fbe.iterate do
             head_sha: pull.dig(:head, :sha), base_branch: pull.dig(:base, :ref), base_sha: pull.dig(:base, :sha)
           }.compact
         )
-        fact.details = "The pull request #{Fbe.issue(fact)} has been opened by #{Fbe.who(fact)}."
-        $loog.debug("New PR #{Fbe.issue(fact)} opened by #{Fbe.who(fact)}")
+        fact.details = "The pull request #{ticket} has been opened by #{Fbe.who(fact)}."
+        $loog.debug("New PR #{ticket} opened by #{Fbe.who(fact)}")
       when 'closed'
         pl =
           begin
@@ -306,10 +306,10 @@ Fbe.iterate do
         fact.review = review[:submitted_at] if review
         fact.suggestions = Jp.count_suggestions(rname, fact.issue, author) if author
         fact.details =
-          "The pull request #{Fbe.issue(fact)} " \
+          "The pull request #{ticket} " \
           "has been #{json[:payload][:action]} by #{Fbe.who(fact)}, " \
           "with #{fact.hoc} HoC and #{fact.comments} comments."
-        $loog.debug("PR #{Fbe.issue(fact)} closed by #{Fbe.who(fact)}")
+        $loog.debug("PR #{ticket} closed by #{Fbe.who(fact)}")
       when 'reopened'
         Fbe.fb.query(
           "(and
@@ -318,13 +318,14 @@ Fbe.iterate do
             (eq issue #{fact.issue})
             (eq what 'pull-was-closed'))"
         ).delete!
-        $loog.info("The pull #{Fbe.issue(fact)} was reopened, its closure is forgotten")
+        $loog.info("The pull #{ticket} was reopened, its closure is forgotten")
         skip(json)
       else
         skip(json)
       end
     when 'PullRequestReviewEvent'
       fact.issue = json.dig(:payload, :pull_request, :number)
+      ticket = "#{rname}##{fact.issue}"
       case json[:payload][:action]
       when 'created'
         skip(json) unless json.dig(:payload, :review, :state) == 'approved'
@@ -360,24 +361,25 @@ Fbe.iterate do
         fact.review_comments = pull[:review_comments] unless pull[:review_comments].nil?
         hoc = "#{sizes[:hoc]} HoC and " if sizes[:hoc]
         fact.details =
-          "The pull request #{Fbe.issue(fact)} " \
+          "The pull request #{ticket} " \
           "has been reviewed by #{Fbe.who(fact)} " \
           "with #{hoc}#{fact.comments} comments."
-        $loog.debug("PR #{Fbe.issue(fact)} was reviewed by #{Fbe.who(fact)}")
+        $loog.debug("PR #{ticket} was reviewed by #{Fbe.who(fact)}")
       else
         skip(json)
       end
     when 'IssuesEvent'
       fact.issue = json[:payload][:issue][:number]
+      ticket = "#{rname}##{fact.issue}"
       case json[:payload][:action]
       when 'closed'
         fact.what = 'issue-was-closed'
-        fact.details = "The issue #{Fbe.issue(fact)} has been closed by #{Fbe.who(fact)}."
-        $loog.debug("Issue #{Fbe.issue(fact)} closed by #{Fbe.who(fact)}")
+        fact.details = "The issue #{ticket} has been closed by #{Fbe.who(fact)}."
+        $loog.debug("Issue #{ticket} closed by #{Fbe.who(fact)}")
       when 'opened'
         fact.what = 'issue-was-opened'
-        fact.details = "The issue #{Fbe.issue(fact)} has been opened by #{Fbe.who(fact)}."
-        $loog.debug("Issue #{Fbe.issue(fact)} opened by #{Fbe.who(fact)}")
+        fact.details = "The issue #{ticket} has been opened by #{Fbe.who(fact)}."
+        $loog.debug("Issue #{ticket} opened by #{Fbe.who(fact)}")
       else
         skip(json)
       end
@@ -385,6 +387,7 @@ Fbe.iterate do
     when 'IssueCommentEvent'
       skip(json)
       fact.issue = json[:payload][:issue][:number]
+      ticket = "#{rname}##{fact.issue}"
       case json[:payload][:action]
       when 'created'
         fact.what = 'comment-was-posted'
@@ -393,8 +396,8 @@ Fbe.iterate do
         fact.who = json[:payload][:comment][:user][:id]
         fact.details =
           "A new comment ##{json[:payload][:comment][:id]} has been posted " \
-          "to #{Fbe.issue(fact)} by #{Fbe.who(fact)}."
-        $loog.debug("Issue comment posted to #{Fbe.issue(fact)} by #{Fbe.who(fact)}")
+          "to #{ticket} by #{Fbe.who(fact)}."
+        $loog.debug("Issue comment posted to #{ticket} by #{Fbe.who(fact)}")
       else
         skip(json)
       end
@@ -468,6 +471,7 @@ Fbe.iterate do
     detected = 0
     first = nil
     rstart = Time.now
+    names = { repository => rname }
     uniques = {
       'issue-was-opened' => %w[where repository issue who],
       'issue-was-closed' => %w[where repository issue who],
@@ -521,7 +525,7 @@ Fbe.iterate do
               $loog.debug("The event ##{id} just detected is already in the factbase")
               next
             end
-            if fill(f, json) == :deferred
+            if fill(f, json, names) == :deferred
               deferred = true
               throw :rollback
             end
