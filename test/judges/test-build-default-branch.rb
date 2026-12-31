@@ -63,6 +63,41 @@ class TestBuildDefaultBranch < Jp::Test
     assert_equal(expected, metrics, 'the empty list is a complete sample')
   end
 
+  def test_rejects_a_missing_list_on_a_later_repository_page
+    routes = listings
+    path = routes.keys[1]
+    routes['GET /rate_limit'] = { rate: { remaining: 1000, limit: 1000 } }
+    $loog = Loog::NULL
+    $global = {}
+    $options = Judges::Options.new({ 'repositories' => 'org/project' })
+    github = Jp::FakeGithub.new(routes)
+    github.run do |uri|
+      paginate(routes, uri, path, { total_count: 1002 })
+      fact = Struct.new(:since, :when).new(Time.utc(2026, 12, 5), Time.utc(2026, 12, 11, 23, 59, 59))
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
+        assert_empty(some_build_success_rate(fact))
+      end
+    end
+    assert_includes(github.requests, second_page(path))
+    refute_includes(github.requests, branch)
+  end
+
+  def test_rejects_a_missing_list_on_a_later_branch_page
+    routes = listings
+    metrics, calls = measure(routes) { |uri| paginate(routes, uri, branch, { total_count: 3 }) }
+    assert_equal([*routes.keys.first(3), second_page(branch)], calls)
+    assert_empty(metrics)
+  end
+
+  def test_includes_a_default_branch_failure_found_only_on_the_next_page
+    routes = listings
+    older = routes[branch][:workflow_runs].pop
+    metrics, calls = measure(routes) { |uri| paginate(routes, uri, branch, { workflow_runs: [older] }) }
+    assert_equal([0, 1], metrics[:some_build_success_rate])
+    assert_equal([1, 2], metrics[:some_build_duration])
+    assert_equal(routes.keys.sort, calls.sort)
+  end
+
   def test_propagates_an_unexpected_client_error
     routes = listings
     routes[branch] = 422
@@ -145,6 +180,16 @@ class TestBuildDefaultBranch < Jp::Test
     "GET /repos/org/project/actions/runs?branch=stable&created=#{range}&per_page=100"
   end
 
+  def second_page(path)
+    path.sub('&per_page=', '&page=2&per_page=')
+  end
+
+  def paginate(routes, uri, path, second)
+    page = second_page(path)
+    routes[path] = [200, routes.fetch(path), { 'Link' => %(<#{uri}#{page.delete_prefix('GET ')}>; rel="next") }]
+    routes[page] = second
+  end
+
   def range
     '2026-12-05T00%3A00%3A00Z..2026-12-11T23%3A59%3A59Z'
   end
@@ -176,7 +221,8 @@ class TestBuildDefaultBranch < Jp::Test
     $loog = Loog::NULL
     github = Jp::FakeGithub.new(routes)
     fact = Struct.new(:since, :when).new(Time.utc(2026, 12, 5), Time.utc(2026, 12, 11, 23, 59, 59.5))
-    github.run do
+    github.run do |uri|
+      yield(uri) if block_given?
       octo = Octokit::Client.new(auto_paginate: true)
       octo.define_singleton_method(:off_quota?) { (quota -= 1).negative? }
       Fbe.stub(:octo, octo) do

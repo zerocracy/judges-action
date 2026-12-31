@@ -35,16 +35,15 @@ class TestBuildDurationFromJobs < Jp::Test
     Jp::FakeGithub.new(routes).run do
       octo = Octokit::Client.new(auto_paginate: true)
       octo.define_singleton_method(:off_quota?) { false }
-      octo.define_singleton_method(:repository_workflow_runs) do |*|
+      routes[listing(start - 86_400, start + 60)] =
         {
           workflow_runs: (11..16).map do |id|
             {
               id:, head_branch: 'master', status: 'completed', conclusion: 'success', workflow_id: 1,
-              run_started_at: start, run_attempt: id == 11 ? 2 : 1
+              run_started_at: start.iso8601, run_attempt: id == 11 ? 2 : 1
             }
           end
         }
-      end
       Fbe.stub(:octo, octo) do
         Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
           metrics = some_build_success_rate(Struct.new(:since, :when).new(start - 86_400, start + 60))
@@ -87,15 +86,14 @@ class TestBuildDurationFromJobs < Jp::Test
     Jp::FakeGithub.new(routes).run do
       octo = Octokit::Client.new(auto_paginate: true)
       octo.define_singleton_method(:off_quota?) { false }
-      octo.define_singleton_method(:repository_workflow_runs) do |*|
+      routes[listing(start - 60, start + 60)] =
         {
           workflow_runs: [
-            run.merge(id: 1, conclusion: 'failure', run_started_at: start),
+            run.merge(id: 1, conclusion: 'failure', run_started_at: start.iso8601),
             run.merge(id: 2, conclusion: 'success'),
-            run.merge(id: 3, conclusion: 'success', run_started_at: start + 10)
+            run.merge(id: 3, conclusion: 'success', run_started_at: (start + 10).iso8601)
           ]
         }
-      end
       Fbe.stub(:octo, octo) do
         Fbe.stub(:unmask_repos, ->(&block) { block.call('org/project') }) do
           metrics = some_build_success_rate(Struct.new(:since, :when).new(start - 60, start + 60))
@@ -124,6 +122,11 @@ class TestBuildDurationFromJobs < Jp::Test
   end
 
   private
+
+  def listing(first, last)
+    range = URI.encode_www_form_component("#{first.iso8601}..#{last.iso8601}")
+    "GET /repos/org/project/actions/runs?created=#{range}&per_page=100"
+  end
 
   def duration_from_response(status, value = nil, jobs_status = 200)
     empty = Object.new
