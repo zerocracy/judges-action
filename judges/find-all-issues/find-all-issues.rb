@@ -63,7 +63,7 @@ require_relative '../../lib/who_of'
       seen = []
       found = []
       first = issue
-      undated = false
+      deferred = false
       total = 0
       elapsed($loog, level: Logger::INFO) do
         items =
@@ -99,10 +99,9 @@ require_relative '../../lib/who_of'
               end
             next if f.nil?
             if json[:created_at].nil?
-              undated = true
+              deferred = true
               throw(:rollback)
             end
-            found << f.issue
             f.when = json[:created_at]
             Jp.author(f, json.dig(:user, :id))
             if type == 'pull'
@@ -118,7 +117,8 @@ require_relative '../../lib/who_of'
                     "[#{$judge}] Access forbidden to pull ##{f.issue} in #{repo} " \
                     "(transient, will retry next cycle): #{e.class}: #{e.message}"
                   )
-                  next
+                  deferred = true
+                  throw(:rollback)
                 end
               if ref
                 f.branch = ref
@@ -126,6 +126,7 @@ require_relative '../../lib/who_of'
                 f.stale = 'branch'
               end
             end
+            found << f.issue
             f.details = "The #{type} #{Fbe.issue(f)} has been earlier opened by #{Jp.mention(f)}."
             $loog.info("The #{Fbe.issue(f)} was opened by #{Jp.mention(f)} #{f.when.ago} ago")
           end
@@ -141,7 +142,7 @@ require_relative '../../lib/who_of'
         ].compact.join(' ')
         throw m.to_sym
       end
-      undated ? [first - 1, 0].max : issue
+      deferred ? [first - 1, 0].max : issue
     end
   end
 end
