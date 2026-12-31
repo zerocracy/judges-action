@@ -7,7 +7,7 @@ require_relative 'jp'
 
 def Jp.unassignment(events, who, assigned)
   types = %w[assigned unassigned]
-  history = events.select { |e| e.dig(:assignee, :id) == who && types.include?(e[:event]) }
+  history = events.select { |e| e[:created_at] && e.dig(:assignee, :id) == who && types.include?(e[:event]) }
   before, later = history.partition { |e| e[:created_at] < assigned }
   same, after = later.partition { |e| e[:created_at] == assigned }
   assignment = ->(event) { event[:event] == 'assigned' }
