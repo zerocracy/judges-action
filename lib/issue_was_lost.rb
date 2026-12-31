@@ -6,6 +6,7 @@
 require 'fbe/fb'
 require 'fbe/tombstone'
 require_relative 'jp'
+require_relative 'today'
 
 def Jp.lookup(repo, repository, issue, required)
   Fbe.octo.with_disable_auto_paginate do |client|
@@ -67,7 +68,7 @@ def Jp.issue_was_lost(where, repository, issue)
       next
     end
     f.stale = 'issue'
-    f.when = Time.now
+    f.when = Jp.today
     $loog.info("The issue #{issue} was marked as lost")
   end
 end

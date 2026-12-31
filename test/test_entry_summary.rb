@@ -3,9 +3,39 @@
 # SPDX-FileCopyrightText: Copyright (c) 2024-2026 Zerocracy
 # SPDX-License-Identifier: MIT
 
+require 'open3'
+require 'tmpdir'
 require_relative 'test__helper'
 
 class TestEntrySummary < Jp::Test
+  def test_custom_vitals_links_stay_inside_the_summary_cell
+    Dir.mktmpdir do |dir|
+      fake = File.join(dir, 'judges')
+      File.write(fake, <<~'BASH')
+        #!/usr/bin/env bash
+        if [[ " $* " == *" update "* ]]; then echo '0i/0d/0a' > churn.txt; fi
+        printf '%s\n' "$@" >> arguments.txt
+      BASH
+      File.chmod(0o700, fake)
+      summary = File.join(dir, 'summary.md')
+      url = 'https://reports.example.org/build)/vitals?group=a|b#daily'
+      env = {
+        'JUDGES' => fake, 'SKIP_VERSION_CHECKING' => 'true', 'GITHUB_WORKSPACE' => dir,
+        'GITHUB_RUN_ID' => '111', 'GITHUB_SERVER_URL' => 'https://github.com',
+        'GITHUB_REPOSITORY' => 'org/example', 'GITHUB_REPOSITORY_OWNER' => 'org',
+        'GITHUB_STEP_SUMMARY' => summary, 'INPUT_DRY-RUN' => 'false', 'INPUT_FACTBASE' => 'base.fb',
+        'INPUT_TOKEN' => 'mock', 'INPUT_OPTIONS' => "github_token=fixture\nvitals_url=#{url}",
+        'INPUT_GITHUB-TOKEN' => nil, 'INPUT_SQLITE-CACHE' => nil
+      }
+      _, err, status = Open3.capture3(env, 'bash', File.expand_path('../entry.sh', __dir__), dir)
+      assert_predicate(status, :success?, err)
+      args = File.readlines(File.join(dir, 'arguments.txt'), chomp: true)
+      assert_includes(args, "--option=vitals_url=#{url}")
+      assert_includes(args, "--meta=vitals_url:#{url}")
+      assert_includes(File.readlines(summary, chomp: true), "| Vitals | [View](<#{url.sub('|', '%7C')}>) |")
+    end
+  end
+
   def test_deletes_the_summary_after_the_factbase_is_pulled
     body = File.read(File.join(File.expand_path('..', __dir__), 'entry.sh'))
     deletion = body.index("judges-summary')\\\").delete!")
