@@ -9,7 +9,7 @@ require_relative 'jp'
 
 def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $loog)
   return if Fbe.octo.off_quota?
-  query = { status: 'success', created: ">#{since.utc.iso8601}" }
+  query = { status: 'success', created: ">#{since.getutc.iso8601}" }
   Fbe.octo.with_disable_auto_paginate do |octo|
     first = octo.workflow_runs(repo, workflow, **query, per_page: 1)
     finish = first[:workflow_runs]&.first&.[](:updated_at)
