@@ -45,6 +45,23 @@ class TestGithubEventAttributes < Jp::Test
     assert_equal(7, review.files, 'the review fact must keep the pull changed-file count')
   end
 
+  def test_keeps_approvals_for_the_same_number_in_two_repositories
+    rows = approvals_after(issue: 44, repository: 27)
+    assert_equal([27, 42], rows.map(&:repository).sort!)
+    assert_equal([44, 44], rows.map(&:issue))
+  end
+
+  def test_keeps_approvals_from_one_reviewer_of_two_pulls
+    rows = approvals_after(issue: 43, repository: 42)
+    assert_equal([43, 44], rows.map(&:issue).sort!)
+    assert_equal([42, 42], rows.map(&:repository))
+  end
+
+  def test_keeps_the_original_event_for_the_same_reviewer_and_pull
+    rows = approvals_after(issue: 44, repository: 42)
+    assert_equal([121], rows.map(&:event_id))
+  end
+
   def test_describes_an_opened_issue
     fb = scan('IssuesEvent', { action: 'opened', issue: { number: 44 } })
     assert_match(%r{foo/foo#44\b.*opened.*@alice\b}, fb.pick(what: 'issue-was-opened').details)
@@ -93,6 +110,20 @@ class TestGithubEventAttributes < Jp::Test
       head: { ref: 'feature-branch', sha: 'abc' },
       base: { repo: { id: 42, full_name: 'foo/foo' } }
     }
+  end
+
+  def approvals_after(issue:, repository:)
+    fb =
+      scan(
+        'PullRequestReviewEvent', { action: 'created', pull_request: { number: 44 }, review: { state: 'approved' } },
+        'GET /repos/foo/foo/pulls/44' => pull
+      ) do |facts|
+        facts.with(
+          what: 'pull-was-reviewed', where: 'github', repository:, issue:, who: 42,
+          event_id: 121, when: Time.utc(2025, 9, 29)
+        )
+      end
+    fb.query("(eq what 'pull-was-reviewed')").each.to_a
   end
 
   def review
