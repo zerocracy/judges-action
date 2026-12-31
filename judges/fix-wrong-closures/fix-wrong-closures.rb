@@ -84,6 +84,9 @@ Fbe.iterate do
       fields = { 'what' => 'pull-was-merged', 'when' => json[:merged_at] }
       fields['hoc'] = json[:additions] + json[:deletions] if json[:additions] && json[:deletions]
       fields['files'] = json[:changed_files] if json[:changed_files]
+      if latest['details'] == [%(Apparently, #{repo}##{issue} has been "pull-was-closed".)]
+        fields['details'] = %(Apparently, #{repo}##{issue} has been "pull-was-merged".)
+      end
       Fbe.overwrite(latest, fields, fb:)
       $loog.info("The closure of #{repo}##{issue} is wrong, it was merged at #{json[:merged_at]}, converted")
     else

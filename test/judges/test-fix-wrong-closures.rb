@@ -10,6 +10,34 @@ require_relative '../test__helper'
 class TestFixWrongClosures < Jp::Test
   using SmartFactbase
 
+  def test_corrects_only_the_generated_closure_explanation
+    rate_limit_up
+    repo = { id: 42, full_name: 'foo/foo' }
+    stub_github('https://api.github.com/repos/foo/foo', body: repo)
+    stub_github('https://api.github.com/repositories/42', body: repo)
+    merged = Time.utc(2025, 10, 5, 9)
+    fb = Factbase.new
+    custom = 'Manual follow-up on "pull-was-closed".'
+    [55, 56, 57].each do |number|
+      stub_github(
+        "https://api.github.com/repos/foo/foo/pulls/#{number}",
+        body: { number: number, state: 'closed', merged_at: merged, merged_by: { id: 22 } }
+      )
+      fb.with(
+        _id: number, what: 'pull-was-closed', where: 'github', repository: 42,
+        issue: number, who: 22, when: merged - 86_400
+      )
+    end
+    fb.picks(issue: 55).first.details = 'Apparently, foo/foo#55 has been "pull-was-closed".'
+    fb.picks(issue: 56).first.details = custom
+    load_it('fix-wrong-closures', fb)
+    results = fb.picks(what: 'pull-was-merged').sort_by(&:issue)
+    assert_equal([55, 56, 57], results.map(&:issue))
+    assert_equal('Apparently, foo/foo#55 has been "pull-was-merged".', results[0].details)
+    assert_equal(custom, results[1].details)
+    assert_nil(results[2]['details'])
+  end
+
   def test_repeated_live_closures_produce_one_merge_with_the_final_closure_data
     rate_limit_up
     repo = { id: 42, full_name: 'foo/foo' }
