@@ -8,6 +8,7 @@ require 'fbe/fb'
 require 'fbe/if_absent'
 require 'fbe/issue'
 require 'fbe/octo'
+require 'fbe/over'
 require 'fbe/tombstone'
 require 'fbe/who'
 require 'joined'
@@ -56,6 +57,7 @@ Fbe.consider(
   missing.each do |i|
     buried ||= ts.issues('github', r.repository).to_set
     next if buried.include?(i)
+    break if Fbe.over?
     json =
       begin
         Fbe.octo.issue(repo, i)
@@ -82,6 +84,7 @@ Fbe.consider(
     type = json[:pull_request] ? 'pull' : 'issue'
     ref = nil
     if type == 'pull'
+      break if Fbe.over?
       failed = false
       ref =
         begin
