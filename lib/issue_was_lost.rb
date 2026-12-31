@@ -6,6 +6,7 @@
 require 'fbe/fb'
 require 'fbe/tombstone'
 require_relative 'jp'
+require_relative 'today'
 
 def Jp.issue_was_lost(where, repository, issue)
   Fbe::Tombstone.new.bury!(where, repository, issue)
@@ -35,7 +36,7 @@ def Jp.issue_was_lost(where, repository, issue)
       next
     end
     f.stale = 'issue'
-    f.when = Time.now
+    f.when = Jp.today
     $loog.info("The issue #{issue} was marked as lost")
   end
 end
