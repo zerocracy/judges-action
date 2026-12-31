@@ -16,10 +16,7 @@ limit = Fbe.pmp.quality.qos_max_per_fact.value
 Jp.qoreset
 today = Jp.today
 Jp.cover_qo(days, today:)
-Fbe.consider(
-  "(and (eq what '#{$judge}') (exists since) (exists when) (gt when since)
-    (lte when (to_time '#{today.iso8601(9)}')))"
-) do |f|
+Fbe.consider(Jp.qowindows($judge, today)) do |f|
   Jp.incremate(f, __dir__, 'some', avoid_duplicate: true, pause:, max_per_fact: limit)
 end
 Fbe.octo.print_trace!
