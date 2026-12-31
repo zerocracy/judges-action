@@ -248,6 +248,32 @@ class TestQualityOfService < Jp::Test
     end
   end
 
+  def test_overlapping_release_pages_do_not_create_a_comparison_with_the_same_tag
+    load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))
+    load(File.join(__dir__, '../../judges/quality-of-service/some_release_interval.rb'))
+    octo = Object.new
+    octo.define_singleton_method(:off_quota?) { false }
+    octo.define_singleton_method(:releases) do |_repo|
+      releases = [3, 2, 2, 1].map { |id| { id:, tag_name: "v#{id}", published_at: Time.utc(2025, 1, id) } }
+      releases.insert(1, { id: 2, draft: true, published_at: nil })
+    end
+    pairs = []
+    octo.define_singleton_method(:compare) do |_repo, first, last|
+      pairs << [first, last]
+      { files: [{ changes: 7 }], total_commits: 2 }
+    end
+    fact = Struct.new(:since, :when).new(Time.utc(2024, 12, 31), Time.utc(2025, 1, 4))
+    Fbe.stub(:octo, octo) do
+      Fbe.stub(:unmask_repos, ->(&block) { block.call('foo/foo') }) do
+        sizes = some_release_hoc_size(fact)
+        assert_equal([%w[v1 v2], %w[v2 v3]], pairs)
+        assert_equal([7, 7], sizes[:some_release_hoc_size])
+        assert_equal([2, 2], sizes[:some_release_commits_size])
+        assert_equal([86_400, 86_400], some_release_interval(fact)[:some_release_interval])
+      end
+    end
+  end
+
   def test_release_window_quota_after_one_comparison_leaves_both_metrics_for_retry
     $loog = Loog::NULL
     load(File.join(__dir__, '../../judges/quality-of-service/some_release_hoc_size.rb'))

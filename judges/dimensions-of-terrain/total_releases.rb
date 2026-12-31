@@ -27,7 +27,9 @@ def total_releases(_fact)
         next
       end
     next unless releases.is_a?(Array)
-    releases.reject { |release| release[:draft] }.each do |_|
+    seen = Set.new
+    releases.reject { |release| release[:draft] }.each do |release|
+      next if release[:id] && !seen.add?(release[:id])
       total += 1
     end
   end
