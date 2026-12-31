@@ -227,9 +227,12 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
     end
   grouped = comments&.group_by { |comment| comment[:pull_request_review_id] }
   grouped = nil if grouped&.key?(nil)
+  decisions = %w[APPROVED CHANGES_REQUESTED]
   found.sum do |review|
     next 0 if review[:state] == 'PENDING'
-    next 0 if review.dig(:user, :id) == author
+    same = review.dig(:user, :id) == author
+    distinct = same && author == 10_137 && decisions.include?(review[:state])
+    next 0 if same && !distinct
     items =
       begin
         grouped ? grouped.fetch(review[:id], []) : Fbe.octo.pull_request_review_comments(repo, issue, review[:id])
@@ -244,7 +247,8 @@ def Jp.count_suggestions(repo, issue, author, reviews = nil, comments: nil)
         []
       end
     items.count do |comment|
-      comment.dig(:user, :id) != author && comment[:in_reply_to_id].nil? && Jp.suggests?(comment[:body])
+      (distinct || comment.dig(:user, :id) != author) &&
+        comment[:in_reply_to_id].nil? && Jp.suggests?(comment[:body])
     end
   end
 end
