@@ -186,7 +186,8 @@ Fbe.iterate do
     if json[:type] == 'IssuesEvent' && json.dig(:payload, :action) == 'closed'
       closed = json.dig(:payload, :issue, :closed_at)
     end
-    fact.when = published || closed || Time.parse(json[:created_at].iso8601)
+    timestamp = published || closed || Time.parse(json[:created_at].iso8601)
+    fact.when = timestamp unless json[:type] == 'PullRequestEvent' && json.dig(:payload, :action) == 'closed'
     fact.event_type = json[:type]
     fact.repository = Integer(json[:repo][:id])
     who = json.dig(:payload, :release, :author, :id) || json.dig(:actor, :id)
@@ -282,6 +283,7 @@ Fbe.iterate do
             nil
           end
         skip(json) if pl.nil?
+        fact.when = pl[:merged_at] || pl[:closed_at] || timestamp
         fact.what = "pull-was-#{pl[:merged_at].nil? ? 'closed' : 'merged'}"
         skip(json) if seen?(fact)
         fact.hoc = (pl[:additions] || 0) + (pl[:deletions] || 0)
