@@ -4,7 +4,6 @@
 # SPDX-License-Identifier: MIT
 
 require 'factbase'
-require 'judges/options'
 require 'uri'
 require_relative '../fake_github'
 require_relative '../test__helper'
@@ -66,11 +65,24 @@ class TestFindAllIssues < Jp::Test
       f.where = 'github'
       f.repository = 1579
     end
-    server = Jp::FakeGithub.new
-    options = Judges::Options.new({ 'testing' => true, 'repositories' => 'yegor256/factbase' })
-    server.run { load_it('find-all-issues', fb, options) }
-    assert_empty(server.requests)
-    assert_equal(3, fb.size)
+    query = search('issue', '2025-05-04')
+    routes = {
+      'GET /repos/foo/foo' => { id: 1579 },
+      'GET /repositories/1579' => { full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/880' => { created_at: '2025-05-04T12:00:00Z' },
+      query => {
+        total_count: 2, incomplete_results: false,
+        items: [
+          { number: 880, created_at: '2025-05-04T12:00:00Z', user: { id: 4242 } },
+          { number: 881, created_at: '2025-05-05T12:00:00Z', user: { id: 4242 } }
+        ]
+      },
+      'GET /user/4242' => { login: 'octocat' }
+    }
+    assert_includes(scan(fb, routes), query, 'a zero marker should start another search')
+    openings = fb.query("(and (eq what 'issue-was-opened') (eq repository 1579))")
+    assert_equal([880, 881], openings.each.map(&:issue).sort!, 'the missing opening should be added once')
+    assert_operator(fb.query("(eq what 'iterate')").each.first.min_issue_was_found, :>, 0, 'the marker should advance')
   end
 
   def test_find_all_issues_with_not_found_min
