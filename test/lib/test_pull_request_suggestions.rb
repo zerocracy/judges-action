@@ -10,6 +10,22 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestPullRequestSuggestions < Jp::Test
+  def test_ignores_suggestions_in_html_comment_blocks
+    reviews = [{ id: 1, user: { id: 2 } }]
+    suggestion = "```suggestion\nchange\n```"
+    hidden = "  <!-- draft\n#{suggestion}\n-->"
+    comments =
+      [hidden, "#{hidden}\n#{suggestion}"].map do |body|
+        { pull_request_review_id: 1, user: { id: 2 }, body: }
+      end
+    assert_equal(1, Jp.count_suggestions('foo/foo', 77, 1, reviews, comments:))
+  end
+
+  def test_html_comment_markers_in_code_do_not_hide_later_suggestions
+    assert(Jp.suggests?("```html\n<!--\n```\n```suggestion\nchange\n```"))
+    assert(Jp.suggests?("<!-- note -->\n```suggestion\nchange\n```"))
+  end
+
   def test_counts_the_comment_that_suggests_a_change
     $options = Judges::Options.new({})
     $global = {}
