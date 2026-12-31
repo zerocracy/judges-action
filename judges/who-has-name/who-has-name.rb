@@ -61,6 +61,14 @@ Fbe.conclude do
   end
 end
 
+unique =
+  lambda do |fact|
+    id = fact['_id']&.first
+    next true if id && Fbe.fb.query('(eq _id $id)').each(Fbe.fb, 'id' => id).take(2).one?
+    $loog.warn("Cannot replace a name or clear a stale flag without a unique fact ID: #{id.inspect}")
+    false
+  end
+
 Fbe.consider(
   "(and
     (eq what 'who-has-name')
@@ -93,6 +101,7 @@ Fbe.consider(
     next
   end
   alive << f.who
+  next unless unique.call(f)
   Fbe.overwrite(f, { 'name' => nick, 'when' => Jp.today, 'details' => details.call(f.who, nick) })
 end
 
@@ -106,7 +115,7 @@ unless alive.empty?
       (or #{alive.map { |u| "(eq who #{u})" }.join}))"
   ).each do |f|
     next unless f.stale == 'who'
-    Fbe.delete_one(f, 'stale', 'who')
+    Fbe.delete_one(f, 'stale', 'who') if unique.call(f)
   end
 end
 

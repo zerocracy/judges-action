@@ -109,8 +109,8 @@ The `dimensions-of-terrain` facts describe the project at a point in time,
 The following action inputs are set via `with:` in your workflow YAML
   (see how we [configure][ours] it):
 
-* `token` (mandatory) is an authentication token from
-  [Zerocracy.com](https://www.zerocracy.com)
+* `token` is the [Zerocracy.com](https://www.zerocracy.com) token.
+  It is required unless `dry-run` is set to `true`.
 * `options` (optional) is a list of `k=v` pairs for advanced tuning,
   explained below
 * `factbase` (optional, default is `default.fb`) is the path of the
@@ -124,7 +124,13 @@ The following action inputs are set via `with:` in your workflow YAML
 * `github-token` (optional) is an authentication GitHub access token
 * `verbose` (optional) makes it print debugging info if set to `true`
 * `fail-fast` (optional) stops after the first error if set to `true`
-* `dry-run` (optional) skips all judges and makes no changes if set to `true`
+* `dry-run` (optional) skips the judges and leaves an existing factbase intact.
+  To check the setup without a Zerocracy account, set `dry-run: true` under
+  `with:` in the Judges step above and omit `token`.
+  This skips the factbase and SQLite cache transfers.
+  The separate `github-token` input still defaults to the workflow's
+  `github.token`. Other workflow steps, including deployment, still run
+  unless you disable them separately.
 * `timeout` (optional) is how many minutes each judge can spend
 * `lifetime` (optional) is how many minutes the entire update can take
 * `cycles` (optional) is a number of update cycles to run, default is `2`
@@ -155,6 +161,9 @@ When both are set, the `github_token=` and `bots=` pairs win over
   (these two are only available as k=v pairs)
 * `sqlite_cache_min_age=3600` is the minimum age in seconds before a
   cached HTTP response is considered stale (default is 3600, i.e. 1 hour)
+* `job_name=...` identifies the Zerocracy project for valve operations;
+  by default, it is the base name of the `factbase` input without its extension
+  (for example, `data/my-project.fb` produces `my-project`)
 
 ### Environment Variables
 
@@ -185,7 +194,7 @@ You need to have
 Then, just run:
 
 ```bash
-bundle update
+bundle install
 make
 ```
 
@@ -195,6 +204,15 @@ This should build a new Docker image named `judges-action`
 Obviously, you need to have [Docker] installed.
 The Docker image is deleted by the end of the build
   (either success or failure).
+
+To check one judge while editing its Ruby code or YAML test packs,
+  install the locked gems with `bundle install` and run the packs
+  from the repository root. For example, this runs the local fixtures
+  for `label-was-attached` and skips its live GitHub fixture:
+
+```bash
+bundle exec judges test --judge=label-was-attached --disable=live --lib=lib judges
+```
 
 In order to run "live" tests of some judges, do this:
 

@@ -101,6 +101,26 @@ class TestMissingWhoClosureHistory < Jp::Test
     end
   end
 
+  def test_an_event_repeated_across_pages_is_one_closure
+    fb = Factbase.new
+    day = Time.utc(2025, 1, 1)
+    fb.with(what: 'issue-was-closed', repository: 10, issue: 47, where: 'github', when: day)
+    fb.with(what: 'pull-was-closed', repository: 10, issue: 49, where: 'github', when: day)
+    routes = closure_routes(day)
+    event = { id: 582, event: 'closed', created_at: day, actor: { id: 3 } }
+    page = '/repos/example/widgets/issues/47/events?page=2'
+    routes['GET /repos/example/widgets/issues/47/events?per_page=100'] =
+      [200, [event], { 'Link' => %(<#{page}>; rel="next") }]
+    routes["GET #{page}"] = [event]
+    routes['GET /repos/example/widgets/issues/49'] = { state: 'open', closed_by: nil, closed_at: nil }
+    routes['GET /repos/example/widgets/issues/49/events?per_page=100'] = [event, event.merge(id: 583)]
+    server = Jp::FakeGithub.new(routes)
+    server.run { load_it('fix-missing-who', fb) }
+    assert_includes(server.requests, "GET #{page}")
+    assert_equal([3], fb.pick(issue: 47)['who'])
+    assert_nil(fb.pick(issue: 49)['who'])
+  end
+
   private
 
   def closure_routes(day)
