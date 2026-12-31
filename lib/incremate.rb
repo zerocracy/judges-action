@@ -40,6 +40,7 @@ def Jp.incremate(
       next
     end
     if pause.positive? && evaluated.positive?
+      break if Fbe.over?(epoch: epoch - pause, kickoff: kickoff - pause, quota_aware: false)
       $loog.debug("Pausing for #{pause}s before next #{prefix}_* evaluation...")
       sleep(pause)
     end
