@@ -28,6 +28,7 @@ def some_pull_hoc_size(fact)
           )
           next
         end
+      return {} if pull[:additions].nil? && pull[:deletions].nil?
       hocs << ((pull[:additions] || 0) + (pull[:deletions] || 0))
       files << (pull[:changed_files] || 0)
     end
