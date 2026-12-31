@@ -74,6 +74,7 @@ require_relative '../../lib/issue_was_lost'
           next
         end
       closed = events.select { |event| event[:event] == 'closed' && event[:created_at] == stamp }
+      closed.uniq! { |event| event[:id] ? [event[:id], event.dig(:actor, :id)] : event.object_id }
       next unless closed.one?
       who = closed.first.dig(:actor, :id)
     end

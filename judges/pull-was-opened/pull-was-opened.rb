@@ -65,6 +65,7 @@ Fbe.conclude do
         )
         throw(:rollback)
       end
+    throw(:rollback) unless json[:pull_request]
     n.what = $judge
     n.when = json[:created_at]
     Jp.author(n, json.dig(:user, :id))

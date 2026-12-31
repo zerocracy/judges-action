@@ -71,6 +71,16 @@ class TestGithubEventAttributes < Jp::Test
     assert_match(%r{foo/foo#44\b.*closed.*@alice\b}, fb.pick(what: 'issue-was-closed').details)
   end
 
+  def test_keeps_the_issue_closure_time_when_the_event_arrives_later
+    fb = scan('IssuesEvent', { action: 'closed', issue: { number: 44, closed_at: '2025-09-30T11:59:59Z' } })
+    assert_equal([Time.utc(2025, 9, 30, 11, 59, 59)], fb.pick(what: 'issue-was-closed')['when'])
+  end
+
+  def test_uses_the_event_time_when_the_issue_has_no_closure_time
+    fb = scan('IssuesEvent', { action: 'closed', issue: { number: 44, closed_at: nil } })
+    assert_equal([Time.utc(2025, 9, 30, 12)], fb.pick(what: 'issue-was-closed')['when'])
+  end
+
   def test_describes_a_created_tag
     fb = scan('CreateEvent', { ref_type: 'tag', ref: 'v1.2.3' })
     assert_match(%r{v1\.2\.3.*foo/foo.*@alice\b}, fb.pick(what: 'tag-was-created').details)
@@ -88,6 +98,32 @@ class TestGithubEventAttributes < Jp::Test
     release = fb.pick(what: 'release-published')
     assert_equal(451, release.release, 'the release ID must come from the event')
     assert_equal(Time.utc(2025, 9, 30, 12), release.when, 'the event time is used when the publication date is absent')
+  end
+
+  def test_first_release_uses_the_authors_reachable_at_the_tag
+    fb = scan(
+      'ReleaseEvent', { action: 'published', release: { id: 451, name: 'First', tag_name: 'v1' } },
+      'GET /repos/foo/foo/contributors?per_page=100' => [{ id: 87 }, { id: 91 }, { id: 99 }],
+      'GET /repos/foo/foo/commits?per_page=1' => [{ sha: 'abc' }],
+      'GET /repos/foo/foo/compare/abc...v1?per_page=100' => {
+        status: 'ahead', total_commits: 3, files: [],
+        base_commit: { sha: 'abc', author: { id: 87 } },
+        commits: [{ sha: 'def', author: { id: 91 } }, { sha: 'ghi', author: nil }, { sha: 'jkl', author: { id: 91 } }]
+      }
+    )
+    assert_equal([87, 91], fb.pick(what: 'release-published')['contributors'])
+  end
+
+  def test_the_first_release_can_point_at_the_root_commit_itself
+    fb = scan(
+      'ReleaseEvent', { action: 'published', release: { id: 451, name: 'First', tag_name: 'v1' } },
+      'GET /repos/foo/foo/contributors?per_page=100' => [{ id: 87 }, { id: 99 }],
+      'GET /repos/foo/foo/commits?per_page=1' => [{ sha: 'abc' }],
+      'GET /repos/foo/foo/compare/abc...v1?per_page=100' => {
+        status: 'identical', total_commits: 0, files: [], commits: [], base_commit: { sha: 'abc', author: { id: 87 } }
+      }
+    )
+    assert_equal([87], fb.pick(what: 'release-published')['contributors'])
   end
 
   def test_records_the_identified_contributors_of_a_first_release

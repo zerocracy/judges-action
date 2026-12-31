@@ -50,6 +50,7 @@ Fbe.iterate do
     next latest if json.nil?
     i = json[:number]
     next latest if Fbe::Tombstone.new.has?('github', repository, i)
+    deferred = false
     Fbe.fb.txn do |fbt|
       f =
         Fbe.if_absent(fb: fbt) do |ff|
@@ -74,7 +75,8 @@ Fbe.iterate do
               "[#{$judge}] Access forbidden to pull ##{f.issue} in #{repo} " \
               "(transient, will retry next cycle): #{e.class}: #{e.message}"
             )
-            next i
+            deferred = true
+            throw(:rollback)
           end
         if ref
           f.branch = ref
@@ -85,7 +87,7 @@ Fbe.iterate do
       f.details = "The issue #{Fbe.issue(f)} is the earliest we found, opened by #{Jp.mention(f)}."
       $loog.info("The issue #{Fbe.issue(f)} was opened by #{Jp.mention(f)} #{f.when.ago} ago")
     end
-    json[:number]
+    deferred ? latest : json[:number]
   end
 end
 
