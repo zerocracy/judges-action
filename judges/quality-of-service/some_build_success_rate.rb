@@ -48,7 +48,7 @@ def some_build_success_rate(fact)
         source ? source[:id] == repository[:id] : !pulls.include?(json[:event])
       end
     defaults = eligible.select(&own).first(60)
-    if branch && defaults.size < 60 && (listing[:total_count] || 0) > 1_000
+    if branch && defaults.size < 60 && Jp.capped?(listing)
       defaults = Jp.supplement(repo, branch, first, last, defaults) { |run| finished.call(run) && own.call(run) }
       return {} if defaults.nil?
       if defaults == :truncated

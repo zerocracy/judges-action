@@ -17,7 +17,7 @@ def Jp.supplement(repo, branch, first, last, sample)
       defaults[run[:id]] ||= run if yield(run)
       return defaults.values if defaults.size == 60
     end
-    return defaults.values if runs.size >= (listing[:total_count] || 0)
+    return defaults.values unless Jp.capped?(listing, runs.size)
     oldest = runs.filter_map { |run| run[:created_at] }.min&.getutc&.floor
     unless oldest && oldest >= first && oldest < last
       $loog.warn("Cannot page past #{last} on #{branch} in #{repo}, leaving the build success rate pending")
@@ -33,4 +33,10 @@ rescue Octokit::ClientError => e
   raise unless e.response_status == 429
   $loog.warn("Rate limit reached while sampling builds for #{repo} on #{branch}: #{e.message}")
   nil
+end
+
+def Jp.capped?(listing, limit = 1_000)
+  total = listing[:total_count]
+  return total > limit if total
+  listing[:workflow_runs].size >= 1_000
 end
