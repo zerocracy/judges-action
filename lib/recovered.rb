@@ -23,7 +23,9 @@ def Jp.recovered(repo, workflow, since, failed_at: nil, judge: $judge, loog: $lo
         break [] if Fbe.octo.off_quota?
         batch = octo.workflow_runs(repo, workflow, **query, per_page: 100, page: page)
         break [] if batch[:total_count] && batch[:total_count] != total
-        batch[:workflow_runs] || []
+        items = batch[:workflow_runs]
+        break [] if items.nil? || items.any? { |run| run[:updated_at].nil? }
+        items
       end
     next unless runs.size == total
     ids = runs.filter_map { |run| run[:id] }
