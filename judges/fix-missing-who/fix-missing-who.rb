@@ -10,6 +10,7 @@ require 'fbe/octo'
 require 'fbe/who'
 require 'octokit'
 require_relative '../../lib/issue_was_lost'
+require_relative '../../lib/who_of'
 
 {
   'issue-was-opened' => %i[issue user],
@@ -78,11 +79,10 @@ require_relative '../../lib/issue_was_lost'
       next unless closed.one?
       who = closed.first.dig(:actor, :id)
     end
-    if who.nil?
-      f.stale = 'who'
+    Jp.author(f, who)
+    if f['who'].nil?
       $loog.info("Authorship is lost in #{Fbe.issue(f)}")
     else
-      f.who = who
       $loog.info("Authorship is restored in #{Fbe.issue(f)}: #{f.who}")
     end
   end
