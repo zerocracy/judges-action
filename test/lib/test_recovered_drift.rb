@@ -25,13 +25,25 @@ class TestRecoveredDrift < Jp::Test
     assert_equal(Time.utc(2026, 1, 1, 0, 1), recovered(101, 101, identified: false))
   end
 
+  def test_a_missing_workflow_on_the_last_page_leaves_recovery_unknown
+    assert_nil(recovered(101, 101, error: 404))
+  end
+
+  def test_a_gone_workflow_on_the_last_page_leaves_recovery_unknown
+    assert_nil(recovered(101, 101, error: 410))
+  end
+
+  def test_forbidden_access_on_the_last_page_leaves_recovery_unknown
+    assert_nil(recovered(101, 101, error: 403))
+  end
+
   def test_a_stable_retry_finds_the_first_success_on_the_last_page
     assert_equal(Time.utc(2026, 1, 1, 0, 1), recovered(101, 101))
   end
 
   private
 
-  def recovered(probed, observed, last: nil, identified: true)
+  def recovered(probed, observed, last: nil, identified: true, error: nil)
     saved = [$options, $loog, $global]
     $options = Judges::Options.new({})
     $loog = Loog::NULL
@@ -40,13 +52,16 @@ class TestRecoveredDrift < Jp::Test
     runs = 101.downto(1).map { |id| { id:, updated_at: (cutoff + (60 * id)).iso8601 } }
     runs.each { |row| row.delete(:id) } unless identified
     prefix = "GET /repos/org/project/actions/workflows/5/runs?created=#{CGI.escape(">#{cutoff.iso8601}")}"
+    endpoint = "#{prefix}&page=2&per_page=100&status=success"
     server = Jp::FakeGithub.new(
       'GET /rate_limit' => { rate: { remaining: 1000 } },
       "#{prefix}&per_page=1&status=success" => { total_count: probed, workflow_runs: [runs.fetch(101 - probed)] },
       "#{prefix}&page=1&per_page=100&status=success" => { total_count: observed, workflow_runs: runs.first(100) },
-      "#{prefix}&page=2&per_page=100&status=success" => { total_count: observed, workflow_runs: last || [runs.last] }
+      endpoint => error || { total_count: observed, workflow_runs: last || [runs.last] }
     )
-    server.run { Jp.recovered('org/project', 5, cutoff, failed_at: cutoff - 60) }
+    result = server.run { Jp.recovered('org/project', 5, cutoff, failed_at: cutoff - 60) }
+    assert_includes(server.requests, endpoint) if error
+    result
   ensure
     $options, $loog, $global = saved
   end
