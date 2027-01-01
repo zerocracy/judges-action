@@ -381,6 +381,26 @@ class TestQuantityOfDeliverables < Jp::Test
     assert_equal({ total_reviews_submitted: 4 }, directreviews(%w[foo/bad foo/good], graph))
   end
 
+  def test_follows_the_same_review_cursor_on_two_different_pulls
+    graph = Fbe::Graph::Fake.new
+    graph.define_singleton_method(:pull_requests_with_reviews) do |*|
+      { 'pulls_with_reviews' => [{ 'number' => 4 }, { 'number' => 8 }], 'has_next_page' => false }
+    end
+    requested = []
+    graph.define_singleton_method(:pull_request_reviews) do |_, _, pulls:|
+      requested.concat(pulls)
+      pulls.map do |number, cursor|
+        {
+          'number' => number,
+          'reviews' => [{ 'id' => "#{number}-#{cursor}", 'submitted_at' => Time.utc(2025, 10, 1) }],
+          'reviews_has_next_page' => cursor.nil?, 'reviews_next_cursor' => 'more'
+        }
+      end
+    end
+    assert_equal({ total_reviews_submitted: 4 }, directreviews(['foo/bar'], graph))
+    assert_equal([[4, nil], [8, nil], [4, 'more'], [8, 'more']].tally, requested.tally)
+  end
+
   def test_discards_a_repository_when_its_review_cursor_repeats
     graph = Fbe::Graph::Fake.new
     original = graph.method(:pull_request_reviews)
