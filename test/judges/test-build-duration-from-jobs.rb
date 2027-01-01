@@ -129,17 +129,25 @@ class TestBuildDurationFromJobs < Jp::Test
     assert_equal(17, duration_from_response(200, ''))
   end
 
+  def test_accepts_the_last_job_finishing_at_the_start_of_the_attempt
+    assert_equal(0, duration_from_response(204, elapsed: 0))
+  end
+
+  def test_rejects_the_last_job_finishing_before_the_attempt_started
+    assert_nil(duration_from_response(204, elapsed: -1))
+  end
+
   def test_unknown_completion_when_both_timing_and_attempt_jobs_have_no_content
     assert_nil(duration_from_response(204, nil, 204))
   end
 
   private
 
-  def duration_from_response(status, value = nil, jobs_status = 200)
+  def duration_from_response(status, value = nil, jobs_status = 200, elapsed: 17)
     empty = Object.new
     empty.define_singleton_method(:to_json) { '' }
     start = Time.utc(2025, 5, 2, 12)
-    jobs = { total_count: 1, jobs: [{ completed_at: (start + 17).iso8601 }] }
+    jobs = { total_count: 1, jobs: [{ completed_at: (start + elapsed).iso8601 }] }
     listing = jobs_status == 200 ? jobs : empty
     routes = {
       'GET /repos/org/project/actions/runs/7/timing' => [status, value || empty],
