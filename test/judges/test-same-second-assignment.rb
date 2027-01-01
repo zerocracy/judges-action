@@ -32,6 +32,12 @@ class TestSameSecondAssignment < Jp::Test
     assert_nil(unassignment([['unassigned', 0], ['assigned', 0, 422]]))
   end
 
+  def test_keeps_the_replacement_open_after_three_events_in_the_same_second
+    events = [['assigned', 0], ['unassigned', 0], ['assigned', 0]]
+    assert_nil(unassignment(events))
+    assert_equal(stamp + 60, unassignment([['unassigned', 60]] + events))
+  end
+
   def test_keeps_one_fact_for_a_same_second_pair_across_repeated_scans
     fb = Factbase.new
     fb.with(what: 'issue-was-opened', where: 'github', repository: 42, issue: 44, who: 421, when: stamp - 3_600)
