@@ -11,7 +11,7 @@ require 'octokit'
 
 good = {}
 
-Fbe.fb.query("(and (eq where 'github') (exists repository) (absent stale))").each do |f|
+Fbe.fb.query("(and (eq where 'github') (exists repository) (absent stale) (absent tombstone))").each do |f|
   next if Fbe.octo.off_quota?
   r = f.repository
   next unless good[r].nil?
@@ -33,7 +33,9 @@ end
 
 good.each do |repo, ok|
   next if ok
-  Fbe.fb.query("(and (eq where 'github') (eq repository #{repo}) (not (eq stale 'repository')))").each do |f|
+  Fbe.fb.query(
+    "(and (eq where 'github') (eq repository #{repo}) (not (eq stale 'repository')) (absent tombstone))"
+  ).each do |f|
     f.stale = 'repository'
   end
 end
