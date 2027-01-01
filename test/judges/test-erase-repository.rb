@@ -11,6 +11,33 @@ require_relative '../fake_github'
 require_relative '../test__helper'
 
 class TestEraseRepository < Jp::Test
+  using SmartFactbase
+
+  def test_skips_lookups_for_tombstoned_facts
+    fb = Factbase.new
+    fb.with(_id: 1, where: 'github', repository: 42, issue: 7, tombstone: 'issue')
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 222 } },
+      'GET /repositories/42' => [404, '']
+    )
+    server.run { load_it('erase-repository', fb) }
+    refute_includes(server.requests, 'GET /repositories/42')
+    assert_nil(fb.pick(issue: 7)['stale'])
+  end
+
+  def test_skips_tombstoned_facts_of_a_missing_repository
+    fb = Factbase.new
+    fb.with(_id: 1, where: 'github', repository: 42, issue: 7)
+      .with(_id: 2, where: 'github', repository: 42, issue: 8, tombstone: 'issue')
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 222 } },
+      'GET /repositories/42' => [404, '']
+    )
+    server.run { load_it('erase-repository', fb) }
+    assert_equal(['repository'], fb.pick(issue: 7)['stale'])
+    assert_nil(fb.pick(issue: 8)['stale'])
+  end
+
   def test_erase_not_found_repository
     routes = {
       'GET /rate_limit' => { rate: { remaining: 222 } },
