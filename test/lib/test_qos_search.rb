@@ -51,6 +51,7 @@ class TestQosSearch < Jp::Test
     else
       ENV['RACK_ENV'] = @rackenv
     end
+    super
   end
 
   def test_returns_results_while_quota_available
