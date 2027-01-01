@@ -96,6 +96,41 @@ class TestIncremateDeferred < Jp::Test
     $fb, $options, $loog, $global = saved
   end
 
+  def test_retries_an_unchanged_cursor_without_writing_a_new_id
+    saved = [$fb, $options, $loog, $local, $global]
+    $fb = Factbase.new
+    $fb.insert.what = 'quality-of-service'
+    $options = Judges::Options.new({})
+    $loog = Loog::NULL
+    $local = { attempts: 0 }
+    $global = {}
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, 'pending_only.rb'), <<~RUBY)
+        def pending_only(_fact)
+          $local[:attempts] += 1
+          {}
+        end
+      RUBY
+      Fbe.stub(:over?, false) do
+        epoch = Time.now
+        Jp.incremate($fb.query('(always)').each.first, dir, 'pending', max_per_fact: 1, epoch:)
+        assert_equal(1, $local[:attempts])
+        packed = $fb.export
+        $fb = Factbase.new
+        $fb.import(packed)
+        window = $fb.query('(always)').each.first
+        assert_equal(['pending_only.rb'], window['_incremate_pending_cursor'])
+        assert_nil(window['_id'])
+        Jp.incremate(window, dir, 'pending', max_per_fact: 1, epoch: epoch + 60)
+        assert_equal(2, $local[:attempts])
+        assert_nil($fb.query('(always)').each.first['_id'])
+        assert_equal(packed, $fb.export)
+      end
+    end
+  ensure
+    $fb, $options, $loog, $local, $global = saved
+  end
+
   def test_one_unavailable_metric_does_not_block_an_available_metric
     fb = Factbase.new
     fb.insert.what = 'quality-of-service'
