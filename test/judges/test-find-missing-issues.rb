@@ -87,6 +87,27 @@ class TestFindMissingIssues < Jp::Test
     )
   end
 
+  def test_missing_pull_without_a_ref
+    fb = Factbase.new
+    fb.with(what: 'issue-was-opened', repository: 42, issue: 44, where: 'github')
+      .with(what: 'issue-was-opened', repository: 42, issue: 46, where: 'github')
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/45' => {
+        number: 45, pull_request: { url: 'https://api.github.com/repos/foo/foo/pulls/45' },
+        user: { id: 44, login: 'user' }, created_at: '2025-09-27 06:03:16 UTC'
+      },
+      'GET /repos/foo/foo/pulls/45' => { number: 45, head: {} },
+      'GET /user/44' => { id: 44, login: 'user' }
+    }
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/pulls/45')
+    pulls = fb.picks(what: 'pull-was-opened', issue: 45, repository: 42, where: 'github')
+    assert_equal(1, pulls.size)
+    assert_equal('branch', pulls.first.stale)
+    assert_nil(pulls.first['branch'])
+    assert(fb.none?(what: 'issue-was-lost', issue: 45, repository: 42))
+  end
+
   def test_rescues_forbidden_on_pull_request_lookup
     routes = {
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
