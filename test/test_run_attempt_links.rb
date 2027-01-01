@@ -16,7 +16,11 @@ class TestRunAttemptLinks < Jp::Test
         fake = File.join(dir, 'judges')
         File.write(fake, <<~'BASH')
           #!/usr/bin/env bash
-          if [[ " $* " == *" update "* ]]; then echo '0i/0d/0a' > churn.txt; fi
+          for arg in "$@"; do
+            case "$arg" in
+              --churn=*) echo '3i/1d/7a' > "${arg#--churn=}" ;;
+            esac
+          done
           if [[ " $* " == *" push "* ]]; then printf '%s\n' "$@" > push.txt; fi
         BASH
         File.chmod(0o700, fake)
@@ -32,6 +36,7 @@ class TestRunAttemptLinks < Jp::Test
         args = File.readlines(File.join(dir, 'push.txt'), chomp: true)
         assert_includes(args, "--owner=#{owner}")
         assert_includes(args, "--meta=workflow_url:#{url}")
+        assert_includes(args, '--meta=churn:3i/1d/7a')
       end
     end
   end

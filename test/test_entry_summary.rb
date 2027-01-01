@@ -8,12 +8,16 @@ require 'tmpdir'
 require_relative 'test__helper'
 
 class TestEntrySummary < Jp::Test
-  def test_custom_vitals_links_stay_inside_the_summary_cell
+  def test_summary_reports_churn_and_keeps_the_custom_vitals_link_in_its_cell
     Dir.mktmpdir do |dir|
       fake = File.join(dir, 'judges')
       File.write(fake, <<~'BASH')
         #!/usr/bin/env bash
-        if [[ " $* " == *" update "* ]]; then echo '0i/0d/0a' > churn.txt; fi
+        for arg in "$@"; do
+          case "$arg" in
+            --churn=*) echo '3i/1d/7a' > "${arg#--churn=}" ;;
+          esac
+        done
         printf '%s\n' "$@" >> arguments.txt
       BASH
       File.chmod(0o700, fake)
@@ -32,7 +36,9 @@ class TestEntrySummary < Jp::Test
       args = File.readlines(File.join(dir, 'arguments.txt'), chomp: true)
       assert_includes(args, "--option=vitals_url=#{url}")
       assert_includes(args, "--meta=vitals_url:#{url}")
-      assert_includes(File.readlines(summary, chomp: true), "| Vitals | [View](<#{url.sub('|', '%7C')}>) |")
+      lines = File.readlines(summary, chomp: true)
+      assert_includes(lines, '| Churn | 3i/1d/7a |')
+      assert_includes(lines, "| Vitals | [View](<#{url.sub('|', '%7C')}>) |")
     end
   end
 
