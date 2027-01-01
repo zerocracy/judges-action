@@ -28,6 +28,29 @@ class TestPullWasOpened < Jp::Test
   end
   private :run_lookup
 
+  def test_recovers_the_pull_author_from_reward_and_penalty_references
+    fb = Factbase.new
+    routes = {
+      'GET /rate_limit' => { rate: { remaining: 1000, limit: 1000 } },
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' }
+    }
+    events = %w[code-review-was-rewarded code-contribution-was-rewarded bad-branch-name-was-punished]
+    events.each_with_index do |what, i|
+      issue = 44 + i
+      author = 321 + i
+      fb.with(_id: i + 1, what:, repository: 42, issue:, where: 'github', who: i.zero? ? 987 : author)
+      url = "https://api.github.com/repos/foo/foo/pulls/#{issue}"
+      routes["GET /repos/foo/foo/issues/#{issue}"] = {
+        number: issue, pull_request: { url: }, user: { id: author }, created_at: '2025-09-30T15:35:30Z'
+      }
+      routes["GET /repos/foo/foo/pulls/#{issue}"] = { head: { ref: "fix-#{issue}" } }
+      routes["GET /user/#{author}"] = { id: author, login: "author#{i}" }
+    end
+    Jp::FakeGithub.new(routes).run { load_it('pull-was-opened', fb) }
+    openings = fb.query("(eq what 'pull-was-opened')").each.map { |fact| [fact.issue, fact.who] }
+    assert_equal([[44, 321], [45, 322], [46, 323]], openings.sort)
+  end
+
   def test_a_reference_to_a_regular_issue_does_not_bury_it
     fb = Factbase.new
     fb.with(_id: 1, what: 'code-review-was-rewarded', repository: 42, issue: 44, where: 'github')
