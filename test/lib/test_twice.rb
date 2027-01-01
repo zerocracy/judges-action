@@ -104,6 +104,36 @@ class TestTwice < Minitest::Test
     )
   end
 
+  def test_keeps_the_same_label_on_another_issue
+    fb = Factbase.new
+    insert(fb, 'bug')
+    fresh = fb.insert
+    fresh.what = 'label-was-attached'
+    fresh.where = 'github'
+    fresh.repository = 42
+    fresh.issue = 8
+    fresh.label = 'bug'
+    refute(
+      Jp.twice?(fb, fresh, 'label-was-attached', %w[where repository issue label]),
+      'a label on issue 7 cannot suppress the same label on issue 8'
+    )
+  end
+
+  def test_keeps_the_label_from_another_source
+    fb = Factbase.new
+    other = fb.insert
+    other.what = 'label-was-attached'
+    other.where = 'gitlab'
+    other.repository = 42
+    other.issue = 7
+    other.label = 'bug'
+    fresh = insert(fb, 'bug')
+    refute(
+      Jp.twice?(fb, fresh, 'label-was-attached', %w[where repository issue label]),
+      'the same numbers on another service cannot suppress a GitHub label'
+    )
+  end
+
   def test_lets_another_label_through_on_the_same_issue
     fb = Factbase.new
     insert(fb, 'bug', repository: 42)
