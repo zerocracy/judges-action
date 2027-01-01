@@ -10,6 +10,24 @@ require_relative '../test__helper'
 class TestIsHumanOrRobot < Jp::Test
   using SmartFactbase
 
+  def test_only_classifies_pending_github_facts
+    fb = Factbase.new
+    fb.with(_id: 1, where: 'github', what: 'who-has-name', who: 81, done: 1)
+      .with(_id: 2, where: 'gitlab', what: 'who-has-name', who: 82)
+      .with(_id: 3, where: 'github', what: 'who-has-name', who: 83)
+    server = Jp::FakeGithub.new(
+      'GET /rate_limit' => { rate: { remaining: 1000 } },
+      'GET /user/81' => { login: 'alice', id: 81, type: 'User' },
+      'GET /user/82' => { login: 'bob', id: 82, type: 'User' },
+      'GET /user/83' => { login: 'robot[bot]', id: 83, type: 'Bot' }
+    )
+    server.run { load_it('is-human-or-robot', fb) }
+    assert_equal(['GET /user/83'], server.requests.grep(%r{^GET /user/}))
+    assert_nil(fb.pick(who: 81)['is_human'])
+    assert_nil(fb.pick(who: 82)['is_human'])
+    assert_equal([0], fb.pick(who: 83)['is_human'])
+  end
+
   def test_skips_an_issue_fact_without_its_repository
     fb = Factbase.new
     fb.with(where: 'github', what: 'issue-was-opened', who: 81, issue: 10)
