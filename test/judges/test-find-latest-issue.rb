@@ -55,8 +55,8 @@ class TestFindLatestIssue < Jp::Test
     assert(fb.one?(what: 'iterate', latest_issue_was_found: 547, repository: 42, where: 'github'))
   end
 
-  def test_find_latest_pull
-    routes = {
+  def pull_routes(head)
+    {
       'GET /repositories/42' => REPOSITORY,
       PAGE => [
         {
@@ -71,10 +71,15 @@ class TestFindLatestIssue < Jp::Test
       'GET /repos/foo/foo/pulls/548' => {
         id: 1234,
         number: 548,
-        head: { ref: '547' }
+        head: head
       },
       'GET /user/44' => { id: 44, login: 'user' }
     }
+  end
+  private :pull_routes
+
+  def test_find_latest_pull
+    routes = pull_routes({ ref: '547' })
     fb = Factbase.new
     assert_includes(scan(fb, routes), PAGE)
     assert_equal(2, fb.all.size)
@@ -85,6 +90,16 @@ class TestFindLatestIssue < Jp::Test
         details: 'The issue foo/foo#548 is the first we found, opened by @user.'
       )
     )
+    assert(fb.one?(what: 'iterate', latest_issue_was_found: 548, repository: 42, where: 'github'))
+  end
+
+  def test_latest_pull_without_a_ref
+    fb = Factbase.new
+    assert_includes(scan(fb, pull_routes(nil)), 'GET /repos/foo/foo/pulls/548')
+    pulls = fb.picks(what: 'pull-was-opened', issue: 548, repository: 42, where: 'github')
+    assert_equal(1, pulls.size)
+    assert_equal('branch', pulls.first.stale)
+    assert_nil(pulls.first['branch'])
     assert(fb.one?(what: 'iterate', latest_issue_was_found: 548, repository: 42, where: 'github'))
   end
 

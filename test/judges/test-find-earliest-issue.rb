@@ -52,8 +52,8 @@ class TestFindEarliestIssue < Jp::Test
     assert(fb.one?(what: 'iterate', earliest_issue_was_found: 3, repository: 42, where: 'github'))
   end
 
-  def test_find_earliest_pull
-    routes = {
+  def pull_routes(head)
+    {
       'GET /repositories/42' => REPOSITORY,
       PAGE => [
         {
@@ -61,9 +61,14 @@ class TestFindEarliestIssue < Jp::Test
           pull_request: { merged_at: '2025-09-27 07:03:00 UTC' }, created_at: '2025-09-27 06:03:16 UTC'
         }
       ],
-      'GET /repos/foo/foo/pulls/3' => { id: 1235, number: 3, head: { ref: '2' } },
+      'GET /repos/foo/foo/pulls/3' => { id: 1235, number: 3, head: head },
       'GET /user/44' => { id: 44, login: 'user' }
     }
+  end
+  private :pull_routes
+
+  def test_find_earliest_pull
+    routes = pull_routes({ ref: '2' })
     fb = Factbase.new
     assert_includes(scan(fb, routes), PAGE)
     assert_equal(2, fb.all.size)
@@ -74,6 +79,16 @@ class TestFindEarliestIssue < Jp::Test
         details: 'The issue foo/foo#3 is the earliest we found, opened by @user.'
       )
     )
+    assert(fb.one?(what: 'iterate', earliest_issue_was_found: 3, repository: 42, where: 'github'))
+  end
+
+  def test_earliest_pull_without_a_ref
+    fb = Factbase.new
+    assert_includes(scan(fb, pull_routes({ ref: nil })), 'GET /repos/foo/foo/pulls/3')
+    pulls = fb.picks(what: 'pull-was-opened', issue: 3, repository: 42, where: 'github')
+    assert_equal(1, pulls.size)
+    assert_equal('branch', pulls.first.stale)
+    assert_nil(pulls.first['branch'])
     assert(fb.one?(what: 'iterate', earliest_issue_was_found: 3, repository: 42, where: 'github'))
   end
 

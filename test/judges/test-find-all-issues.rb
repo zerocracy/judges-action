@@ -254,6 +254,32 @@ class TestFindAllIssues < Jp::Test
     assert_equal(0, fb.query('(eq what "iterate")').each.to_a.first.min_issue_was_found)
   end
 
+  def test_searched_pull_without_a_ref
+    routes = {
+      'GET /repos/foo/foo' => { id: 991 },
+      'GET /repositories/991' => { full_name: 'foo/foo' },
+      'GET /repos/foo/foo/issues/45' => { created_at: Time.utc(2025, 5, 4) },
+      search('pull', '2025-05-04') => {
+        total_count: 1, incomplete_results: false,
+        items: [{ number: 46, created_at: Time.utc(2025, 5, 5), user: { id: 4242 } }]
+      },
+      'GET /repos/foo/foo/pulls/46' => { number: 46, head: { sha: 'abc' } },
+      'GET /user/4242' => { id: 4242, login: 'author' }
+    }
+    fb = Factbase.new
+    fb.insert.then do |f|
+      f.issue = 45
+      f.repository = 991
+      f.what = 'pull-was-opened'
+      f.where = 'github'
+    end
+    assert_includes(scan(fb, routes), 'GET /repos/foo/foo/pulls/46')
+    pulls = fb.query("(and (eq issue 46) (eq repository 991) (eq what 'pull-was-opened'))").each.to_a
+    assert_equal(1, pulls.size)
+    assert_equal('branch', pulls.first.stale)
+    assert_nil(pulls.first['branch'])
+  end
+
   def test_paginated_pulls_continue_after_not_found
     routes = {
       'GET /repos/foo/foo' => { id: 991 },
