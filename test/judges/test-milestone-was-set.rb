@@ -227,6 +227,28 @@ class TestMilestoneWasSet < Jp::Test
     )
   end
 
+  def test_scopes_known_milestones_to_the_service_and_repository
+    fb = Factbase.new
+    fb.with(_id: 1, where: 'github', repository: 42, what: 'milestone-was-set', milestone: 1)
+      .with(_id: 2, where: 'github', repository: 43, what: 'milestone-was-set', milestone: 2)
+      .with(_id: 3, where: 'gitlab', repository: 42, what: 'milestone-was-set', milestone: 3)
+    routes = {
+      'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
+      'GET /repositories/43' => { id: 43, full_name: 'foo/bar' },
+      'GET /repos/foo/bar/milestones?per_page=100&state=all' => [],
+      'GET /repos/foo/foo/milestones?per_page=100&state=all' => [1, 2, 3].map do |n|
+        { number: n, title: "v#{n}", created_at: '2024-02-01T10:00:00Z', creator: { id: 90 + n } }
+      end
+    }
+    scan(fb, routes)
+    assert_equal(5, fb.all.size)
+    assert(fb.one?(where: 'github', repository: 42, milestone: 1))
+    assert(fb.one?(where: 'github', repository: 42, milestone: 2, who: 92))
+    assert(fb.one?(where: 'github', repository: 42, milestone: 3, who: 93))
+    assert(fb.one?(where: 'github', repository: 43, milestone: 2))
+    assert(fb.one?(where: 'gitlab', repository: 42, milestone: 3))
+  end
+
   def test_adds_only_the_unknown_milestone
     routes = {
       'GET /repositories/42' => { id: 42, full_name: 'foo/foo' },
